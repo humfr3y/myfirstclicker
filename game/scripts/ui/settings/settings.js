@@ -238,17 +238,18 @@ function importing(base64) {
 }
 
 let fileUpload = document.getElementById('file-upload');
-let fileName = document.querySelector('.file-name');
 
 if (fileUpload) {
     fileUpload.addEventListener('change', function(e) {
         let file = e.target.files[0];
         if (!file) return;
-        fileName.textContent = file.name;
+
         let reader = new FileReader();
-        reader.onload = function(evt) { importing(evt.target.result); };
+        reader.onload = function(evt) { 
+            importing(evt.target.result); 
+        };
         reader.readAsText(file);
-        fileUpload.value = null;
+        fileUpload.value = null; // Сбрасываем, чтобы можно было загрузить тот же файл снова
     });
 }
 
