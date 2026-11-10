@@ -1,0 +1,416 @@
+/* INFO.CSS */
+.normalButton {
+    margin-bottom: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.statsSlot {
+    text-align: center;
+    justify-content: center;
+}
+
+#aboutGame {
+    margin-top:20px;
+}
+
+#latestPrestigesPage {
+    display: none;
+    align-items: center;
+    text-align: center;
+}
+
+#socialNetworks {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+}
+
+.networkButton {
+    text-decoration: none;
+    padding: 10px 20px;
+    margin-bottom: 2px
+}
+
+/* MISC.CSS */
+
+.titleTab {
+    margin: 0 auto;
+    margin-top: 20px;
+    margin-bottom: 20px
+}
+
+.tabButton {
+    margin-bottom: 10px;
+    margin-right: 0.3vw;
+    white-space: nowrap;
+}
+
+#balanceSelect {
+  border-color: white !important;
+  color: white;
+}
+
+.bulkBuySelection.active,
+.bulkBuySelection[aria-selected="true"] {
+    background-color: rgb(255, 255, 255);
+    color: rgb(0, 0, 0);
+    border-color: rgb(0, 0, 0);
+}
+.bulkBuySelection.active:hover,
+.bulkBuySelection[aria-selected="true"]:hover {
+    background-color: rgb(230, 230, 230);
+}
+
+.narrowHeight text average {
+    margin-bottom: 10px;
+    margin-right: 0.3vw;
+    white-space: nowrap;
+}
+
+.narrowHeight text average::before {
+    color: black !important;
+}
+
+.challengeContainer, .challengePDiv {
+    font-size: calc(20px * var(--font-scale));
+}
+
+.challengeTitle, .challengePTitle {
+    font-weight: bold;
+    margin: 10px;
+}
+
+
+#bookWindow {
+    width: 1152px; 
+    aspect-ratio: 1.5 / 1;
+    background: url('./images/Lore/Book\ png.png') no-repeat; 
+    background-size: cover; 
+    display: none;
+    justify-content: center; 
+    align-items: center; 
+    image-rendering: pixelated;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    /* width: 80vw;
+    height: 51vh; */
+    z-index: 9989;
+}
+
+.page { 
+    width: 39%; 
+    height: 100%; 
+    position: relative; 
+    padding: 0px; 
+    box-sizing: border-box; 
+}
+
+.grid-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 150px); /* 2 колонки по 180px */
+    grid-template-rows: repeat(2, 200px);    /* 2 строки по 240px */
+    gap: 50px; /* Расстояние между бумажками */
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.btn { 
+    width: 150px; 
+    height: 200px; 
+    cursor: pointer; 
+}
+
+/* Стрелки внизу */
+.arrow-btn { 
+    position: absolute; 
+    bottom: 130px; 
+    width: 80px; 
+    height: 50px; 
+}
+.left-arrow { 
+    background: url('./images/Lore/RightArrow.png') no-repeat; 
+    background-size: cover; 
+    image-rendering: pixelated;
+    border: 0px !important;
+    left: 30px; 
+}
+.right-arrow { 
+    background: url('./images/Lore/LeftArrow.png') no-repeat; 
+    background-size: cover; 
+    image-rendering: pixelated;
+    border: 0px !important;
+    right: 30px; 
+}
+
+/* Кнопка выхода сверху справа */
+.close-btn { 
+    background: url('./images/Lore/BackArrow.png') no-repeat; 
+    background-size: cover; 
+    image-rendering: pixelated;
+    border: 0px !important;
+    position: absolute; 
+    top: 50px; 
+    right: 10px; 
+    width: 60px; 
+    height: 40px; 
+}
+
+.paper-type {
+    border: 0px !important;
+    image-rendering: pixelated;
+    color: white;
+    text-align: center;
+    padding-bottom: 25px;
+    font-size: calc(16px * var(--font-scale));
+    font-weight: bold;
+    display: none;
+}
+
+.paper-type-1 {
+    background: url('./images/Lore/Piece1.png') no-repeat; 
+    background-size: cover; 
+}
+.paper-type-2 {
+    background: url('./images/Lore/Piece2.png') no-repeat; 
+    background-size: cover; 
+}
+.paper-type-3 {
+    background: url('./images/Lore/Piece3.png') no-repeat; 
+    background-size: cover; 
+}
+.paper-type-4 {
+    background: url('./images/Lore/Piece4.png') no-repeat; 
+    background-size: cover; 
+}
+
+.leftLoreTitle, .rightLoreTitle {
+    margin-top: 80px;
+    font-size: calc(20px * var(--font-scale)) !important;
+    font-weight: bold;
+}
+
+#paperWindow {
+    background: url('./images/Lore/BigPiece1.png') no-repeat; 
+    background-size: cover; 
+    border: 0px !important;
+    image-rendering: pixelated;
+    color: white;
+    text-align: center;
+    height: 100vh;
+    max-height: 1000px;
+    font-size: calc(22px * var(--font-scale));
+    display: none;
+    padding: 40px;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+#chapterDiv {
+    height: 100%;
+    width: 80%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+#exitPaper {
+    top: 100px;
+    right: 80px;
+    height: 70px;
+    width: 90px;
+}
+
+/* SETTINGS.CSS */
+
+.settingsRow {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.selectSetting:hover {
+    background-color: black;
+    color: var(--settings);
+}
+
+.selectSetting:active {
+    transform: scale(1); 
+}
+
+.text big {
+    text-align: center;
+    align-items: center;
+}
+
+.windowTitle{
+    z-index: 9999;
+    margin: 0 auto;
+    margin-block: 10px;
+}
+
+
+#inputText {
+    /* color: rgb(65, 68, 207); */
+    margin-top: 0;
+}
+
+.centerText {
+    display: none;
+    align-content: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: calc(23px * var(--font-scale));
+}
+
+#majorVersionSelection {
+    top: 5px;
+    left: 10px;
+}
+
+/* UPGRADES.CSS */
+
+.upgradeButton{
+    margin: 5px;
+}
+
+.pinkButton {
+  background-color: rgb(191, 34, 99);
+  color: white;
+  border-color: rgb(163, 27, 81);
+  width: 150px;
+  height: 75px;
+}
+
+.pinkButton:hover {
+  box-shadow: 0 0 10px rgb(191, 34, 99);
+}
+
+.greenButton {
+  background-color: rgb(32, 178, 29);
+  color: white;
+  border-color: rgb(38, 192, 35);
+  width: 150px;
+  height: 75px;
+}
+
+.greenButton:hover {
+  box-shadow: 0 0 10px rgb(32, 178, 29);
+}
+
+.blueButton {
+  background-color: rgb(34, 116, 183);
+  color: white;
+  border-color: rgb(30, 122, 197);
+  width: 150px;
+  height: 75px;
+}
+
+.blueButton:hover {
+  box-shadow: 0 0 10px rgb(34, 116, 183);
+}
+
+.greyButton {
+  background-color: rgb(82, 82, 82);
+  color: white;
+  border-color: rgb(75, 75, 75);
+  width: 380px;
+  height: 50px;
+}
+
+.greyButton:hover {
+  box-shadow: 0 0 10px rgb(82, 82, 82);
+}
+
+/* MAIN.CSS */
+
+#coinsCount, #fortuneTokensCount, #fortuneTokensCount2, .currencyCount, #fortuneTokensCount3 {
+    margin: 5px;
+    margin-top: 15px;
+    white-space: nowrap;
+    margin-bottom: 15px;
+}
+
+#coinsGain, #supercoinsGain {
+    white-space: nowrap;
+    display: flex;
+    justify-content: center;
+}
+
+.spiritText {
+  text-shadow: 1px 1px var(--spirit), -1px -1px var(--spirit), 1px -1px var(--spirit), -1px 1px var(--spirit);
+}
+
+.myMessage, .shardCountPerClick, .superCoinText, .spiritText, .criticalClick {
+  display: flex; 
+  padding: 5px;
+}
+
+.confirmationWindow {
+  display: none;
+  width: 400px;
+}
+
+#windowTitleDiv {
+  width: 100%;
+  margin-top: 50px;
+}
+
+
+#confirmationButtons {
+  height: 50%;
+}
+
+#multipliersTab{
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+
+.overdriveTypeName {
+  margin: 0 auto;
+}
+
+
+.overdriveTypeGhost {
+  position: absolute;
+  color: white;
+  pointer-events: none;
+  cursor: default;
+  display: flex;
+  max-width: 800px;
+  width: 50vw;
+  justify-content: center;
+  z-index: 1000;
+  font-size: calc(16px * var(--font-scale));
+}
+
+#generateRunes, #generateRunesMax {
+  margin: 0;
+  width: 175px;
+  height: 60px;
+  margin-bottom: 10px;
+}
+
+#generateRunesMax {
+  height: 30px;
+  border-radius:2px;
+}
+
+.fortuneButton {
+  font-size: calc(16px * var(--font-scale)) !important;
+  height: 60px !important;
+  max-width: 340px !important;
+  width: 25vw !important;
+  margin: 0 !important;
+  border-width: 2px !important;
+}
+
+#eventTreasuresDiv {
+  width: 100%;
+}

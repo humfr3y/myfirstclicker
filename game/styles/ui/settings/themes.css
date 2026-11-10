@@ -1,0 +1,166 @@
+/* Темам нужна доработка в соответствии с новой перезаписью кода*/ 
+
+.progress-bar-base {
+    &.progressbar-option2 #progressbar {
+        background-image: radial-gradient(yellow, #040000 170%);
+    }
+    .bulkBuySelection.active:hover #progressbar {
+        background-image: radial-gradient(aqua, #040000 170%);
+    }
+    .progressbar-option4 #progressbar {
+        background-image: radial-gradient(forestgreen, #040000 170%);
+    }
+    .progressbar-option5 #progressbar {
+        background-image: radial-gradient(hotpink, #040000 170%);
+    }
+    .progressbar-option6 {
+        background-color: white;
+        span {
+            color: white;
+            mix-blend-mode: difference;
+        }
+        #progressbar {
+            background-image: radial-gradient(#000000, #040000 170%);
+        }
+    }
+    .progressbar-option7 {
+        background-color: rgb(1, 142, 185);
+        #progressbar {
+            background-image: radial-gradient(#e9fa01, #040000 170%);
+        }
+    }
+    .progressbar-option8 {
+        background-color: black;
+        color: white;
+        text-shadow: 1px 1px black, -1px -1px black, 1px -1px black, -1px 1px black;
+        #progressbar {
+            background-image: radial-gradient(red, black 170%);
+        }
+    }
+    .progressbar-option9 {
+        color: white;
+        text-shadow: 1px 1px black, -1px -1px black, 1px -1px black, -1px 1px black;
+        #progressbar {
+            background-image: url('./images//svg/two-key-arrow-right-svgrepo-com.svg');
+            background-size: contain;
+            background-repeat: repeat;
+            background-color: black;
+        }
+    }
+}
+
+body {
+    /* === ANTIMATTER THEME === */
+    &.theme-option2 {
+        background-color: #141316;
+        gt {
+            color: #df5050;
+            text-shadow: 0 0 0;
+        }
+        .coinUpgradeButton, .tabButton, .settingButton, #hardRes, .maxBuy, #inputBorder, .narrowHeight text average, .closeWindow, .versionButton {
+            border-color: var(--ad-main);
+            color: white;
+            background-color: #1d1b22;
+        }
+        .coinUpgradeButton:hover, .tabButton:hover, .settingButton:hover, #hardRes:hover, .maxBuy:hover, #inputBorder:hover, .narrowHeight text average:hover, .closeWindow:hover, .versionButton:hover {
+            color: black;
+            background-color: var(--ad-main);
+            box-shadow: none;
+        }
+        .coinUpgradeButton.purchased {
+            background-color: #1bbb36;
+        }
+        button:disabled {
+            border-color: #b84b5f !important;
+            background-color: #752626 !important;
+        }
+        .ghostSettingsText {
+            color: white;
+            border-color: white
+        }
+        .upgradeButton {
+            background-color: #1d1b22
+        }
+        /* Вот тут надо разобраться ведь типа в теме меняются эти переменные
+        и зачем снова их вставлять ещё и с импортантом я хз*/
+        .prestigeInput {
+            border-color: var(--shard)
+        }
+        .prestigeButton:hover {
+            background-color: var(--crystal) !important;
+            color: black !important;
+        }
+        .reflashButton:hover {
+            background-color: var(--reflash) !important;
+            color: black !important;
+        }
+        .acceleratorUpgrade:hover {
+            background-color: #9226a821 !important;
+        }
+        #acceleratorMachineProgressBar {
+            background-image: radial-gradient(#390044, #040000 170%) !important; 
+        }
+        .fortuneButton2:hover {
+            background-color: var(--fortune) !important;
+            color: rgb(0, 0, 0) !important;
+        }
+        #balanceSelect:hover {
+            background-color: white !important;
+            color: rgb(0, 0, 0) !important;
+        }
+        #windowGame, .modalWindow {
+            background-color: rgb(29, 27, 34);
+            border-color: #1bbb36 !important;
+        }
+    } 
+    /* === OLED THEME === */
+    &.theme-option3 {
+        background-color: #000000;
+    }
+}
+/* этот кусок адаптировать под radio */
+body.theme-option2 .tabButton.active,
+body.theme-option2 .tabButton[aria-selected="true"] {
+    background-color: #1bbb36;
+    color: rgb(0, 0, 0);
+    border-color: rgb(0, 0, 0);
+}
+body.theme-option2 .tabButton.active:hover,
+body.theme-option2 .tabButton[aria-selected="true"]:hover {
+    background-color: #1bbb36;
+}
+
+body.theme-option2 .shopSelection.active,
+body.theme-option2 .shopSelection[aria-selected="true"] {
+    background-color: #1bbb36;
+    color: rgb(0, 0, 0);
+    border-color: rgb(0, 0, 0);
+}
+.shopSelection.active:hover,
+.shopSelection[aria-selected="true"]:hover {
+    background-color: #1bbb36
+}
+
+body.theme-option2 .bulkBuySelection.active,
+body.theme-option2 .bulkBuySelection[aria-selected="true"] {
+    background-color: #1bbb36;
+    color: rgb(0, 0, 0);
+    border-color: rgb(0, 0, 0);
+}
+body.theme-option2 .bulkBuySelection.active:hover,
+body.theme-option2 .bulkBuySelection[aria-selected="true"]:hover {
+    background-color: #1bbb36;
+}
+
+#coinGain {
+    /* === PIXEL COIN === */
+    &.coin-option2 {
+        background-image: url("./images/misc/Coin2Off.png");
+        filter: drop-shadow(0 0 15px var(--coin));
+        image-rendering: pixelated;
+        &:hover {
+            background-image: url("./images/misc/Coin2On.png");
+            filter: drop-shadow(0 0 15px var(--crystal));
+        }
+    }
+}

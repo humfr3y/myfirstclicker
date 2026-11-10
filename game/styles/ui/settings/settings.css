@@ -1,0 +1,135 @@
+#hardRes {
+    background-color: black;
+    color:red;
+    border-color:red;
+}
+#hardRes:hover {
+    background-color: red;
+    color:black;
+}
+
+.loadfile { /* я пока оставлю это, это типа кнопка для того чтобы загружать файл, возможно позже переделаю и удалю это */
+    display:flex;
+    justify-content: center;
+    text-align: center;
+    align-items: center;
+}
+
+/* это скрыть убогую кнопку загрузки файла и название файла когда его загружаешь, пускай останется */
+#file-upload {
+    display: none;
+}
+.file-name {
+    display: none;
+}
+
+.ghostSettingsText {
+    color:var(--settings);
+    width: 100%;
+    border-bottom: 1px solid var(--settings);
+    pointer-events: none;
+}
+
+#autosaveTimerSlider {
+  width: 80%;
+}
+
+.save_slot {
+  max-height: 50px;
+  width: 200px;
+}
+
+/* Сетка для настроек */
+.settingsGrid {
+    display: grid;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+    &.x3 {
+        grid-template-columns: repeat(3, minmax(0, 225px));
+    }
+    &.x2 {
+        grid-template-columns: repeat(2, minmax(0, 225px));
+    }
+}
+
+/* Не-button элементы сетки (label, slider, button-wrapper) подгоняем под те же размеры */
+.settingsGrid > label.settings,
+.settingsGrid > select.settings,
+.settingsGrid > div.settings,
+.settingsGrid > .button-wrapper {
+  max-width: 225px;
+  max-height: 100px;
+  width: 20vw;
+  height: 7vw;
+  box-sizing: border-box;
+  border: solid 1px var(--settings);
+  border-radius: 5px;
+  color: var(--settings);
+  background-color: black;
+  transition: 0.25s ease-in-out;
+  position: relative;
+}
+
+label.settings:hover {
+    color: black;
+    background-color: var(--settings);
+}
+
+/* Обертка для кнопки экспорта с бейджем */
+.settingsGrid > .button-wrapper {
+  border: none;
+  background: transparent;
+  position: relative;
+}
+
+.settingsGrid > .button-wrapper button.settings {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* Центрирование содержимого лейбла и слайдера */
+.settingsGrid label.settings {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-align: center;
+}
+
+.settingsGrid .slider-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.selectSetting {
+  max-width: 225px;
+  max-height: 100px;
+  width: 20vw;
+  height: 7vw;
+  box-sizing: border-box;
+  border: solid 1px var(--settings);
+  border-radius: 5px;
+  color: var(--settings);
+  background-color: black;
+  transition: 0.25s ease-in-out;
+  position: relative;
+}
+
+.saveButtonGroup {
+  display: flex; 
+  flex-direction: row; 
+  gap: 10px;
+  button {
+    width: 45px;
+    height: 45px;
+  }
+  .save_slot {
+    width: 200px;
+    padding: 0 8px;
+  }
+}

@@ -1,0 +1,11 @@
+player\.coin\.upgrades\[(\d+)\]
+
+SHOP_PERMANENT_UPGRADES.checkAmount($1)
+
+COIN_BUYABLE_UPGRADES\.checkAmount\((\d+)\]
+
+COIN_BUYABLE_UPGRADES.checkAmount($1)
+
+UPGS\.reflash\.algo\.tree\[(\d+)\].effect()
+
+effect\((\d+)\)\(\)

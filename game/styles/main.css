@@ -1,0 +1,426 @@
+/* =========================================================================== \
+                                -= TAB BUTTONS =-
+\ =========================================================================== */
+
+.radio-tabs-container input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* 1. Задаем дефолтные переменные цвета */
+.radio-tabs-container label {
+  --tab-active-bg: white;
+}
+
+/* Переопределяем цвет активности в зависимости от класса на label */
+.radio-tabs-container label.prestige {
+  --tab-active-bg: var(--crystal);
+}
+
+.radio-tabs-container label.fortune {
+  --tab-active-bg: var(--fortune);
+}
+
+.radio-tabs-container label.balance {
+  --tab-active-bg: var(--balance);
+}
+
+.radio-tabs-container label.reflash {
+  --tab-active-bg: var(--reflash);
+}
+
+/* 2. Общее правило для чекнутого радио */
+.radio-tabs-container input[type="radio"]:checked + label {
+  background-color: var(--tab-active-bg);
+  color: black !important;
+}
+
+/* 3. Ховер при чекнутом состоянии (легкое затемнение без ручного подбора цветов) */
+.radio-tabs-container input[type="radio"]:checked + label:hover {
+  filter: brightness(0.9);
+}
+
+.footerTimer { 
+    height: 15px; 
+    width: 155px;
+    background-color: black;
+    border: rgb(170, 170, 170) 1px solid;
+    padding: 0;
+    border-width: 1px 1px 0px 0px;
+    position: fixed;
+}
+
+.button-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+/* Specific active styles for special-colored tab buttons */
+.tabButton.prestigeButton.active,
+.tabButton.prestigeButton[aria-selected="true"] {
+  /* make the aqua color the background and use dark text */
+  background-color: var(--crystal) !important;
+  color: black !important;
+  border-color: var(--crystal) !important;
+}
+.tabButton.prestigeButton.active:hover,
+.tabButton.prestigeButton[aria-selected="true"]:hover {
+  background-color: var(--crystal) !important;
+}
+
+.tabButton.fortuneButton2.active,
+.tabButton.fortuneButton2[aria-selected="true"] {
+  /* use a stronger pink for fortune active */
+  background-color: var(--fortune) !important;
+  color: black !important;
+  border-color: var(--fortune) !important;
+}
+.tabButton.fortuneButton2.active:hover,
+.tabButton.fortuneButton2[aria-selected="true"]:hover {
+  background-color: rgba(255, 105, 180, 0.9) !important;
+}
+
+.tabButton#eventSelect.active,
+.tabButton#eventSelect[aria-selected="true"] {
+  /* use a stronger pink for fortune active */
+  background-color: red;
+  color: black;
+  border-color: red;
+}
+.tabButton#eventSelect.active:hover,
+.tabButton#eventSelect[aria-selected="true"]:hover {
+  background-color: rgba(255, 0, 0, 0.9);
+}
+
+.tabButton.reflashButton.active,
+.tabButton.reflashButton[aria-selected="true"] {
+  background-color: var(--reflash) !important;
+  color: black !important;
+  border-color: var(--reflash) !important;
+}
+
+.tabButton.reflashButton.active:hover,
+.tabButton.reflashButton[aria-selected="true"]:hover {
+  background-color: var(--reflash) !important;
+}
+
+/* =========================================================================== \
+                                -= NOTIFICATIONS =-
+\ =========================================================================== */
+
+/* На самом деле я даже хз куда это засунуть ведь по сути тут всё нужно, поэтому пока
+так пусть будет*/
+.notification-badge {
+    position: absolute;
+    top: -3px; 
+    right: -3px; 
+    width: 15px;
+    height: 15px;
+    border: 1px solid #ff3838;
+    background-color: black;
+    color: red;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: bold;
+    display: none; /* Скрыт по умолчанию */
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    pointer-events: none;
+    z-index: 10;
+    animation: pulseBadge 2s infinite;
+}
+
+@keyframes pulseBadge {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+.notification-badge {
+    animation: pulseBadge 2s infinite;
+}
+
+.notification {
+    background-color: var(--correct);
+    color: black;
+    margin-top: 30px;
+    width: 300px;
+    height: 50px;
+    position: fixed;
+    top: 0;
+    right: -500px;
+    transform: translate(0, -50%);
+    display: flex;
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+    font-size: calc(15px * var(--font-scale));
+    font-weight: bold;
+    opacity: 0;
+    z-index: 9999;
+    transition: right 2s, opacity 2s;
+    &.hide {
+        right: 5px; /* смещаем уведомление вправо за экран для скрытия */
+        transition: right 0.25s;
+    }
+    &.show {
+        right: 0;
+        opacity: 1;
+        transition: right 1s, opacity 0.75s;
+    }
+}
+
+/* =========================================================================== \
+                                -= SMALL INDEPENDENT BUTTONS =-
+\ =========================================================================== */
+
+#harshUmulti {
+  white-space: break-spaces;
+  align-items: center;
+  width: 175px;
+  height: 40px;
+}
+
+/*смена полоски прокрутки для хрома*/
+.text-hidden-mode * {
+    color: transparent !important;
+    text-shadow: none;
+    user-select: none !important; /* Полностью запрещает выделение */
+    -webkit-user-select: none !important; /* Для поддержки Safari и iOS */
+}
+
+#versionDiv {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a  #000000;
+}
+
+#helpDiv {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a  #000000;
+}
+
+.mainSettings {
+  position: absolute;
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+}
+
+#topValues {
+    max-height: 150px;
+    height: 25vw;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    display: flex;
+    .currencySection { 
+        width: 33%;
+        text-align: center;
+        display:flex;
+        flex-direction: column;
+        gap: 20px;
+        margin-top: 10px;
+    }
+}
+
+.prestige { /* #doPrestige .prestigeButton */
+  color: var(--crystal);
+  border-color:var(--crystal);
+  &:not(.force):hover { /* .prestigeButton:hover  */
+    background-color: rgba(0, 255, 255, 0.144);
+  }
+  &.force:hover {
+    background-color: var(--crystal);
+    color:black;
+  }
+  &.white {
+    color: white !important;
+  }
+}
+.reflash { /* #doReflash, .reflashButton */
+  color: var(--reflash);
+  border-color: var(--reflash);
+  &:not(.force):hover { /* .reflashButton:hover  */
+    background-color: rgba(0, 220, 0, 0.144)
+  }
+  &.force:hover {
+    background-color: var(--reflash);
+    color:black;
+  }
+}
+
+/* =========================================================================== \
+                                -= PROGRESS BAR =-
+\ =========================================================================== */
+
+.progress-bar { /* .progress-bar-base */
+  color: white;
+  font-size: calc(16px * var(--font-scale));
+  display: flex;
+  align-items: center;
+  text-align: center;
+  &.base {
+    width: 100%;
+    background-color: gray;
+    overflow: hidden;
+    position: relative;
+    &.thin {
+      height: 18px;
+    }
+  }
+  &.fill { /* .progress-bar */
+    height: 100%;
+    width: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: radial-gradient(var(--correct), black 170%);
+  }
+  &.text { /* #progress-bar-text .overdriveTypeGhost так как main релатив, текст привязываем К БАЗЕ
+    .shardUnlockableText*/
+    position: absolute;
+    left: 50%;
+    pointer-events: none;
+    cursor: default;
+    color: black;
+  }
+}
+
+#loadingScreen {
+  position: fixed;
+  top: 0; 
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: black; /* Черный цвет для фоновых рамок */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden; 
+  z-index: 9999;
+}
+
+#introVideo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* Вписывает видео целиком, сохраняя пропорции и добавляя рамки */
+}
+
+.dialogueWindow {
+  display: none;
+  position: fixed;
+  bottom: 5vh;
+  left: 0;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dialogueDiv {
+  background-color: #0c0c0c;
+  width: 85%;
+  max-width: 950px;
+  min-height: 150px;
+  height: 22vh;
+  border: 3px solid #ffffff;
+  border-radius: 8px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-sizing: border-box;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+}
+
+.dialogueName {
+  height: 38px;
+  width: 100%;
+  border-bottom: 2px solid #ffffff;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  box-sizing: border-box;
+  background-color: #161616;
+  border-radius: 5px 5px 0 0;
+}
+
+.dialogueDesc {
+  flex: 1;
+  padding: 12px 15px;
+  line-height: 1.4;
+  overflow-y: auto;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.dialogueHint {
+  position: absolute;
+  bottom: 8px;
+  right: 15px;
+  font-size: 14px;
+  color: #888888;
+  animation: dialogueBlink 1s infinite alternate;
+}
+
+@keyframes dialogueBlink {
+  from { opacity: 0.2; }
+  to { opacity: 1; }
+}
+
+.dialogueDesc, .dialogueName span { /* #dialogueDesc, #dialogueName span */
+  padding: 0 10px;
+}
+
+#temporaryBonuses {
+  display: flex;
+  flex-direction: column;
+  position: fixed; 
+  top: 20%;        
+  right: 0;        
+  width: 300px;    
+  background: black;
+  color: white;
+  padding: 15px;
+  padding-left: 25px;
+  border: 2px solid white;
+  transition: transform 0.5s ease-in-out;
+  transform: translateX(100%); 
+  z-index: 1000;
+  gap: 15px;
+}
+
+#temporaryBonuses.open {
+  transform: translateX(0);
+}
+
+#toggleBtn {
+  position: absolute;
+  left: -45px; 
+  top: 11px;
+  width: 40px;
+  height: 40px;
+  background: black;
+  cursor: pointer;
+  border: 2px solid white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: calc(30px * var(--font-scale));
+}
+
+#windowGame {
+  height: 300px;
+  width: 400px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-content: center;
+  flex-direction: column;
+  gap: 20px;
+}

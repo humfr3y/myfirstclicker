@@ -1,0 +1,12 @@
+.breakPrestigeUpgradeButton { /* .breakPrestigeSingleButton .breakPrestigeBuyableButton */
+    border-color: var(--break-prestige-upgrade);
+    &:hover:enabled {
+        background-color: var(--break-prestige-upgrade);
+        box-shadow: 0 0 10px var(--break-prestige-upgrade);
+        color: black;
+    }
+    &.purchased {
+        background-color: var(--break-prestige-upgrade) !important;
+        color: black !important;
+    }
+}

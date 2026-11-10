@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital God</title>
+  <link rel="icon" type="image/x-icon" href="/game/assets/images/ui/misc/game.ico">
+
+  <link rel="stylesheet" href="styles/bundle.css">
+  <script src="https://cdn.jsdelivr.net/npm/break_infinity.js/dist/break_infinity.js" 
+    onerror="this.onerror=null;this.src='node_modules/break_infinity.js/dist/break_infinity.js'"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2/dist/umd/popper.min.js" 
+    onerror="this.onerror=null;this.src='node_modules/@popperjs/core/dist/umd/popper.js'"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/i18next@23/i18next.min.js" 
+    onerror="this.onerror=null;this.src='libs/i18next.min.js'"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+</head>
+<body>
+  <div id="loadingScreen">
+      <video autoplay muted loop playsinline id="introVideo">
+          <source src="assets/images/ui/misc/computer.mp4" type="video/mp4">
+      </video>
+  </div>
+
+  <div id="wholeGame" style="display: none">
+
+  <div id="game-progress-bar" class="progress-bar base thin">
+    <div id="game-progress-bar__fill" class="progress-bar fill">
+    </div>
+      <span id="game-progress-bar__percent" class="progress-bar text">10%</span>
+  </div>
+
+  <footer id="autoTimer" class="footerTimer text small">It's text</footer>
+    <section id="topValues">
+      <div id="reflashSection" class="center currencySection">
+        <span id="bitsCount" style="display: none" class="text average"><span data-i18n="top_you_have">You have</span> <rt id="top_ref_cur_val">0</rt> <span id="bitsCount_currency">bits</span></span>
+        <button onclick="REFLASH.reset()" class="reflash reset" id="doReflash" style="display: none">Соберите Infinity монет и выполните Престижное Испытание 8</button>
+      </div>
+
+      <div id="coinSection" class="center currencySection">
+        <span class="text big"><span data-i18n="top_you_have">You have</span> <gt id="top_coins_val">10</gt> <span data-i18n="currency_acoins">α-coins</span></span>
+        <div style="display: flex; flex-direction: column; gap: 5px">
+          <span class="text medium grey"><span data-i18n="top_getting">You're getting</span><span id="top_coins_gain_val">0</span><span data-i18n="top_per_sec">α-coins per second</span></span>
+          <span id="worldSpeed" class="text sub"><span data-i18n="your_world">Your world is accelerated by x</span><span id="worldSpeedValue">0</span>&nbsp;<span data-i18n="word_times">times</span></span>
+        </div>
+            <div id="worldText center">
+              <span class="text sub" id="youAreInXWorld"></span>
+              <button onclick="startChallenge(0)" id="exitChallenge" class="tab exitChallenge" data-i18n="exitChallenge">Leave</button>
+              <button onclick="startPChallenge(0)" id="exitPChallenge" class="tab exitChallenge" data-i18n="exitChallenge">Leave</button>
+        </div>
+      </div>
+      
+      <div id="prestigeSection" class="center currencySection">
+        <span id="crystalCount" style="display: none" class="text average"><span data-i18n="top_you_have">You have</span> <ct id="top_crystals_val">0</ct> <span data-i18n="currency_crystals">crystals</span></span>
+        <button onclick="PRESTIGE.reset()" id="doPrestige" style="display: none" class="prestige reset"></button>
+      </div>
+    </section>
+
+    <hr>
+
+    <div id="topButtons" class="subButtonsContainer">
+        <div class="mainSettings">
+          <button onclick="maxOrNo('coin')" id="maxOrNoUpgrades" class="tool"></button>
+          <button onclick="modernize()" id="modernizeButton" class="tool"></button>
+        </div>
+        <div class="mainSettings" style="display: none">
+          <button onclick="maxOrNo('breakprestige')" id="maxOrNoBreakPrestigeUpgrades" class="tool"></button>
+        </div>
+        <div class="mainSettings" style="display: none">
+          <button onclick="maxOrNo('shard')" id="maxOrNoShardUpgrades" class="tool"></button>
+        </div>
+        <div class="mainSettings" style="display: none">
+          <button onclick="maxOrNo('balance')" id="maxOrNoBalanceUpgrades" class="tool"></button>
+        </div>
+        <button onclick="TabManager.selectMainTab('eventTab', false)" id="eventSelect" class="text average tab" data-i18n="eventButton">Events</button>
+        <div class="button-wrapper">
+          <button onclick="TabManager.selectMainTab('settingsTab', false)" id="settingsSelect" class="text average tab has-badge" data-i18n="settingsButton">Settings</button>
+          <div class="notification-badge" id="badge-settings">!</div>
+          <div class="notification-badge" id="badge-settings-1">!</div>
+          <div class="notification-badge" id="badge-settings-2">!</div>
+          <div class="notification-badge" id="badge-settings-3">!</div>
+        </div>
+        <button onclick="TabManager.selectMainTab('mainTab', false)" id="mainSelect" class="text average tab" data-i18n="clickerButton">Clicker</button>
+        <button onclick="TabManager.selectMainTab('challengeTab', false)" id="challengeSelect" class="text average tab" style="display: none" data-i18n="challengeButton">Challenges</button>
+        <button onclick="TabManager.selectMainTab('prestigeTab', false)" id="prestigeSelect" class="text average tab prestige" style="display: none" data-i18n="prestigeButton">Prestige</button>
+        <button onclick="TabManager.selectMainTab('reflashTab', false)" id="reflashSelect" class="text average tab reflash" style="display: none" data-i18n="reflashButton">Prestige</button>
+        <button onclick="TabManager.selectMainTab('achTab', false)" id="achSelect" class="text average tab" data-i18n="achievementsButton">Achievements</button>
+        <button onclick="TabManager.selectMainTab('infoTab', false)" id="infoSelect" class="text average tab" data-i18n="informationSubButton">Information</button>
+        <button onclick="TabManager.selectMainTab('shopTab', false)" id="shopSelect" class="text average tab"><span data-i18n="shopButton_text">Supershop</span> (<span id="top_supercoins_val">0</span>)</button>
+    </div>
+    
+    <div id="eventTab" style="display:none">
+      <p id="noEvent" class="text large">There is no event right now</p>
+    </div>
+
+    <div id="settingsTab" style="display:none">
+      <div class="subButtonsContainer">
+        <div class="button-wrapper">
+          <button onclick="TabManager.selectSubTab('settingsSaveTab', false)" class="text average sub has-badge" data-i18n="saveButton">Saves</button>
+          <span class="notification-badge" id="badge-save">!</span>
+        </div>
+        <button onclick="TabManager.selectSubTab('settingsGraphicTab', false)" class="text average sub" data-i18n="graphicButton">Graphic</button>
+        <div class="button-wrapper">
+          <button onclick="TabManager.selectSubTab('settingsOtherTab', true)" class="text average sub has-badge" data-i18n="otherButton">Other</button>
+          <span class="notification-badge" id="badge-misc">!</span>
+          <span class="notification-badge" id="badge-misc-1">!</span>
+          <span class="notification-badge" id="badge-misc-2">!</span>
+        </div>
+        <button onclick=" TabManager.selectSubTab('settingsCosmeticsTab', false)" class="text average sub" data-i18n="cosmeticsButton">Cosmetics</button>
+      </div>
+      <div class="settingButtonsWindow">
+        <div id="settingsSaveTab" class="tabScreen">
+          <p class="text large" data-i18n="saveTitle">Saving settings</p>
+          <div class="settingsGrid x3">
+            <!-- Ряд 1 -->
+            <button onclick="saveGame(this)" id="savingGame" class="settings text average" data-i18n="saveGame">Save game</button>
+            <button onclick="loadGame(this)" id="loadingGame" class="settings text average" data-i18n="loadGame">Load game</button>
+            <button onclick="toggleAutoSave(this)" id="autoSavingGame" class="settings text average"></button>
+
+            <!-- Ряд 2 -->
+            <button onclick="importSave(this)" id="impSave" class="settings text average" data-i18n="importGame">Import</button>
+            
+            <label id="fileUploader" for="file-upload" class="settings loadfile text average" data-i18n="importGameFromAFile">
+              Import from file
+              <input type="file" id="file-upload" hidden>
+              <p class="file-name"></p>
+            </label>
+            
+            <div class="button-wrapper">
+              <button onclick="exportSave(this)" id="expSave" class="settings text average has-badge">Export</button>
+              <span class="notification-badge" id="badge-export">!</span>
+            </div>
+
+            <!-- Ряд 3 -->
+            <div id="slider" class="settings text average loadfile slider-cell">
+              <div id="autosaveSlider"></div>
+              <input type="range" min="100" max="60000" value="30000" class="slider" id="autosaveTimerSlider">
+            </div>
+            
+            <button onclick="openWindow('chooseSave', false)" id="chooseSaveButton" class="settings text average" data-i18n="chooseSaveButton">Save slots</button>
+            <button onclick="openWindow('hardReset', false)" id="hardRes" class="settings text average" data-i18n="hardReset">Hard reset</button>
+          </div>
+        </div>
+      </div>
+      <div id="settingsGraphicTab" class="tabScreen" style="display: none;">
+        <p class="text large" data-i18n="graphicTitle">Graphic settings</p>
+        <div class="settingsGrid x2">
+          <button id="changingLanguage" class="settings text average" data-i18n="changeLanguage">Change language</button>
+          <button onclick="muteTheAudio()" id="muteAudio" class="settings text average"></button>
+          <button onclick="toggleConfirmation()" id="toggleConfirmation" class="settings text average"></button>
+          <div class="settings text average" style="border-width: 0">
+            <span class="ghostSettingsText floatingText top text bold medium" data-i18n="ghostNotation">Coin icon</span>
+            <select id="changeNotation" class="settings text average selectSetting"></select>
+          </div>
+      </div>
+      </div>
+      <div id="settingsOtherTab" class="tabScreen" style="display: none; flex-direction: column; align-items: center;">
+        <p class="text large" data-i18n="otherTitle">Other settings</p>
+        <div class="settingsGrid x3">
+          <button onclick="changelog()" id="changelogOpen" class="settings text average" data-i18n="changelog">Changelog</button>
+          <div class="button-wrapper">
+            <button onclick="gameLoreOpen()" id="gameLore" class="settings text average has-badge" data-i18n="gameLore">My Diary</button>
+            <span class="notification-badge" id="badge-lore">!</span>
+          </div>
+          <div class="button-wrapper">
+            <button onclick="howToPlayOpen()" id="howToPlay" class="settings text average has-badge" data-i18n="howToPlay">How to play?</button>
+            <span class="notification-badge" id="badge-h2p">!</span>
+          </div>
+        </div>
+        <div class="settingsGrid x2">
+          <div class="button-wrapper">
+            <button onclick="getDailyReward()" id="getDailyReward" class="settings text average has-badge"></button>
+            <span class="notification-badge" id="badge-daily">!</span>
+          </div>
+          <button onclick="toggleOfflineGain()" id="toggleOffline" class="settings text average"></button>
+        </div>
+        <div id="inputBorder" class="container settings">
+          <p id="inputText" data-i18n="codeInput">Enter code</p>
+          <input type="text" class="settings" id="codeInput">
+        </div>
+      </div>
+      <div id="settingsCosmeticsTab" class="tabScreen" style="display: none;">
+        <p id="settingsTitle4" class="text large" data-i18n="cosmeticsTitle">Cosmetic settings</p>
+        <div class="settingsGrid x2">
+          <div class="settings text average" style="border-width: 0">
+            <span class="ghostSettingsText floatingText top text bold medium" data-i18n="ghostFont">Font</span>
+            <select id="changeFont" class="settings text average selectSetting"></select>
+          </div>
+
+          <div class="settings text average" style="border-width: 0">
+            <span class="ghostSettingsText floatingText top text bold medium" data-i18n="ghostProgressBar">Progress bar</span>
+            <select id="changeProgressBar" class="settings text average selectSetting"></select>
+          </div>
+
+          <div class="settings text average" style="border-width: 0">
+            <span class="ghostSettingsText floatingText top text bold medium" data-i18n="ghostTheme">Theme</span>
+            <select id="changeTheme" class="settings text average selectSetting"></select>
+          </div>
+
+          <div class="settings text average" style="border-width: 0">
+            <span class="ghostSettingsText floatingText top text bold medium" data-i18n="ghostCoinIcon">Coin icon</span>
+            <select id="changeCoinIcon" class="settings text average selectSetting"></select>
+          </div>
+        </div>
+      </div>
+      <footer id="hotkeys" class="text big" data-i18n="hotkeys">Hotkeys: M - Max Buy, P - Do Prestige</footer>
+    </div>
+        <div id="myPopupBackdrop1" class="backdrop"></div>
+        <div id="myPopupBackdropSub" class="backdrop" style="display: none; z-index: 10000"></div>
+        <div id="changelogWindow" class="modalWindow" style="display: none">
+          <div id="titleDiv" class="text big" style="position: relative;">
+            <div id="majorVersionSelection" class="floatingButtons">
+              <button onclick="switchVersion(0)" class="narrowHeight narrowWidth">0.x</button>
+              <button onclick="switchVersion(1)" class="narrowHeight narrowWidth">1.x</button>
+            </div>
+            <p id="changelogTitle" class="text header" data-i18n="changelog">Changelog</p>
+            <button onclick="hidePopup()" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+          </div>
+          <div id="versionChooser">
+            <div class="versionButtons">
+              <button onclick='showChangelog(text.changelog["0.0"])' class="version text medium">0.0</button>
+              <button onclick='showChangelog(text.changelog["0.1"])' class="version text medium">0.1</button>
+              <button onclick='showChangelog(text.changelog["0.2"])' class="version text medium">0.2</button>
+              <button onclick='showChangelog(text.changelog["0.3"])' class="version text medium">0.3</button>
+              <button onclick='showChangelog(text.changelog["0.4"])' class="version text medium">0.4</button>
+              <button onclick='showChangelog(text.changelog["0.5"])' class="version text medium">0.5</button>
+              <button onclick='showChangelog(text.changelog["0.5.1"])' class="version text medium">0.5.1</button>
+              <button onclick='showChangelog(text.changelog["0.6"])' class="version text medium">0.6</button>
+              <button onclick='showChangelog(text.changelog["0.7"])' class="version text medium">0.7</button>
+              <button onclick='showChangelog(text.changelog["0.7.1"])' class="version text medium">0.7.1</button>
+              <button onclick='showChangelog(text.changelog["0.8"])' class="version text medium">0.8</button>
+              <button onclick='showChangelog(text.changelog["0.8.0.1"])' class="version text medium">0.8.0.1</button>
+              <button onclick='showChangelog(text.changelog["0.9"])' class="version text medium">0.9</button>
+              <button onclick='showChangelog(text.changelog["0.9.1"])' class="version text medium">0.9.1</button>
+              <button onclick='showChangelog(text.changelog["0.9.2"])' class="version text medium">0.9.2</button>
+              <button onclick='showChangelog(text.changelog["0.10"])' class="version text medium">0.10</button>
+              <button onclick='showChangelog(text.changelog["0.10.1"])' class="version text medium">0.10.1.x</button>
+              <button onclick='showChangelog(text.changelog["0.11"])' class="version text medium">0.11</button>
+              <button onclick='showChangelog(text.changelog["0.12"])' class="version text medium">0.12</button>
+              <button onclick='showChangelog(text.changelog["0.12.1"])' class="version text medium">0.12.1</button>
+              <button onclick='showChangelog(text.changelog["0.13"])' class="version text medium">0.13</button>
+              <button onclick='showChangelog(text.changelog["0.14"])' class="version text medium">0.14</button>
+              <button onclick='showChangelog(text.changelog["0.15"])' class="version text medium">0.15</button>
+              <button onclick='showChangelog(text.changelog["0.15.x"])' class="version text medium">0.15.x</button>
+            </div>
+            <div class="versionButtons" style="display: none">
+              <button onclick='showChangelog(text.changelog["1.0"])' class="version text medium">1.0</button>
+              <button onclick='showChangelog(text.changelog["1.0.x"])' class="version text medium">1.0.x</button>
+              <button onclick='showChangelog(text.changelog["1.1"])' class="version text medium">1.1</button>
+            </div>
+          </div>
+        <div id="versionDiv" class="text" style="text-align: left">
+          <p id="versionDescription" style="text-align: left">Choose version</p>
+        </div>
+        </div>
+        <div id="bookWindow" class="modalWindow" style="display: none">
+          <div class="page left-page">
+                <div class="leftPageTitle"><p class="leftLoreTitle text" data-i18n="leftLoreTitle.1" style="display: none;">Placeholder1</p></div>
+                <div class="leftPageTitle" style="display: none;"><p class="leftLoreTitle text" data-i18n="leftLoreTitle.2" style="display: none;">Placeholder2</p></div>
+                <div class="leftPageTitle" style="display: none;"><p class="leftLoreTitle text" data-i18n="leftLoreTitle.3" style="display: none;">Placeholder3</p></div>
+                <div class="grid-buttons left-lore-page">
+                    <button id="chapter1Tab" class="btn paper-type paper-type-1 left-lore-chapter" onclick="showStory(text.chapter[1], text.chapterTitle[1])">Test</button>
+                    <button id="chapter2Tab" class="btn paper-type paper-type-2 left-lore-chapter" onclick="showStory(text.chapter[2], text.chapterTitle[2])">Test</button>
+                    <button id="chapter3Tab" class="btn paper-type paper-type-3 left-lore-chapter" onclick="showStory(text.chapter[3], text.chapterTitle[3])">Test</button>
+                    <button id="chapter4Tab" class="btn paper-type paper-type-4 left-lore-chapter" onclick="showStory(text.chapter[4], text.chapterTitle[4])">Test</button>
+                </div>
+                <div class="grid-buttons left-lore-page" style="display: none;">
+                    <button id="chapter9Tab" class="btn paper-type paper-type-2 left-lore-chapter" onclick="showStory(text.chapter[9], text.chapterTitle[9])">Test</button>
+                    <button id="chapter10Tab" class="btn paper-type paper-type-4 left-lore-chapter" onclick="showStory(text.chapter[10], text.chapterTitle[10])">Test</button>
+                    <button id="chapter11Tab" class="btn paper-type paper-type-1 left-lore-chapter" onclick="showStory(text.chapter[11], text.chapterTitle[11])">Test</button>
+                    <button id="chapter12Tab" class="btn paper-type paper-type-3 left-lore-chapter" onclick="showStory(text.chapter[12], text.chapterTitle[12])">Test</button>
+                </div>
+                <div class="grid-buttons left-lore-page" style="display: none;">
+                    <button id="chapter17Tab" class="btn paper-type paper-type-1 left-lore-chapter" onclick="showStory(text.chapter[17], text.chapterTitle[17])">Test</button>
+                    <button id="chapter18Tab" class="btn paper-type paper-type-3 left-lore-chapter" onclick="showStory(text.chapter[18], text.chapterTitle[18])">Test</button>
+                    <button id="chapter19Tab" class="btn paper-type paper-type-4 left-lore-chapter" onclick="showStory(text.chapter[19], text.chapterTitle[19])">Test</button>
+                    <button id="chapter20Tab" class="btn paper-type paper-type-2 left-lore-chapter" onclick="showStory(text.chapter[20], text.chapterTitle[20])">Test</button>
+                </div>
+                <button class="arrow-btn left-arrow" onclick="changePage('left')" style="display: none;"></button>
+            </div>
+
+            <div class="page right-page">
+                <div class="rightPageTitle"><p class="rightLoreTitle text" data-i18n="rightLoreTitle.1" style="display: none;">Placeholder1</p></div>
+                <div class="rightPageTitle" style="display: none;"><p class="rightLoreTitle text" data-i18n="rightLoreTitle.2" style="display: none;">Placeholder2</p></div>
+                <div class="rightPageTitle" style="display: none;"><p class="rightLoreTitle text" data-i18n="rightLoreTitle.3" style="display: none;">Placeholder3</p></div>
+                <div class="grid-buttons right-lore-page">
+                    <button id="chapter5Tab" class="btn paper-type paper-type-3 right-lore-chapter" onclick="showStory(text.chapter[5], text.chapterTitle[5])">Test</button>
+                    <button id="chapter6Tab" class="btn paper-type paper-type-2 right-lore-chapter" onclick="showStory(text.chapter[6], text.chapterTitle[6])">Test</button>
+                    <button id="chapter7Tab" class="btn paper-type paper-type-1 right-lore-chapter" onclick="showStory(text.chapter[7], text.chapterTitle[7])">Test</button>
+                    <button id="chapter8Tab" class="btn paper-type paper-type-4 right-lore-chapter" onclick="showStory(text.chapter[8], text.chapterTitle[8])">Test</button>
+                </div>
+                <div class="grid-buttons right-lore-page" style="display: none;">
+                    <button id="chapter13Tab" class="btn paper-type paper-type-4 right-lore-chapter" onclick="showStory(text.chapter[13], text.chapterTitle[13])">Test</button>
+                    <button id="chapter14Tab" class="btn paper-type paper-type-1 right-lore-chapter" onclick="showStory(text.chapter[14], text.chapterTitle[14])">Test</button>
+                    <button id="chapter15Tab" class="btn paper-type paper-type-3 right-lore-chapter" onclick="showStory(text.chapter[15], text.chapterTitle[15])">Test</button>
+                    <button id="chapter16Tab" class="btn paper-type paper-type-2 right-lore-chapter" onclick="showStory(text.chapter[16], text.chapterTitle[16])">Test</button>
+                </div>
+                <div class="grid-buttons right-lore-page" style="display: none;">
+                    <button id="chapter21Tab" class="btn paper-type paper-type-2 right-lore-chapter" onclick="showStory(text.chapter[21], text.chapterTitle[21])">Test</button>
+                    <button id="chapter22Tab" class="btn paper-type paper-type-3 right-lore-chapter" onclick="showStory(text.chapter[22], text.chapterTitle[22])">Test</button>
+                    <button id="chapter23Tab" class="btn paper-type paper-type-4 right-lore-chapter" onclick="showStory(text.chapter[23], text.chapterTitle[23])">Test</button>
+                    <button id="chapter24Tab" class="btn paper-type paper-type-1 right-lore-chapter" onclick="showStory(text.chapter[24], text.chapterTitle[24])">Test</button>
+                </div>
+                <button class="arrow-btn right-arrow" onclick="changePage('right')" style="display: none;"></button>
+                <button class="close-btn" onclick="hidePopup()"></button>
+            </div>
+          </div>
+          
+        <div id="paperWindow" class="modalWindow" style="display: none; z-index: 10000">
+          <button id="exitPaper" onclick="hidePopupSub()" class="close-btn"></button>
+          <div id="chapterDiv" class="text">
+            <p id="chapterTitle" style="font-weight: bold; font-size: calc(32px * var(--font-scale));">Choose chapter</p>
+            <p id="chapterDescription">Choose chapter</p>
+          </div>
+        </div>
+
+        <div id="gameHelpWindow" class="modalWindow" style="display: none">
+          <div id="helpTitleDiv" class="center">
+            <span id="helpTitle" class="text header" data-i18n="howToPlay">Помощь</span>
+          </div>
+          <button onclick="hidePopup()" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+          <div id="horizontalLine"></div>
+          <div id="helpPageChooser" class="buttonSelector vertical">
+            <button onclick="showHelpPage(text.help[1], text.helpTitle[1])" id="helpTab1" class="version vertical text medium">Вступление</button>
+            <button onclick="showHelpPage(text.help[2], text.helpTitle[2])" id="helpTab2" class="version vertical text medium">Вкладки</button>
+            <button onclick="showHelpPage(text.help[3], text.helpTitle[3])" id="helpTab3" class="version vertical text medium">Улучшения</button>
+            <button onclick="showHelpPage(text.help[4], text.helpTitle[4])" id="helpTab4" class="version vertical text medium">У-множители</button>
+            <button onclick="showHelpPage(text.help[5], text.helpTitle[5])" id="helpTab5" class="version vertical text medium">У-силители</button>
+            <button onclick="showHelpPage(text.help[6], text.helpTitle[6])" id="helpTab6" class="version vertical text medium">Супер-монеты</button>
+            <button onclick="showHelpPage(text.help[7], text.helpTitle[7])" id="helpTab7" class="version vertical text medium">Овердрайв</button>
+            <button onclick="showHelpPage(text.help[13], text.helpTitle[13])" id="helpTab13" class="version vertical text medium">Ослабления</button>
+            <div id="prestigeHelpDiv" style="display:none">
+              <button onclick="showHelpPage(text.help[8], text.helpTitle[8])" id="helpTab8" class="version vertical text medium">Престиж</button>
+              <button onclick="showHelpPage(text.help[9], text.helpTitle[9])" id="helpTab9" class="version vertical text medium">Осколки</button>
+              <button onclick="showHelpPage(text.help[10], text.helpTitle[10])" id="helpTab10" class="version vertical text medium">Автоматизация</button>
+            <div id="challengeHelpDiv" style="display:none">
+              <button onclick="showHelpPage(text.help[11], text.helpTitle[11])" id="helpTab11" class="version vertical text medium">Испытания</button>
+              <button onclick="showHelpPage(text.help[12], text.helpTitle[12])" id="helpTab12" class="version vertical text medium">Предметы</button></div>
+              <button onclick="showHelpPage(text.help[14], text.helpTitle[14])" id="helpTab14" class="version vertical text medium">Минералы</button>
+              <button onclick="showHelpPage(text.help[15], text.helpTitle[15])" id="helpTab15" class="version vertical text medium">Суперкристаллы</button>
+              <button onclick="showHelpPage(text.help[16], text.helpTitle[16])" id="helpTab16" class="version vertical text medium">Супер-модернизация</button>
+              <button onclick="showHelpPage(text.help[17], text.helpTitle[17])" id="helpTab17" class="version vertical text medium">Достижения Осколков</button>
+              <button onclick="showHelpPage(text.help[18], text.helpTitle[18])" id="helpTab18" class="version vertical text medium">Суперпрестиж</button>
+              <button onclick="showHelpPage(text.help[19], text.helpTitle[19])" id="helpTab19" class="version vertical text medium">У-сложители и У-разнители</button>
+              <button onclick="showHelpPage(text.help[20], text.helpTitle[20])" id="helpTab20" class="version vertical text medium">У-сложители и У-разнители</button>
+              <button onclick="showHelpPage(text.help[21], text.helpTitle[21])" id="helpTab21" class="version vertical text medium">У-сложители и У-разнители</button>
+              <button onclick="showHelpPage(text.help[22], text.helpTitle[22])" id="helpTab22" class="version vertical text medium">У-сложители и У-разнители</button>
+            <div id="reflashHelpDiv">
+              <button onclick="showHelpPage(text.help[23], text.helpTitle[23])" id="helpTab23" class="version vertical text medium">У-сложители и У-разнители</button>
+              <button onclick="showHelpPage(text.help[24], text.helpTitle[24])" id="helpTab24" class="version vertical text medium">У-сложители и У-разнители</button>
+              <button onclick="showHelpPage(text.help[25], text.helpTitle[25])" id="helpTab25" class="version vertical text medium">У-сложители и У-разнители</button>
+              <button onclick="showHelpPage(text.help[26], text.helpTitle[26])" id="helpTab26" class="version vertical text medium">У-сложители и У-разнители</button>
+              <button onclick="showHelpPage(text.help[27], text.helpTitle[27])" id="helpTab27" class="version vertical text medium">У-сложители и У-разнители</button>
+            </div>
+            </div>
+          </div>
+          <div id="line"></div>
+          <div id="helpDiv" class="text" style="text-align: left">
+            <p id="helpPageTitle">Helper</p>
+            <p id="helpDescription" class="text" style="text-align: left">еуче</p>
+          </div>
+        </div>
+        
+    <div id="mainTab">
+      <div class="subButtonsContainer">
+        <button onclick="TabManager.selectSubTab('coinsTab', true, 'clicker')" class="text average sub" data-i18n="moneyButton">Монеты</button>
+        <button onclick="TabManager.selectSubTab('overdriveTab', true, 'clicker')" id="overdriveSelect" class="text average sub" style="display: none" data-i18n="overdriveButton">Овердрайв</button>
+      </div>
+      <div id="coinsTab" style="display: flex; align-items: center; flex-direction: column; gap: 5px;">
+        <span class="text sub grey" id="challengeCondition">Вирусные монеты делят доход на /100</span>
+        <div id="getCoinLine">
+          <div class="coinLineSection">
+            <button onclick="UTILS_RESETS.umultiplier.doReset()" id="umultiplierBoost" class="upgrade util umultiplier">
+              <ut><span data-i18n="layer_umulti_name">U-multiplier</span> (<span id="umulti_amount">0</span><span id="umulti_free"></span>)</ut><br>
+              <span data-i18n="layer_umulti_desc1">Reset upgrades to give a x</span><span id="umulti_base">2</span> <span data-i18n="layer_umulti_desc2">multiplier to α-coin gain</span><br>
+              <span data-i18n="word_currently">Currently:</span> x<span id="umulti_effect">1</span><br>
+              <span data-i18n="word_requires">Requires:</span> <span id="umulti_cost">100</span> <span data-i18n="layer_umulti_req">Small Investments</span>
+            </button>
+            <button onclick="UTILS_RESETS.umultiplier.doForcedReset()" id="harshUmulti" class="tabButton" style="display:none" data-i18n="harshUmulti">Decrease U-multiplier by 1</button> 
+            <button onclick="UTILS_RESETS.uadder.doReset()" id="uadderBoost" class="upgrade util uadder">
+              <ut><span data-i18n="layer_uadder_name">U-adder</span> (<span id="uadder_amount">0</span><span id="uadder_free"></span>)</ut><br>
+              <span data-i18n="layer_uadder_desc1">Reset everything including U-powers to get +</span><span id="uadder_base">1</span> <span data-i18n="layer_uadder_desc2">free U-multipliers!</span><br>
+              <span data-i18n="word_currently">Currently:</span> +<span id="uadder_effect">0</span><br>
+              <span data-i18n="word_requires">Requires:</span> <span id="uadder_cost">10</span> <span data-i18n="layer_uadder_req">Productivities and 6 U-powers</span>
+            </button>
+          </div>
+          <div class="coinLineSection">
+            <button onclick="getCoinPerClick(event)" id="coinClicker" class="clicker"></button>
+          </div>
+          <div class="coinLineSection">
+            <button onclick="UTILS_RESETS.upower.doReset()" id="upowerBoost" class="upgrade util upower">
+              <ut><span data-i18n="layer_upower_name">U-power</span> (<span id="upower_amount">0</span><span id="upower_free"></span>)</ut><br>
+              <span data-i18n="layer_upower_desc1">Reset upgrades and U-multipliers to give a +</span><span id="upower_base">0.01</span> <span data-i18n="layer_upower_desc2">exponent to α-coin gain</span><br>
+              <span data-i18n="word_currently">Currently:</span> ^<span id="upower_effect">1</span><br>
+              <span data-i18n="word_requires">Requires:</span> <span id="upower_cost">250</span> <span data-i18n="layer_upower_req">Small Investments and 4 U-multipliers</span>
+            </button>
+            <button onclick="UTILS_RESETS.ureducer.doReset()" id="ureducerBoost" class="upgrade util ureducer">
+              <ut><span data-i18n="layer_ureducer_name">U-reducer</span> (<span id="ureducer_amount">0</span>)</ut><br>
+              <span data-i18n="layer_ureducer_desc1">Reset everything including U-adders to reduce rest of U-tils requirements by</span> <span id="ureducer_base">500</span>!<br>
+              <span data-i18n="word_currently">Currently:</span> -<span id="ureducer_effect">0</span><br>
+              <span data-i18n="word_requires">Requires:</span> <span id="ureducer_cost">650</span> <span data-i18n="layer_ureducer_req">Productivities and 4 U-adders</span>
+            </button>
+          </div>
+        </div>
+        <div class="center">
+          <button onclick="maxBuyAll(this)" id="maxbuy" class="narrowHeight" data-i18n="maxBuy">Max Buy</button>
+        </div>
+        <div id="buyableUpgrades" class="upgradesGrid x5"></div>
+        <div id="singleUpgrades" class="upgradesGrid x5"></div>
+      </div>
+      <div id="overdriveTab" class="tabScreen" style="display:none"></div>
+    </div>  
+    <div id="challengeTab" style="display:none">
+      <div class="subButtonsContainer">
+        <button onclick="TabManager.selectSubTab('challengeCoinTab', true)" id="challengeCoinSelect" class="text average sub" data-i18n="challengeCoinButton">Challenges</button>
+        <button onclick="TabManager.selectSubTab('challengePrestigeTab', true)" id="challengePrestigeSelect" class="text average sub prestige" data-i18n="challengePrestigeButton">Prestige Challenges</button>
+      </div>
+
+      <div id="challengeCoinTab" class="tabScreen">
+        <span id="challengeTabDesc" class="text sub grey" data-i18n="challengeTabDesc">Welcome to Challenges...</span>
+        <div style="height: 30px; display: flex; align-items: center; justify-content: center;"> 
+          <span class="text average" data-i18n="restartTheChallenge">Restart Challenge</span> 
+          <input type="checkbox" id="restartChallenge">
+        </div>
+        <div id="challenges" class="challengeList"></div>
+      </div>
+
+      <div id="challengePrestigeTab" class="tabScreen" style="display: none">
+        <span id="challengePrestigeTabDesc" class="text sub grey" data-i18n="challengePTabDesc">Welcome to Challenges...</span>
+        <div style="height: 30px; display: flex; align-items: center; justify-content: center;"> 
+          <span class="text average" data-i18n="restartTheChallenge">Restart Challenge</span> 
+          <input type="checkbox" id="restartPChallenge">
+        </div>
+        <div id="prestigeChallenges" class="challengeList"></div>
+      </div>
+    </div>
+    <div id="prestigeTab" style="display:none">
+      <div id="prestigeSubButtons" class="radio-tabs-container subButtonsContainer">
+        <input type="radio" id="tab-upgrades" name="prestigeTabGroup" checked onchange="TabManager.selectSubTab('upgradesTab', true)">
+        <label for="tab-upgrades" class="text average sub prestige" data-i18n="prestigeUpgradesButton">Улучшения</label>
+
+        <input type="radio" id="tab-milestones" name="prestigeTabGroup" onchange="TabManager.selectSubTab('milestonesTab', true)">
+        <label for="tab-milestones" class="text average sub prestige" data-i18n="milestonesButton">Этапы</label>
+
+        <input type="radio" id="tab-automation" name="prestigeTabGroup" onchange="TabManager.selectSubTab('automationTab', true)">
+        <label for="tab-automation" class="text average sub prestige" data-i18n="automationButton">Автоматизация</label>
+
+        <input type="radio" id="tab-shards" name="prestigeTabGroup" onchange="TabManager.selectSubTab('shardsTab', true)">
+        <label for="tab-shards" class="text average sub prestige" data-i18n="shardsButton">Осколки</label>
+
+        <input type="radio" id="tab-superCrystals" name="prestigeTabGroup" onchange="TabManager.selectSubTab('superCrystalsTab', true)" style="display:none">
+        <label for="tab-superCrystals" id="superCrystalsSelect" class="text average sub prestige" style="display: none" data-i18n="superCrystalButton">Супер-Кристаллы</label>
+
+        <input type="radio" id="tab-minerals" name="prestigeTabGroup" onchange="TabManager.selectSubTab('mineralsTab', true)" style="display:none">
+        <label for="tab-minerals" id="mineralsSelect" class="text average sub prestige" style="display: none" data-i18n="mineralsButton">Минералы</label>
+
+        <input type="radio" id="tab-breakPrestige" name="prestigeTabGroup" onchange="TabManager.selectSubTab('breakPrestigeTab', true)" style="display:none">
+        <label for="tab-breakPrestige" id="breakPrestigeSelect" class="text average sub prestige" style="display: none" data-i18n="breakPrestigeButton">Суперпрестиж</label>
+
+        <input type="radio" id="tab-fortune" name="prestigeTabGroup" onchange="TabManager.selectSubTab('fortuneTab', true)">
+        <label for="tab-fortune" id="fortuneSelect" class="text average sub fortune" data-i18n="fortuneButton">Фортуна</label>
+
+        <input type="radio" id="tab-balance" name="prestigeTabGroup" onchange="TabManager.selectSubTab('balanceTab', true)">
+        <label for="tab-balance" id="balanceSelect" class="text average sub balance" data-i18n="balanceButton">Баланс</label>
+      </div>
+
+      <div id="upgradesTab" class="tabScreen">
+      <div id="prestigeSingleUpgrades" class="upgradesGrid x4 vertical-flow"></div>
+      <div id="prestigeBuyableUpgrades">
+        <button onclick="PRESTIGE_BUYABLE_UPGRADES.buy(1)" id="pBuyableU1" class="upgrade prestigeUpgradeButton">
+          <ut data-i18n="upg_pres_b1_name">Brilliant Doubler</ut> (<span id="pBuyableU1_amount">0</span>)<br>
+          <span data-i18n="upg_pres_b1_desc">Doubles crystals per Prestige</span><br>
+          <span data-i18n="word_currently">Currently:</span> x<span id="pBuyableU1_effect">0</span><br>
+          <span data-i18n="word_cost">Cost:</span> <span id="pBuyableU1_cost">0</span> <span data-i18n="currency_crystals">crystals</span>
+        </button>
+      </div>
+      <div id="prestigeSpecialRow" class="centeredDiv">
+        <button onclick="maxBuyAllPrestige()" id="maxBuyPrestige" class="narrowHeight" style="width: 200px;" data-i18n="buyMax">Купить все</button>
+        <button onclick="enableMaxBuyAllPrestigeAutomation()" id="autoMaxBuyPrestige" class="narrowHeight" style="width: 200px;">
+          <span data-i18n="autoBuy">Авто-покупка</span>
+          <span id="autoBuyPrestigeEnabled">false</span>
+        </button>
+      </div>
+    </div>
+    
+      <div id="milestonesTab" class="tabScreen" style="display:none; gap: 0px;">
+        <div id="milestones" class="milestonesGrid x3"></div>
+        <div id="milestones2" class="milestonesGrid x2"></div>
+      </div>
+
+    <div id="automationTab" class="tabScreen" style="display: none; gap: 5px;">
+      <div id="firstAutomationRow" class="automationGrid x4"></div>
+      <div id="secondAutomationRow" class="automationGrid x3"></div>
+    </div>
+    
+    <div id="shardsTab" class="tabScreen" style="display: none">
+      <span class="text big">
+        <span data-i18n="shardCount_1">You have</span> <shn id="shards_currency_val">0</shn> <span data-i18n="shardCount_2">shards, which boosts α-coin gain by +</span><shn><span id="shards_effect_val">0</span>%</shn>
+      </span>
+      <span id="shardsPerSecondText" class="text sub grey" style="display: none">
+        <span data-i18n="shardsPerSec_1">You're getting</span>&nbsp;<span id="shards_sec_val">0</span>&nbsp;<span data-i18n="shardsPerSec_2">shards per second</span>
+      </span>
+      <div id="shardUnlockableBase1" class="progress-bar shardUnlockableContainer base">
+        <div id="shardUnlock1" class="bar"></div>
+        <div class="shardUnlockableText">
+          <ut><span data-i18n="shardUnlockable1_name">Shard Generator</span> (<span id="su1_perc">0</span>%):</ut> <br> <span id="su1_cons">0</span>/<span id="su1_cost">1000</span>
+        </div>
+      </div>
+      <button onclick="getShardPerClick(event)" id="shardClicker" class="clicker" style="display: none"></button>
+      <div id="shardUnlockableBase2" class="progress-bar shardUnlockableContainer base">
+        <div id="shardUnlock2" class="bar"></div>
+        <div class="shardUnlockableText">
+          <ut><span data-i18n="shardUnlockable2_name">Clicker</span> (<span id="su2_perc">0</span>%):</ut> <br> <span id="su2_cons">0</span>/<span id="su2_cost">1000</span>
+        </div>
+      </div>
+      <button onclick="openWindow('break', true)" id="doBreakCrystal" class="narrowHeight prestige white" style="width: 200px;" data-i18n="doBreakCrystal"></button>
+      <div class="centeredDiv">
+          <button onclick="maxBuyAllShards()" id="maxBuyShards" class="narrowHeight" data-i18n="buyMax">Купить все</button>
+        </div>
+      <!-- Контейнер покупаемых улучшений осколков (3 в ряд) -->
+      <div id="shardBuyables" class="upgradesGrid x3" style="display: none"></div>
+      <div id="shardUnlockableBase3" class="progress-bar shardUnlockableContainer base">
+        <div id="shardUnlock3" class="bar"></div>
+        <div class="shardUnlockableText">
+          <ut><span data-i18n="shardUnlockable3_name">Buyable upgrades</span> (<span id="su3_perc">0</span>%):</ut> <br> <span id="su3_cons">0</span>/<span id="su3_cost">10000</span>
+        </div>
+      </div>
+      <!-- Контейнер одиночных улучшений осколков (3 в ряд, 2 ряда) -->
+      <div id="shardSingles" class="upgradesGrid x3" style="display: none"></div>
+      <div id="shardUnlockableBase4" class="progress-bar shardUnlockableContainer base">
+        <div id="shardUnlock4" class="bar"></div>
+        <div class="shardUnlockableText">
+          <ut><span data-i18n="shardUnlockable4_name">Single upgrades</span> (<span id="su4_perc">0</span>%):</ut> <br> <span id="su4_cons">0</span>/<span id="su4_cost">100000</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="superCrystalsTab" class="tabScreen" style="display: none; flex-direction: row;">
+      <div class="center column-direction">
+        <span id="shardsCountText_2" class="text average">
+          <span data-i18n="shardsCountForMinerals_1">You have</span> <span id="shards_currency_val_2">0</span> <span data-i18n="shardsCountForMinerals_2">shards</span>
+          </span>
+        <div id="superCrystalBarBase">
+            <span id="superCrystalPour" class="floatingText center white">10%</span>
+          <div id="superCrystalBar"></div>
+        </div>
+        <div id="superCrystalText">
+          <span class="text average"><span data-i18n="pourShards_1">Poured Shards:</span> <span id="sc_poured_val">0</span>/<span id="sc_req_val">0</span></span>
+        </div>
+      </div>
+      <div class="center column-direction" style="gap: 10px;">
+        <span class="text big"><span data-i18n="superCrystalAmount_1">You have</span> <scn id="sc_count_val">1</scn> <span data-i18n="superCrystalAmount_2">supercrystals</span></span>
+        <div id="superCrystalUpgrades" class="upgradesGrid x3"></div>
+        <button onclick="respecSuperCrystalSingles()" id="respecSuperCrystalSingle" class="narrowHeight" style="width: 100px;" data-i18n="respecShop">Respec</button>
+      </div>
+    </div>
+
+    <div id="mineralsTab" class="tabScreen" style="display: none">
+      <span id="mineralsTabDesc" class="text sub grey" data-i18n="mineralsDesc"></span>
+        <span class="text"><span data-i18n="runesCount_1">You have</span> <rn id="runes_count_val">0</rn> <span data-i18n="runesCount_2">runes</span></span>
+        <span class="text sub grey"><span data-i18n="shardsCountForMinerals_1">You have</span> <span id="shards_for_minerals_val">0</span> <span data-i18n="shardsCountForMinerals_2">shards</span></span>
+        <div class="grid x2">
+          <button onclick="generateRune(1)" class="narrowHeight" id="generateRunes">
+            <span data-i18n="generateRunes_1">Generate rune</span> <br> <span data-i18n="word_cost">Cost:</span> <span id="rune_cost_val">0</span> <span data-i18n="currency_crystals">crystals</span>
+          </button>
+          <button onclick="generateRune(999)" class="narrowHeight" id="generateRunesMax">
+            <span data-i18n="generateRunesBulk_1">Generate max runes</span> (+<span id="rune_bulk_iter">0</span>)<br> <span data-i18n="word_cost">Cost:</span> <span id="rune_bulk_cost">0</span> <span data-i18n="currency_crystals">crystals</span>
+          </button>
+        </div>
+        <div class="column">
+          <span class="text" style="margin-bottom: 2px" data-i18n="mineralsBulkBuy_text">Bulk buy minerals</span>
+          <input type="text" id="mineralsBulkInput" class="prestigeInput">
+        </div>
+      <div id="mineralsDiv" class="mineralsGrid"></div>
+      <button onclick="respecMinerals()" id="respecMineralsButton" class="narrowHeight" data-i18n="respecShop">Respec</button>
+    </div>
+
+    <div id="breakPrestigeTab" class="tabScreen" style="display: none">
+        
+        <!-- 25-й сингл остается нетронутым -->
+        <button onclick="BREAKPRESTIGE_SINGLE_UPGRADES.buy(25)" id="breakPSingleU10" class="upgrade breakPrestigeUpgradeButton">
+          <ut data-i18n="upg_bp_s10_name">Superhammer</ut><br>
+          <span data-i18n="upg_bp_s10_desc">Breaks Prestige barrier, makes able to gain more Crystals per Prestige than 1.</span><br>
+          <span id="bps10_cost_cont"><span data-i18n="word_cost">Cost:</span> <span id="bps10_cost">0</span> <span data-i18n="currency_crystals">crystals</span></span>
+        </button>
+
+          <div class="center">
+            <button onclick="maxBuyAllBreakPrestige()" id="maxBuyBreakPrestige" class="narrowHeight" data-i18n="buyMax">Купить все</button>
+          </div>
+
+          <div id="breakPUs" class="column center" style="gap: 5px;">
+            <!-- 1. Покупаемые улучшения (5 колонок) -->
+            <div id="breakPBuyables" class="upgradesGrid x5"></div>
+  
+            <!-- 2. Одиночные улучшения: первая партия (5 колонок) -->
+            <div id="breakPSingles1" class="upgradesGrid x5"></div>
+  
+            <!-- 3. Одиночные улучшения: вторая партия (4 колонки) -->
+            <div id="breakPSingles2" class="upgradesGrid x4"></div>
+          </div>
+    </div>
+
+    <div id="fortuneTab" class="tabScreen" style="display: none">
+      <div id="leftSideFortune" class="sideFortune center">
+        <span class="currencyCount"><span data-i18n="fort_tokens_count">You have</span> <span id="ft_tokens_val">0</span> <span data-i18n="fort_tokens">Fortune Tokens</span></span>
+        
+        <div id="fortuneConvert">
+          <div class="halfButton left" onclick="convertToFortuneTokens('coin')">
+            <div id="coinConvert" style="width: 35%; margin-left: 6px;"><span data-i18n="fort_convert_1">Spend</span> <span id="ft_coin_cost">0</span> <span data-i18n="fort_convert_coins">α-coins for 1 Fortune Token</span></div>
+          </div>
+          <div id="whiteLine"></div>
+          <div class="halfButton right" onclick="convertToFortuneTokens('crystal')">
+            <div id="crystalConvert" style="width: 35%; margin-right: 6px;"><span data-i18n="fort_convert_1">Spend</span> <span id="ft_cryst_cost">0</span> <span data-i18n="fort_convert_crys">crystals for 1 Fortune Token</span></div>
+          </div>
+          <div class="donut-center" style="display: flex; flex-direction: column">
+            <span data-i18n="fort_tokens_short" id="fortuneTokensCount2" style="margin: 0" class="text">Tokens</span><pt id="ft_tokens_val2">0</pt>
+          </div>
+        </div>
+
+        <div id="fortuneBoosts" class="column">
+          <div style="font-family: Poly; display: flex; flex-direction: row; width: 100%; margin-bottom: 10px; gap: 10px;">
+            <button onclick="FORTUNE_BOOSTS.activateTheBoost()" class="fortuneUpgradeButton narrowHeight" style="width: 50%">
+              <span data-i18n="fort_rand_boost_1">Get random boost for</span> <span id="ft_rand_time">0</span> <span data-i18n="fort_rand_boost_2">sec.</span>
+            </button>
+            <button onclick="FORTUNE_BOOSTS.respec()" class="fortuneUpgradeButton narrowHeight" style="width: 50%">
+              <span data-i18n="fort_respec_boost_1">Respec all boosts (x</span><span id="ft_respec_amount">0</span> <span data-i18n="fort_respec_boost_2">left today)</span>
+            </button>
+          </div>
+
+          <!-- Контейнер для 12 бустов -->
+          <div id="fortuneBoostsList" class="fortuneBoostsGrid vertical-flow x6"></div>
+        </div>
+      </div>
+
+      <div id="rightSideFortune" class="sideFortune center"> 
+        <span class="text big"><span data-i18n="fort_sc_count">You have</span> <scn id="ft_sc_val">0</scn> <span data-i18n="currency_supercrystals">supercrystals</span></span>
+          <!-- 1. Покупаемые улучшения (3 в ряд) -->
+          <div id="fortuneBuyables" class="upgradesGrid x3"></div>
+          <div class="center" style="margin: 10px 0;">
+            <button onclick="FORTUNE_BUYABLE_UPGRADES.respec()" class="narrowHeight" data-i18n="respecShop">Respec</button>
+          </div>
+          <span class="text big"><span data-i18n="fort_total_sc_1">You have a total of</span> <scn id="ft_total_sc_val">0</scn> <span data-i18n="fort_total_sc_2">Supercrystals</span></span>
+          <!-- 2. Одиночные улучшения (3 в ряд, 3 ряда) -->
+          <div id="fortuneSingles" class="upgradesGrid x3"></div>
+      </div>
+    </div>
+
+    <div id="balanceTab" class="tabScreen" style="display:none">
+      <div id="leftSideBalance" class="sideFortune">
+        <div class="text" style="text-align: center; text-wrap: auto; display: flex; justify-content: center;">
+          <div id="plusCoinsDesc" class="currencyCount" style="text-wrap: auto; font-size: calc(14px * var(--font-scale));">
+            <span data-i18n="bal_p_line0">You have</span> <bt id="bal_p_amount">0</bt> <span data-i18n="bal_p_line0_2">+Coins, which:</span>
+            <div id="bal_p_line1"><br> ⬆ <span data-i18n="bal_p_l1_1">Increase coin gain by</span> <ut>x<span id="bal_p_e1">1</span></ut>, <span data-i18n="bal_p_l1_2">BUT reduce Crystals gain by</span> <ut>/<span id="bal_p_n1">1</span></ut></div>
+            <div id="bal_p_line2" style="display:none"><br> ⬆ <span data-i18n="bal_p_l2_1">Pushes COIN_GAIN_SC_001 by</span> <ut><span id="bal_p_e2">0</span></ut>, <span data-i18n="bal_p_l2_2">BUT increase exponent of CRYSTAL_GAIN_SC_001 by</span> <ut><span id="bal_p_n2">0</span></ut></div>
+            <div id="bal_p_line3" style="display:none"><br> ⬆ <span data-i18n="bal_p_l3_1">Divide cost of all coin upgrades by</span> <ut>/<span id="bal_p_e3">1</span></ut>, <span data-i18n="bal_p_l3_2">BUT increase requirements for U-tils by</span> <ut>x<span id="bal_p_n3">1</span></ut></div>
+            <div id="bal_p_line4" style="display:none"><br> ⬆ <span data-i18n="bal_p_l4_1">Increase chance of supercoin and critical clicks by</span> <ut>x<span id="bal_p_e4">1</span></ut>, <span data-i18n="bal_p_l4_2">BUT it doesn't have any negative effect =)</span></div>
+          </div>
+          <div id="minusCoinsDesc" class="currencyCount" style="text-wrap: auto; font-size: calc(14px * var(--font-scale));">
+            <span data-i18n="bal_m_line0">You have</span> <bt id="bal_m_amount">0</bt> <span data-i18n="bal_m_line0_2">-Coins, which:</span>
+            <div id="bal_m_line1"><br> ⬆ <span data-i18n="bal_m_l1_1">Increase Crystal gain by</span> <ut>x<span id="bal_m_e1">1</span></ut>, <span data-i18n="bal_m_l1_2">BUT reduce coin gain by</span> <ut>/<span id="bal_m_n1">1</span></ut></div>
+            <div id="bal_m_line2" style="display:none"><br> ⬆ <span data-i18n="bal_m_l2_1">Reduce exponent of CRYSTAL_GAIN_SC_001 by</span> <ut><span id="bal_m_e2">0</span></ut>, <span data-i18n="bal_m_l2_2">BUT pulls COIN_GAIN_SC_001 by</span> <ut><span id="bal_m_n2">0</span></ut></div>
+            <div id="bal_m_line3" style="display:none"><br> ⬆ <span data-i18n="bal_m_l3_1">Divide requirements of all U-tils by</span> <ut>/<span id="bal_m_e3">1</span></ut>, <span data-i18n="bal_m_l3_2">BUT increase cost of all coin upgrades by</span> <ut>x<span id="bal_m_n3">1</span></ut></div>
+            <div id="bal_m_line4" style="display:none"><br> ⬆ <span data-i18n="bal_m_l4_1">Pushes CRYSTAL_GAIN_SC_001 by</span> <ut><span id="bal_m_e4">0</span></ut>, <span data-i18n="bal_m_l4_2">BUT it doesn't have any negative effect =)</span></div>
+          </div>
+        </div>
+        <div id="balanceScale">
+          <div id="balanceCoinBlocks">
+            <div id="balanceCoinBlocks2">
+              <div class="text" style="display: flex; flex-direction: column; align-items: center;">
+                <div id="plusCoinBlockLine" class="verticalLine"></div>
+                <div id="plusCoinBlock" class="balanceCoinBlock">
+                  <span id="bal_plus_count" style="font-size: calc(20px * var(--font-scale));">0⊕</span>
+                  <span id="bal_plus_perc"style="font-size: calc(11px * var(--font-scale));">50%</span>
+                </div>
+              </div>
+              <div class="text" style="display: flex; flex-direction: column; align-items: center;">
+                <div id="minusCoinBlockLine" class="verticalLine"></div>
+                <div id="minusCoinBlock" class="balanceCoinBlock">
+                  <span id="bal_min_count" style="font-size: calc(20px * var(--font-scale));">0⊖</span>
+                  <span id="bal_min_perc" style="font-size: calc(11px * var(--font-scale));">50%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <img src="assets/images/ui/misc/scales.png" height="477" width="345">
+        </div>
+      </div>
+      <div id="rightSideBalance" class="sideFortune">
+        <span class="text big">
+          <span data-i18n="fort_tokens_count">You have</span> 
+          <pt id="bal_ft_tokens">0</pt> 
+          <span data-i18n="fort_tokens">Fortune Tokens</span>
+        </span>
+
+        <div class="grid x2">
+          <button class="upgrade balanceUpgradeButton text big bold" onclick="exchangeFortuneTokensToBalance('plus')">
+            <ut id="convertToPlusCoin">Exchange 1 Fortune Token for +Coin</ut>
+          </button>
+          <button class="upgrade balanceUpgradeButton text big bold" onclick="exchangeFortuneTokensToBalance('minus')">
+            <ut id="convertToMinusCoin">Exchange 1 Fortune Token for -Coin</ut>
+          </button>
+        </div>
+
+        <button onclick="BALANCE.respec()" data-i18n="respecShop" class="tab narrowHeight">Respec</button>
+        
+        <span class="text big" id="bal_scale_v1">
+          <span data-i18n="bal_scale_v1_1">Your Coins create</span> <bt id="bsc_sob1">0</bt> <span data-i18n="bal_scale_v1_2">Balance Scales, which generate</span> <nt id="bsc_neu1">0</nt> <span data-i18n="bal_scale_v1_3">Neutrals per second</span>
+        </span>
+        <span class="text big" id="bal_scale_v2" style="display: none">
+          <span data-i18n="bal_scale_v2_1">Your Coins generate</span> <bt id="bsc_sobc">0</bt> <span data-i18n="bal_scale_v2_2">Balance Scales per second.<br> You have</span> <bt><span id="bsc_sob2">0</span>+<span id="bsc_sob3">0</span></bt> <span data-i18n="bal_scale_v2_3">Balance Scales, which generate</span> <nt id="bsc_neu2">0</nt> <span data-i18n="bal_scale_v2_4">Neutrals per second</span>
+        </span>
+        <span class="text big">
+          <span data-i18n="neutralCount_1">You have</span> <nt id="bal_neutral_val">0</nt> <span data-i18n="neutralCount_2">neutrals</span>
+        </span>
+
+        <div class="center">
+          <button onclick="maxBuyAllBalance()" id="maxBuyBalance" class="narrowHeight" data-i18n="buyMax">Купить все</button>
+        </div>
+
+        <!-- 1. Покупаемые улучшения Баланса (3 в ряд) -->
+        <div id="balanceBuyables" class="upgradesGrid x3"></div>
+
+        <!-- 2. Одиночные улучшения Баланса (3 в ряд, 3 ряда) -->
+        <div id="balanceSingles" class="upgradesGrid x3"></div>
+      </div>
+    </div>
+  </div>
+    <div id="reflashTab" style="display:none">
+      <div id="reflashSubButtons" class="radio-tabs-container subButtonsContainer">
+        <input type="radio" id="tab-reflashUpgrades" name="reflashTabGroup" checked onchange="TabManager.selectSubTab('reflashUpgradesTab', true)">
+        <label for="tab-reflashUpgrades" id="reflashUpgradesSelect" class="text average sub reflash" data-i18n="reflashUpgradesButton">Улучшения</label>
+
+        <input type="radio" id="tab-accelerator" name="reflashTabGroup" onchange="TabManager.selectSubTab('acceleratorTab', true)">
+        <label for="tab-accelerator" id="acceleratorSelect" class="text average sub reflash" data-i18n="acceleratorButton">Этапы</label>
+
+        <input type="radio" id="tab-algorithm" name="reflashTabGroup" onchange="TabManager.selectSubTab('algorithmTab', true)">
+        <label for="tab-algorithm" id="algorithmSelect" class="text average sub reflash" data-i18n="algorithmButton">Автоматизация</label>
+
+        <input type="radio" id="tab-computer" name="reflashTabGroup" onchange="TabManager.selectSubTab('computerTab', true)">
+        <label for="tab-computer" id="computerSelect" class="text average sub reflash" data-i18n="computerButton">Осколки</label>
+
+        <input type="radio" id="tab-mechanisms" name="reflashTabGroup" onchange="TabManager.selectSubTab('autoMechanismsTab', true)" style="display:none">
+        <label for="tab-mechanisms" id="autoMechanismsSelect" class="text average sub reflash" style="display: none" data-i18n="autoMechanismsButton">Супер-Кристаллы</label>
+
+        <input type="radio" id="tab-console" name="reflashTabGroup" onchange="TabManager.selectSubTab('consoleTab', true)" style="display:none">
+        <label for="tab-console" id="consoleSelect" class="text average sub reflash" style="display: none" data-i18n="consoleButton">Минералы</label>
+      </div>
+      <div id="reflashUpgradesTab" class="tabScreen">
+          <div id="reflashSingles" class="upgradesGrid x3"></div>
+          <div id="reflashBuyables" class="center"></div>
+      </div>
+      <div id="acceleratorTab" class="tabScreen" style="display:none">
+        <div id="acceleratorMachine"> 
+          <div id="acceleratorMachineBar" class="progress-bar-base">
+            <div id="acceleratorMachineProgressBar" class="progress-bar"></div>
+            <div id="acceleratorMachine-pbt-div">
+              <div id="acceleratorMachine-progress-bar-text">
+                <span data-i18n="upg_ref_acc5_req1">Currently:</span>&nbsp;<span id="acceleratorU5_current_utils"></span>/<span id="acceleratorU5_cost"></span>
+                <span data-i18n="upg_ref_acc5_req2">Currently:</span>
+                <br>
+                <span id="acceleratorMachineBarPercent">10</span>%
+              </div>
+            </div>
+          </div>
+
+          <div id="acceleratorMachinePanel">
+            <div id="acceleratorMachineMain">
+              <div id="acceleratorMachineMainDiv1">
+                <div id="acceleratorSpeedometerIcon"></div>
+                <div id="acceleratorResetDiv">
+                  <button onclick="ACCELERATOR.buy(5)" id="acceleratorU5" class="acceleratorUpgrade">
+                    <ut><span data-i18n="upg_ref_acc5_name">U-multiplier</span></ut> (<span id="acceleratorU5_amount">0</span>)<br>
+                    <span data-i18n="upg_ref_acc5_desc1"></span>
+                    x<span id="acceleratorU5_effect_min">0</span>
+                    <span data-i18n="upg_ref_acc5_desc2"></span>
+                    x<span id="acceleratorU5_effect_max">0</span><br>
+                    <span data-i18n="upg_ref_acc5_desc3"></span><br>
+                  </button>
+                  <button onclick="ACCELERATOR.buy(5)" id="acceleratorU5_1" class="acceleratorUpgrade" data-i18n="upg_ref_acc5_get"></button>
+                </div>
+              </div>
+              <div id="acceleratorCurrentSpeed" class="acceleratorUpgrade">
+                <span data-i18n="upg_ref_acc5_effect">Currently:</span>&nbsp;x<span id="acceleratorU5_effect">1</span><br>
+              </div>
+            </div>
+
+            <div id="acceleratorMachineUpgrades">
+              <!-- 4 кнопки ускорителя генерируются скриптом -->
+              <div id="acceleratorMachineUpgradesDiv"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="algorithmTab" class="tabScreen" style="display:none">
+        <div id="algoTopBar" class="column" style="gap: 5px">
+          <span id="bitsCount2" class="text big" style="text-align: center;"><span data-i18n="top_you_have">You have</span> <rt id="top_ref_cur_val2">0</rt> <span id="bitsCount2_currency">bits</span></span>
+          <span class="text big" style="text-align: center;">
+            <span data-i18n="activeNodes">Максимум узлов: </span>
+            <bt id="act_nodes_cur">3</bt>/<bt id="act_nodes_max">3</bt>
+          </span>
+          <div class="center" style="flex-direction: row; gap: 5px">
+            <button data-i18n="export_tree" class="narrowHeight text average" onclick="exportTree()">Экспорт древа</button>
+            <button id="respecTree" data-i18n="respec_tree" class="narrowHeight text average" onclick="respecTree()">Сброс древа после Перепрошивания</button>
+            <button data-i18n="import_tree" class="narrowHeight text average" onclick="importTree()">Импорт древа</button>
+          </div>
+          <div class="center" style="flex-direction: row; gap: 5px">
+            <button class="narrowHeight presetButton text average" onclick="openWindow('presetEditor', true, 1)">1</button>
+            <button class="narrowHeight presetButton text average" onclick="openWindow('presetEditor', true, 2)">2</button>
+            <button class="narrowHeight presetButton text average" onclick="openWindow('presetEditor', true, 3)">3</button>
+            <button class="narrowHeight presetButton text average" onclick="openWindow('presetEditor', true, 4)">4</button>
+            <button class="narrowHeight presetButton text average" onclick="openWindow('presetEditor', true, 5)">5</button>
+            <button class="narrowHeight presetButton text average" onclick="openWindow('presetEditor', true, 6)">6</button>
+          </div>
+        </div>
+        <div id="treeContainer" class="tree-container">
+          <svg id="treeLines" class="tree-svg"></svg>
+          <div id="treeGrid" class="tree-grid"></div>
+          <div id="treeGrid2" class="tree-grid"></div>
+        </div>
+      </div>
+      <div id="computerTab" class="tabScreen" style="display:none">
+        <div id="computerTopBar">
+          <div id="computerLogo" class="icon"></div>
+        </div>
+        <div id="computerComponentsDiv" class="container">
+          <span class="currencyCount" style="text-align: center;">
+            <span data-i18n="uses">You have</span> 
+            <gt id="cur_watt_val">0</gt>/<gt id="max_watt_val">0</gt> 
+            <span data-i18n="wattUsage2">bits</span>
+          </span>
+          <span class="currencyCount" style="text-align: center;">
+            <span data-i18n="maxLevel">You have</span> 
+            <bt id="cur_comp_lvl">0</bt>
+          </span>
+
+          <!-- Динамический контейнер 5 компонентов ПК -->
+          <div id="computerComponents"></div>
+        </div>
+      </div>
+      <div id="autoMechanismsTab" class="tabScreen" style="display:none">
+        <div id="autoMechStats">
+          <p class="text large">
+            <span data-i18n="activeMechanisms">Активные механизмы: </span>
+            <bt id="act_mech_cur">3</bt>/<bt id="act_mech_max">3</bt>
+          </p>
+          <p class="text big" style="text-align: center">
+            <span data-i18n="uses">Потребление: </span>
+            <gt id="act_mech_watt_cur">3</gt>/<gt id="act_mech_watt_max">3</gt>&nbsp;<span data-i18n="wattUsage2"> Ватт</span>
+          </p>
+        </div>
+        <!-- Контейнер для 16 автомеханизмов -->
+        <div id="autoMechanisms1" class="automationGrid x5"></div>
+        <div id="autoMechanisms2" class="automationGrid x3"></div>
+      </div>
+      <div id="consoleTab" class="tabScreen" style="display: none">
+        <div class="consoleDiv">
+          <!-- Верхняя шапка окна терминала -->
+          <div class="consoleTopBar console">
+            <span class="text average">player@Digital-World-42:~</span>
+            <div class="floatingButtons top right" style="right: 2%; top: 50%; transform: translateY(-50%);">
+              <button class="consoleButton" onclick="/* свернуть если нужно */">
+                <img src="/game/assets/images/icons/svg/console/minimize-window-svgrepo-com.svg" alt="minimize" class="consoleIcon">
+              </button>
+              <button class="consoleButton" onclick="/* развернуть если нужно */">
+                <img src="/game/assets/images/icons/svg/console/square-svgrepo-com.svg" alt="maximize" class="consoleIcon">
+              </button>
+              <button class="consoleButton" style="background-color: var(--reflash);" onclick="/* закрыть */">
+                <img src="/game/assets/images/icons/svg/console/close-svgrepo-com.svg" alt="close" class="consoleIcon">
+              </button>
+            </div>
+          </div>
+
+          <!-- Область вывода и ввода терминала -->
+          <div id="consoleWindow" class="consoleWindow console" onclick="focusConsoleInput()">
+            <div class="consolePanel" style="font-size: calc(18px * var(--font-scale));">
+              <div id="consoleResults"></div>
+              <div class="consoleInputLine">
+                <span class="consolePrompt">player@Digital-World-42:~$</span>
+                <input type="text" id="consoleInput" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="achTab" style="display:none">
+      <div id="achSubButtons" class="subButtonsContainer">
+        <button onclick="TabManager.selectSubTab('achsTab', true)" id="achievementsSelect" class="text average sub" data-i18n="achButton">Достижения</button>
+        <button onclick="TabManager.selectSubTab('shardAchsTab', true)" id="shardAchievementsSelect" class="text average sub prestige" data-i18n="shardAchButton">Дост. Осколков</button>
+        <button onclick="TabManager.selectSubTab('treasureTab', true)" id="treasureSelect" class="text average sub" data-i18n="treasureButton">Сокровища</button>
+      </div>
+      <div id="achsTab" class="tabScreen">
+        <p id="achievementsTitle" class="text large" data-i18n="achievementsTitle">Достижения</p>
+        <span id="achievementsDesc" class="text grey sub" data-i18n="achievementsDesc">
+        Выполняйте Достижения чтобы получить бонус к доходу различных валют! Некоторые достижения также имеют свои награды. За заполнение ряда вы получите значительное увеличение бонуса за Достижения.
+        </span>
+        <span id="achBonus" class="text grey sub">
+          <span data-i18n="achievementsBonus_1">Achievements provides a: x</span><span id="ach_coin_effect">1</span> <span data-i18n="achievementsBonus_2">multiplier for α-coins</span><span id="ach_cryst_cont" style="display:none">, x<span id="ach_cryst_effect">1</span> <span data-i18n="achievementsBonus_3">for crystal multiplier</span></span><span id="ach_shard_cont" style="display:none">, x<span id="ach_shard_effect">1</span> <span data-i18n="achievementsBonus_4">for shards generation</span></span>
+        </span>
+        <div id="achievementsList"></div>
+      </div>
+      <div id="shardAchsTab" class="tabScreen" style="display:none">
+        <!-- Контейнер для 5 групп достижений осколков -->
+        <div id="shardAchievementsList" class="column" style="width: 100%; gap: 15px;"></div>
+        <button onclick="respecShardAchs()" id="respecShardAchsButton" class="tabButton" data-i18n="respecShop">Respec</button>
+      </div>
+      <div id="treasureTab" class="tabScreen" style="display:none">
+        <p class="text large" data-i18n="treasureName1">Сокровища</p>
+        <div id="treasuresDiv"></div>
+        <p class="text large" data-i18n="treasureName2">Сокровища событий</p>
+        <div id="eventTreasuresDiv">
+        </div>
+      </div>
+    </div>
+    <div id="infoTab" style="display:none">
+      <div id="statsSubButtons" class="radio-tabs-container subButtonsContainer">
+        <input type="radio" id="tab-statistics" name="infoTabGroup" checked onchange="TabManager.selectSubTab('statisticsTab', true)">
+        <label for="tab-statistics" id="statisticsSelect" class="text average sub" data-i18n="statisticsSubButton">Статистика</label>
+
+        <input type="radio" id="tab-multipliers" name="infoTabGroup" onchange="TabManager.selectSubTab('multipliersTab', true)">
+        <label for="tab-multipliers" id="multiplierSelect" class="text average sub" data-i18n="multipliersSubButton">Мультипликаторы</label>
+
+        <input type="radio" id="tab-challengesTime" name="infoTabGroup" onchange="TabManager.selectSubTab('challengesTimeTab', true)">
+        <label for="tab-challengesTime" id="challengesTimeSelect" class="text average sub" data-i18n="challengeTimeButton">Время испытаний</label>
+
+        <input type="radio" id="tab-recentPrestiges" name="infoTabGroup" onchange="TabManager.selectSubTab('recentPrestigesTab', true)">
+        <label for="tab-recentPrestiges" id="recentPrestigesSelect" class="text average sub" data-i18n="recentPrestigesButton">Престижи</label>
+
+        <input type="radio" id="tab-softcaps" name="infoTabGroup" onchange="TabManager.selectSubTab('softcapsTab', true)">
+        <label for="tab-softcaps" id="softcapsSelect" class="text average sub" data-i18n="softcapsTitle">Ослабления</label>
+
+        <input type="radio" id="tab-aboutGame" name="infoTabGroup" onchange="TabManager.selectSubTab('aboutGameTab', true)">
+        <label for="tab-aboutGame" id="aboutGameSelect" class="text average sub" data-i18n="aboutButton">Об игре</label>
+      </div>
+      <div id="statisticsTab" class="tabScreen text medium grey" >
+        <p id="statsTitle" class="text large" data-i18n="stastisticsTitle">Statistics</p>
+        <div class="column" style="gap: 5px">
+          <span><span data-i18n="totalMoney_1">Total you collected</span> <span id="stat_total_coins">0</span> <span data-i18n="totalMoney_2">α-coins.</span></span> 
+          <span><span data-i18n="totalSuperMoney_1">Total you collected</span> <span id="stat_total_scoins">0</span> <span data-i18n="totalSuperMoney_2">supercoins.</span></span>
+          <span><span data-i18n="gameTime_1">You have played for</span> <span id="stat_gt_d">0</span> <span data-i18n="daysText">days,</span> <span id="stat_gt_h">0</span> <span data-i18n="hoursText">hours,</span> <span id="stat_gt_m">0</span> <span data-i18n="minutesText">minutes and</span> <span id="stat_gt_s">0</span> <span data-i18n="secondsText">seconds.</span></span> 
+          <span><span data-i18n="realTime_1">You have played real</span> <span id="stat_rt_d">0</span> <span data-i18n="daysText">days,</span> <span id="stat_rt_h">0</span> <span data-i18n="hoursText">hours,</span> <span id="stat_rt_m">0</span> <span data-i18n="minutesText">minutes and</span> <span id="stat_rt_s">0</span> <span data-i18n="secondsText">seconds.</span></span> 
+        </div>
+        <div id="prestigeStats" class="column" style="display: none; gap: 5px">
+          <br>
+          <span><span data-i18n="totalCrystals_1">Total you collected</span> <span id="stat_total_crys">0</span> <span data-i18n="totalCrystals_2">crystals.</span></span>
+          <span><span data-i18n="totalPrestiges_1">You became Prestige</span> <span id="stat_total_pres">0</span> <span data-i18n="totalPrestiges_2">times.</span></span>
+          <span><span data-i18n="prestigeTime_1">You've been in this Prestige for</span> <span id="stat_pt_d">0</span> <span data-i18n="daysText">days,</span> <span id="stat_pt_h">0</span> <span data-i18n="hoursText">hours,</span> <span id="stat_pt_m">0</span> <span data-i18n="minutesText">minutes and</span> <span id="stat_pt_s">0</span> <span data-i18n="secondsText">seconds.</span></span>
+          <span><span data-i18n="fastestPrestigeTime_1">Your fastest Prestige took</span> <span id="stat_fpt">0</span></span> 
+          <span id="stat_offline_pres_farm"></p> 
+        </div>
+        <div id="reflashStats" class="column" style="display: none; gap: 5px">
+          <br>
+          <span><span data-i18n="totalReflashCurrency_1">Total you collected</span> <span id="stat_total_bits">0</span> <span data-i18n="totalReflashCurrency_2">crystals.</span></span>
+          <span><span data-i18n="totalReflashResets_1">You became Prestige</span> <span id="stat_total_refs">0</span> <span data-i18n="totalReflashResets_2">times.</span></span>
+          <span><span data-i18n="reflashTime_1">You've been in this Prestige for</span> <span id="stat_ret_d">0</span> <span data-i18n="daysText">days,</span> <span id="stat_ret_h">0</span> <span data-i18n="hoursText">hours,</span> <span id="stat_ret_m">0</span> <span data-i18n="minutesText">minutes and</span> <span id="stat_ret_s">0</span> <span data-i18n="secondsText">seconds.</span></span>
+          <span><span data-i18n="fastestReflashTime_1">Your fastest Prestige took</span> <span id="stat_fret">0</span></span> 
+        </div>
+        <br>
+        <div class="column" style="gap: 5px">
+          <span><span data-i18n="totalClicks_1">You have made</span> <span id="stat_clicks_real">0</span> <span data-i18n="totalClicks_2">real clicks!</span></span>
+          <span><span data-i18n="totalGameClicks_1">You have made</span> <span id="stat_clicks_game">0</span> <span data-i18n="totalGameClicks_2">game clicks!</span></span>
+          <span><span data-i18n="totalCriticalClicks_1">You have made</span> <span id="stat_clicks_crit">0</span> <span data-i18n="totalCriticalClicks_2">critical clicks!</span></span>
+        </div>
+      </div>
+
+      <div id="challengesTimeTab" class="tabScreen text grey medium" style="display:none; gap: 5px">
+        <p class="text large" data-i18n="challengesTimeTitle">Challenges time</p>
+        <span  id="ch_time_1"></span> <span  id="ch_time_2"></span>
+        <span  id="ch_time_3"></span> <span  id="ch_time_4"></span>
+        <span  id="ch_time_5"></span> <span  id="ch_time_6"></span>
+        <span  id="ch_time_7"></span> <span  id="ch_time_8"></span>
+        <span  id="ch_time_9"></span> <span  id="ch_time_10"></span>
+        <span  id="ch_time_11"></span> <span  id="ch_time_12"></span>
+        <p class="text large" data-i18n="challengesPTimeTitle">Prestige Challenges time</p>
+        <span  id="pch_time_1"></span> <span  id="pch_time_2"></span>
+        <span  id="pch_time_3"></span> <span  id="pch_time_4"></span>
+        <span  id="pch_time_5"></span> <span  id="pch_time_6"></span>
+        <span  id="pch_time_7"></span> <span  id="pch_time_8"></span>
+      </div>
+
+      <div id="recentPrestigesTab" class="tabScreen" style="display:none">
+        <p class="text large" data-i18n="recentPrestigesTitle">Recent prestiges</p>
+        <table>
+          <thead>
+              <tr>
+                  <th class="tableTitle" data-i18n="titleTable1">Runs</th><th class="tableTitle" data-i18n="titleTable2">Prestiges</th><th class="tableTitle" data-i18n="titleTable3">Crystals</th><th class="tableTitle" data-i18n="titleTable4">Game time</th><th class="tableTitle" data-i18n="titleTable5">Real time</th><th class="tableTitle" data-i18n="titleTable6">Prestiges per min.</th><th class="tableTitle" data-i18n="titleTable7">Crystals per min.</th>
+              </tr>
+          </thead>
+          <tbody>
+              <tr><th id="rp_run_0"></th><th id="rp_pres_0"></th><th id="rp_crys_0"></th><th id="rp_gt_0"></th><th id="rp_rt_0"></th><th id="rp_ppm_0"></th><th id="rp_cpm_0"></th></tr>
+              <tr><th id="rp_run_1"></th><th id="rp_pres_1"></th><th id="rp_crys_1"></th><th id="rp_gt_1"></th><th id="rp_rt_1"></th><th id="rp_ppm_1"></th><th id="rp_cpm_1"></th></tr>
+              <tr><th id="rp_run_2"></th><th id="rp_pres_2"></th><th id="rp_crys_2"></th><th id="rp_gt_2"></th><th id="rp_rt_2"></th><th id="rp_ppm_2"></th><th id="rp_cpm_2"></th></tr>
+              <tr><th id="rp_run_3"></th><th id="rp_pres_3"></th><th id="rp_crys_3"></th><th id="rp_gt_3"></th><th id="rp_rt_3"></th><th id="rp_ppm_3"></th><th id="rp_cpm_3"></th></tr>
+              <tr><th id="rp_run_4"></th><th id="rp_pres_4"></th><th id="rp_crys_4"></th><th id="rp_gt_4"></th><th id="rp_rt_4"></th><th id="rp_ppm_4"></th><th id="rp_cpm_4"></th></tr>
+              <tr><th id="rp_run_5"></th><th id="rp_pres_5"></th><th id="rp_crys_5"></th><th id="rp_gt_5"></th><th id="rp_rt_5"></th><th id="rp_ppm_5"></th><th id="rp_cpm_5"></th></tr>
+              <tr><th id="rp_run_6"></th><th id="rp_pres_6"></th><th id="rp_crys_6"></th><th id="rp_gt_6"></th><th id="rp_rt_6"></th><th id="rp_ppm_6"></th><th id="rp_cpm_6"></th></tr>
+              <tr><th id="rp_run_7"></th><th id="rp_pres_7"></th><th id="rp_crys_7"></th><th id="rp_gt_7"></th><th id="rp_rt_7"></th><th id="rp_ppm_7"></th><th id="rp_cpm_7"></th></tr>
+              <tr><th id="rp_run_8"></th><th id="rp_pres_8"></th><th id="rp_crys_8"></th><th id="rp_gt_8"></th><th id="rp_rt_8"></th><th id="rp_ppm_8"></th><th id="rp_cpm_8"></th></tr>
+              <tr><th id="rp_run_9"></th><th id="rp_pres_9"></th><th id="rp_crys_9"></th><th id="rp_gt_9"></th><th id="rp_rt_9"></th><th id="rp_ppm_9"></th><th id="rp_cpm_9"></th></tr>
+          </tbody>
+          <tfoot>
+            <tr><th class="averageTable" data-i18n="averagePrestigesTitle">Average</th><th class="averageTable" id="rp_avg_pres"></th><th class="averageTable" id="rp_avg_crys"></th><th class="averageTable" id="rp_avg_gt"></th><th class="averageTable" id="rp_avg_rt"></th><th class="averageTable" id="rp_avg_ppm"></th><th class="averageTable" id="rp_avg_cpm"></th></tr>
+          </tfoot>
+      </table>
+      <div id="recentReflashes">
+      <p class="text large" data-i18n="recentReflashesTitle">Recent reflashes</p>
+        <table>
+          <thead>
+              <tr>
+                  <th class="tableTitle" data-i18n="titleRTable1">Runs</th><th class="tableTitle" data-i18n="titleRTable2">Prestiges</th><th class="tableTitle" data-i18n="titleRTable3">Crystals</th><th class="tableTitle" data-i18n="titleRTable4">Game time</th><th class="tableTitle" data-i18n="titleRTable5">Real time</th><th class="tableTitle" data-i18n="titleRTable6">Prestiges per min.</th><th class="tableTitle" data-i18n="titleRTable7">Crystals per min.</th>
+              </tr>
+          </thead>
+          <tbody>
+              <tr><th id="rr_run_0"></th><th id="rr_res_0"></th><th id="rr_bits_0"></th><th id="rr_gt_0"></th><th id="rr_rt_0"></th><th id="rr_rpm_0"></th><th id="rr_bpm_0"></th></tr>
+              <tr><th id="rr_run_1"></th><th id="rr_res_1"></th><th id="rr_bits_1"></th><th id="rr_gt_1"></th><th id="rr_rt_1"></th><th id="rr_rpm_1"></th><th id="rr_bpm_1"></th></tr>
+              <tr><th id="rr_run_2"></th><th id="rr_res_2"></th><th id="rr_bits_2"></th><th id="rr_gt_2"></th><th id="rr_rt_2"></th><th id="rr_rpm_2"></th><th id="rr_bpm_2"></th></tr>
+              <tr><th id="rr_run_3"></th><th id="rr_res_3"></th><th id="rr_bits_3"></th><th id="rr_gt_3"></th><th id="rr_rt_3"></th><th id="rr_rpm_3"></th><th id="rr_bpm_3"></th></tr>
+              <tr><th id="rr_run_4"></th><th id="rr_res_4"></th><th id="rr_bits_4"></th><th id="rr_gt_4"></th><th id="rr_rt_4"></th><th id="rr_rpm_4"></th><th id="rr_bpm_4"></th></tr>
+              <tr><th id="rr_run_5"></th><th id="rr_res_5"></th><th id="rr_bits_5"></th><th id="rr_gt_5"></th><th id="rr_rt_5"></th><th id="rr_rpm_5"></th><th id="rr_bpm_5"></th></tr>
+              <tr><th id="rr_run_6"></th><th id="rr_res_6"></th><th id="rr_bits_6"></th><th id="rr_gt_6"></th><th id="rr_rt_6"></th><th id="rr_rpm_6"></th><th id="rr_bpm_6"></th></tr>
+              <tr><th id="rr_run_7"></th><th id="rr_res_7"></th><th id="rr_bits_7"></th><th id="rr_gt_7"></th><th id="rr_rt_7"></th><th id="rr_rpm_7"></th><th id="rr_bpm_7"></th></tr>
+              <tr><th id="rr_run_8"></th><th id="rr_res_8"></th><th id="rr_bits_8"></th><th id="rr_gt_8"></th><th id="rr_rt_8"></th><th id="rr_rpm_8"></th><th id="rr_bpm_8"></th></tr>
+              <tr><th id="rr_run_9"></th><th id="rr_res_9"></th><th id="rr_bits_9"></th><th id="rr_gt_9"></th><th id="rr_rt_9"></th><th id="rr_rpm_9"></th><th id="rr_bpm_9"></th></tr>
+          </tbody>
+          <tfoot>
+            <tr><th class="averageTable" data-i18n="averageReflashesTitle">Average</th><th class="averageTable" id="rr_avg_res"></th><th class="averageTable" id="rr_avg_bits"></th><th class="averageTable" id="rr_avg_gt"></th><th class="averageTable" id="rr_avg_rt"></th><th class="averageTable" id="rr_avg_rpm"></th><th class="averageTable" id="rr_avg_bpm"></th></tr>
+          </tfoot>
+      </table>
+      </div>
+      </div>
+
+      <div id="aboutGameTab" class="tabScreen" style="display:none">
+        <p id="aboutGameTitle" class="text large" data-i18n="aboutGameTitle">Об игре</p>
+        <p id="aboutGame" class="text average" data-i18n="aboutGame">Об игре 2</p>
+        <div id="socialNetworks" class="column" style="gap: 5px">
+          <button id="discordButton" class="social text sub" data-i18n="discordText">Дискорд сервер</button>
+          <button id="galaxyClickButton" class="social text sub" data-i18n="galaxyClickText">Оставить отзыв в galaxy.click</button>
+          <button id="gmailButton" class="social text sub" data-i18n="gmailText">Написать на почту</button>
+        </div>
+      </div>
+
+      <div id="multipliersTab"class="tabScreen"  style="display: none">
+        <p id="multiplierTitle" class="text large" data-i18n="multipliersSubButton" style="width: 100%">Мультипликаторы</p>
+        <div id="multipliersDiv" class="row text" style="gap: 0">
+          <div id="multiplierChoose" class="buttonSelector vertical">
+          <button onclick="showStats(0) " id="chooseClick" class="version vertical" data-i18n="mbTitles.0">Нажатие</button>
+          <button onclick="showStats(1)" id="chooseSecond" class="version vertical" data-i18n="mbTitles.1">В секунду</button>
+          <button onclick="showStats(2)" id="chooseGain" class="version vertical" data-i18n="mbTitles.2">Доход</button>
+          <button onclick="showStats(3)" id="chooseSuperCoins" class="version vertical" data-i18n="mbTitles.3">Супер-монеты</button>
+          <button onclick="showStats(4)" id="chooseCrystals" class="version vertical" data-i18n="mbTitles.4">Кристаллы</button>
+          <button onclick="showStats(11)" id="choosePrestiges" class="version vertical" data-i18n="mbTitles.11">Престижи</button>
+          <button onclick="showStats(5)" id="chooseshardClicker" class="version vertical" data-i18n="mbTitles.5">Осколки за нажатие</button>
+          <button onclick="showStats(6)" id="chooseShardsSecond" class="version vertical" data-i18n="mbTitles.6">Осколки в секунду</button>
+          <button onclick="showStats(7)" id="chooseShardsEffect" class="version vertical" data-i18n="mbTitles.7">Эффект осколков</button>
+          <button onclick="showStats(8)" id="chooseCritChance" class="version vertical" data-i18n="mbTitles.8">Крит. шанс</button>
+          <button onclick="showStats(9)" id="chooseCritMulti" class="version vertical" data-i18n="mbTitles.9">Крит. множитель</button>
+          <button onclick="showStats(10)" id="chooseSimulation" class="version vertical" data-i18n="mbTitles.10">Симуляция нажатий</button>
+        </div>
+        <div id="multiplierStats">
+          <p id="multBreakdownTitle" class="text bold big"></p>
+          <div id="gainPerClickStats" class="statsDiv">
+            <!-- Содержимое генерируется динамически из JS (createGainPerClickUI) -->
+          </div>
+
+          <div id="gainPerSecondStats" class="statsDiv" style="display:none">
+            <!-- Содержимое генерируется динамически из JS (createGainPerSecondUI) -->
+          </div>
+
+          <div id="wholeGainStats" class="statsDiv" style="display:none">
+            <!-- Содержимое генерируется динамически из JS (createGainWholeUI) -->
+          </div>
+
+          <div id="superCoinsChanceStats" class="statsDiv" style="display:none">
+            <!-- Содержимое генерируется динамически из JS (createSuperCoinChanceUI) -->
+          </div>
+
+          <div id="crystalsMultiplierStats" class="statsDiv" style="display:none">
+            <!-- Содержимое генерируется динамически из JS (createCrystalsUI) -->
+          </div>
+
+          <div id="prestigeMultiplierStats" class="statsDiv" style="display:none">
+            <!-- Содержимое генерируется динамически из JS (createCrystalsUI) -->
+          </div>
+
+          <div id="shardsPerClickStats" class="statsDiv" style="display:none">
+            <!-- Содержимое генерируется динамически из JS (createShardsUI) -->
+          </div>
+
+          <div id="shardsPerSecondStats" class="statsDiv" style="display:none">
+            <!-- Содержимое генерируется динамически из JS (createShardsUI) -->
+          </div>
+            
+          <div id="shardsEffectStats" class="statsDiv" style="display:none">
+            <!-- Содержимое генерируется динамически из JS (createShardsUI) -->
+          </div>
+          
+          <div id="critChanceStats" class="statsDiv" style="display:none">
+            <!-- Содержимое генерируется динамически из JS (createCritChanceUI) -->
+          </div>
+
+          <div id="critMultiStats" class="statsDiv" style="display:none">
+            <!-- Содержимое генерируется динамически из JS (createCritMultiUI) -->
+          </div>
+
+            <div id="clickSimulationStats" class="statsDiv" style="display:none">
+              <!-- Содержимое генерируется динамически из JS (createClickSimulationUI) -->
+            </div>
+
+        </div>
+        <div id="gainPerClickGraphic" class="gainGraphic">
+          <!-- Графические куски генерируются динамически из JS (createGainPerClickUI) -->
+        </div>
+        <div id="gainPerSecondGraphic" class="gainGraphic" style="display: none">
+          <!-- Графические куски генерируются динамически из JS (createGainPerSecondUI) -->
+        </div>
+        <div id="wholeGainGraphic" class="gainGraphic" style="display: none">
+          <!-- Графические куски генерируются динамически из JS (createGainWholeUI) -->
+        </div>
+
+        
+        <div id="superCoinsChanceGraphic" class="gainGraphic" style="display: none">
+          <!-- Графические куски генерируются динамически из JS (createSuperCoinChanceUI) -->
+        </div>
+
+
+        <div id="crystalsMultiplierGraphic" class="gainGraphic" style="display: none">
+          <!-- Графические куски генерируются динамически из JS (createCrystalsUI) -->
+        </div>
+
+        <div id="prestigeMultiplierGraphic" class="gainGraphic" style="display: none">
+          <!-- Графические куски генерируются динамически из JS (createCrystalsUI) -->
+        </div>
+
+        <div id="shardsPerClickGraphic" class="gainGraphic" style="display: none">
+          <!-- Графические куски генерируются динамически из JS (createShardsUI) -->
+        </div>
+
+        <div id="shardsPerSecondGraphic" class="gainGraphic" style="display: none">
+          <!-- Графические куски генерируются динамически из JS (createShardsUI) -->
+        </div>
+
+        <div id="shardsEffectGraphic" class="gainGraphic" style="display: none">
+          <!-- Графические куски генерируются динамически из JS (createShardsUI) -->
+        </div>
+        
+        <div id="critChanceGraphic" class="gainGraphic" style="display: none">
+          
+        </div>
+
+        <div id="critMultiGraphic" class="gainGraphic" style="display: none">
+          
+        </div>
+
+        <div id="clickSimulationGraphic" class="gainGraphic" style="display: none">
+          
+        </div>
+        </div>
+      </div>
+
+      <div id="softcapsTab" class="tabScreen" style="display: none">
+        <p class="text large" data-i18n="softcapsTitle">Ослабления</p>
+        <div id="softcaps" class="text medium grey">
+            <div class="softcapBlock"><span class="text big" id="sc_name_1"></span><span id="sc_desc_1"></span><span ><span data-i18n="softcap_starts">Starts from</span> <span id="sc_start_1">0</span></span><span ><span data-i18n="softcap_effect">Softcap:</span> ^<span id="sc_effect_1">1</span></span></div>
+            <div class="softcapBlock"><span class="text big" id="sc_name_2"></span><span id="sc_desc_2"></span><span ><span data-i18n="softcap_starts">Starts from</span> <span id="sc_start_2">0</span></span><span ><span data-i18n="softcap_effect">Softcap:</span> ^<span id="sc_effect_2">1</span></span></div>
+            <div class="softcapBlock"><span class="text big" id="sc_name_3"></span><span id="sc_desc_3"></span><span ><span data-i18n="softcap_starts">Starts from</span> <span id="sc_start_3">0</span></span><span ><span data-i18n="softcap_effect">Softcap:</span> ^<span id="sc_effect_3">1</span></span></div>
+            <div class="softcapBlock"><span class="text big" id="sc_name_4"></span><span id="sc_desc_4"></span><span ><span data-i18n="softcap_starts">Starts from</span> <span id="sc_start_4">0</span></span><span ><span data-i18n="softcap_effect">Softcap:</span> ^<span id="sc_effect_4">1</span></span></div>
+            <div class="softcapBlock"><span class="text big" id="sc_name_5"></span><span id="sc_desc_5"></span><span ><span data-i18n="softcap_starts">Starts from</span> <span id="sc_start_5">0</span></span><span ><span data-i18n="softcap_effect">Softcap:</span> ^<span id="sc_effect_5">1</span></span></div>
+        </div>
+      </div>
+  </div>
+    <div id="shopTab" class="tabScreen" style="display: none;">
+      <div style="display: flex; justify-content:center; flex-direction: column">
+        <p class="text big"><span data-i18n="superCoinCount_1">You have</span> <st id="top_shop_sc_val">0</st> <span data-i18n="currency_supercoins">supercoins</span></p>
+        <span id="supercoinsGain" class="text grey medium"><span data-i18n="top_getting">You're getting</span><span id="top_scoins_gain_val">0</span><span data-i18n="top_sc_per_sec">α-coins per second</span></span>
+      </div>
+
+    <div id="wholeShopDiv" class="column">
+      <div id="shopCharacterDiv" class="shopCharacter" onclick="openDialogueWindow(1, null, 'mrSuperChar')">
+        <div id="mrSuperChar" class="shopCharacter toHide" style="display: none"></div>
+      </div>
+      
+      <div id="shopDiv" class="shopSection">
+        <div id="supershopTitle" class="shopTitle center">
+          <button id="respecShop" class="narrowHeight floatingButtons center" onclick="SHOP_BUYABLE_UPGRADES.respec()" data-i18n="respecShop" style="width: 70px; left: 1%">Respec</button>
+          <div> 
+            <span class="text large" data-i18n="shopButton_text">Supershop</span>
+          </div>
+          <div id="bulkBuyDiv" class="radio-group-container floatingButtons" style="right: 1%">
+            <input type="radio" id="bulk-1" name="shopBulkGroup" checked onchange="changeInputValue(1)">
+            <label for="bulk-1" class="narrowHeight narrowWidth bulkBuySelection center">x1</label>
+
+            <input type="radio" id="bulk-10" name="shopBulkGroup" onchange="changeInputValue(10)">
+            <label for="bulk-10" class="narrowHeight narrowWidth bulkBuySelection center">x10</label>
+
+            <input type="radio" id="bulk-max" name="shopBulkGroup" onchange="changeInputValue(6767)">
+            <label for="bulk-max" class="narrowHeight narrowWidth bulkBuySelection center" data-i18n="maxBulkBuyShop">Max</label>
+          </div>
+        </div>
+
+        <div id="supershopButtons" class="radio-group-container supershopButtons center">
+          <input type="radio" id="shop-tab-0" name="shopTabGroup" checked onchange="switchShopTab(0)">
+          <label for="shop-tab-0" class="text average sub shopSelection" data-i18n="buyablesShop">Buyables</label>
+
+          <input type="radio" id="shop-tab-1" name="shopTabGroup" onchange="switchShopTab(1)">
+          <label for="shop-tab-1" class="text average sub shopSelection" data-i18n="permanentShop">Permanent</label>
+
+          <input type="radio" id="shop-tab-2" name="shopTabGroup" onchange="switchShopTab(2)">
+          <label for="shop-tab-2" class="text average sub shopSelection" data-i18n="specialShop">Special</label>
+
+          <input type="radio" id="shop-tab-3" name="shopTabGroup" onchange="switchShopTab(3)">
+          <label for="shop-tab-3" class="text average sub shopSelection" data-i18n="itemsShop">Items</label>
+        </div>
+
+        <div id="supershopItems" class="shopItems">
+          <!-- Верхняя полка -->
+          <div id="shopShelfTop" class="shopShelf"></div>
+          <hr>
+          <!-- Нижняя полка -->
+          <div id="shopShelfBottom" class="shopShelf"></div>
+
+          <button class="left-shop-arrow shop-arrow" onclick="changeShopPage('left')" style="display: none;">◄</button>
+          <button class="right-shop-arrow shop-arrow" onclick="changeShopPage('right')">►</button>
+        </div>
+      </div>
+    </div>
+  </div>
+    
+  <!-- Затемнение под диалогом -->
+<div id="dialogueBackdrop" class="backdrop" style="display: none; z-index: 10000"></div>
+
+<!-- Окно диалога -->
+<div id="dialogueWindow" class="dialogueWindow" style="display: none; z-index: 10001">
+  <div id="dialogueDiv" class="dialogueDiv">
+    <div id="dialogueName" class="dialogueName text large">
+      <span id="dialogueNameSpan">Name</span>
+    </div>
+    <div id="dialogueDesc" class="dialogueDesc text big">
+      <div id="dialogueText">
+        <span id="dialogueTextSpan">Text...</span>
+      </div>
+    </div>
+    <!-- Подсказка игроку -->
+    <span class="dialogueHint">▼</span>
+  </div>
+</div>
+
+    <div id="myPopupBackdrop2" class="backdrop"></div>
+    <div id="offlineGainWindow" class="modalWindow offlineGainWindow2" style="display: none">
+      <div id="offTitleDiv" class="text big">
+        <span id="offlineGainTitle" class="windowTitle">С возвращением!</span>
+        <button onclick="hidePopup()" id="closeOfflineWindow" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+      </div>
+      <div id="offlineShowTime" class="text">
+        <p id="offlineShowGain">Loading...</p>
+      </div>
+    </div>
+
+    <div id="windowGame" class="modalWindow" style="display: none">
+      <div id="windowTitleDiv" class="text big">
+        <span id="windowTitle2" class="windowTitle">Вы точно хотите сбросить игру?</span>
+      </div>
+      <div id="confirmationButtons" class="text subButtonsContainer">
+        <button onclick="reloadPage()" id="yesHR" class="narrowHeight text average centered normal" data-i18n="yes">Да</button>
+        <button onclick="reloadPage2()" id="yesRP" class="narrowHeight text average centered normal" data-i18n="yes">Да</button>
+        <button onclick="hidePopup()" id="no" class="narrowHeight text average centered normal" data-i18n="no">Нет</button>
+      </div>
+      <span id="whichCode" class="text big" style="display: none">КОД</span>
+      <span id="dailyDesc" class="text big" style="display: none">ЕЖЕДНЕВКА</span>
+      <span id="brokeCrystals" class="text big" style="display: none">СКОЛЬКО ОСКОЛКОВ ПОЛУЧЕНО</span>
+      <span id="falseBrokeCrystals" class="text big" style="display: none"></span>
+      <span id="welcomeToDigitalGod" class="text big" style="display: none" data-i18n="welcomeToGame"></span>
+      <button onclick="hidePopup()" id="closeWindow2" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+    </div>
+
+    <div id="modalBreakCrystal" class="modalWindow centerText" style="display: none; height: 260px; max-width: 450px;">
+      <div class="text big">
+        <span class="windowTitle" data-i18n="breakCrystalTitle">Разбить кристаллы</span>
+        <button onclick="hidePopup()" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+      </div>
+      <div id="breakCrystal" class="text column center" style="gap: 10px;">
+        <span id="howMuchCrystalsDesc" data-i18n="breakCrystalDesc">Сколько кристаллов разбить?</span>
+        <input type="text" id="howMuchCrystalsInput" class="prestigeInput">
+        <button onclick="submitTheBreak(this)" id="submitBreak" class="narrowHeight text average" data-i18n="doBreak">Разбить</button>
+      </div>
+    </div>
+
+    <div id="modalChooseSave" class="modalWindow" style="display: none; height: 420px; max-width: 500px;">
+      <div class="text big">
+        <p class="windowTitle" data-i18n="chooseSaveTitle">Слоты сохранений</p>
+        <button onclick="hidePopup()" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+      </div>
+      <div id="chooseSaveDiv" class="text">
+        <div id="saveButtons" class="center column" style="gap: 10px;"> 
+          <div class="saveButtonGroup">
+            <button onclick="chooseSave(1)" id="save1" class="narrowHeight text average save_slot"><span id="saveName1">Save 1</span><br><span class="save_coin_amount"></span>&nbsp;<span class="saveCurrency"></span></button>
+            <button onclick="editSaveName(1)" class="narrowHeight text average" >✎</button>
+          </div>
+          <div class="saveButtonGroup">
+            <button onclick="chooseSave(2)" id="save2" class="narrowHeight text average save_slot"><span id="saveName2">Save 2</span><br><span class="save_coin_amount"></span>&nbsp;<span class="saveCurrency"></span></button>
+            <button onclick="editSaveName(2)" class="narrowHeight text average" >✎</button>
+          </div>
+          <div class="saveButtonGroup">
+            <button onclick="chooseSave(3)" id="save3" class="narrowHeight text average save_slot"><span id="saveName3">Save 3</span><br><span class="save_coin_amount"></span>&nbsp;<span class="saveCurrency"></span></button>
+            <button onclick="editSaveName(3)" class="narrowHeight text average" >✎</button>
+          </div>
+          <div class="saveButtonGroup">
+            <button onclick="chooseSave(4)" id="save4" class="narrowHeight text average save_slot"><span id="saveName4">Save 4</span><br><span class="save_coin_amount"></span>&nbsp;<span class="saveCurrency"></span></button>
+            <button onclick="editSaveName(4)" class="narrowHeight text average" >✎</button>
+          </div>
+          <div class="saveButtonGroup">
+            <button onclick="chooseSave(5)" id="save5" class="narrowHeight text average save_slot"><span id="saveName5">Save 5</span><br><span class="save_coin_amount"></span>&nbsp;<span class="saveCurrency"></span></button>
+            <button onclick="editSaveName(5)" class="narrowHeight text average" >✎</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalReflashConfirmation" class="modalWindow" style="display: none; height: 350px; max-width: 500px;">
+      <div class="text big">
+        <span class="windowTitle" data-i18n="reflashConfirmTitle">Перепрошивание</span>
+        <button onclick="hidePopup()" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+      </div>
+      <div id="reflashConfirmation" class="text centerText">
+        <p data-i18n="reflashConfirmDesc" style="margin: 15px 0;">Placeholder</p>
+        <button onclick="REFLASH.doReset()" class="narrowHeight text average" data-i18n="reflashConfirmButton">OK</button>
+      </div>
+    </div>
+
+    <div id="modalPresetEditor" class="modalWindow" style="display: none; height: 320px; max-width: 500px;">
+      <div class="text big">
+        <span class="windowTitle"><span data-i18n="presetTitle">Preset</span>: <span id="presetName">1</span></span>
+        <button onclick="hidePopup()" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+      </div>
+      <div id="presetEditor" class="text">
+        <div class="centeredDiv">
+          <button data-i18n="renamePreset" class="narrowHeight text average narrowHeight text averageThin" onclick="presetRename(player.reflash.selectedPreset)">Rename</button>
+        </div>
+        <div class="centeredDiv" style="margin-top: 10px;">
+          <span data-i18n="nodeOrder">Node order</span>
+          <input type="text" id="nodeOrderInput" placeholder="11, 21, 22, 31, 32, ...">
+        </div>
+        <br>
+        <div class="centeredDiv" style="flex-direction: row; gap: 6px;">
+          <button data-i18n="copyOrder" class="narrowHeight text average" onclick="copyPreset(player.reflash.selectedPreset)">Copy</button>
+          <button data-i18n="pasteOrder" class="narrowHeight text average" onclick="pastePreset(player.reflash.selectedPreset)">Paste</button>
+          <button data-i18n="resetOrder" class="narrowHeight text average" onclick="resetPreset(player.reflash.selectedPreset)">Reset</button>
+          <button data-i18n="saveOrder" class="narrowHeight text average" onclick="savePreset(player.reflash.selectedPreset)">Save</button>
+          <button data-i18n="importOrder" class="narrowHeight text average" onclick="importPreset(player.reflash.selectedPreset)">Import</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modalTreasureDetails" class="modalWindow" style="display: none; width: 90vw; max-width: 800px; height: 60vh; max-height: 500px;">
+      <div class="text big">
+        <span id="treasureDetailsName" class="windowTitle">DIGITALIZATION</span>
+        <button onclick="hidePopup()" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+      </div>
+      <div id="treasureDetails" class="text">
+        <div id="treasureIconAndName">
+          <div id="treasureIconBig"></div>
+          <div id="treasureDetailsText">
+            <span data-i18n="eventTreasure.effect.permanent" class="text">Permanent effect</span>
+            <span id="treasureDetailsPermEffect" class="text">Effect</span>
+            <span data-i18n="eventTreasure.effect.temporary" class="text temporaryTreasure">Temporary effect</span>
+            <span id="treasureDetailsTempEffect" class="text temporaryTreasure">Effect</span>
+          </div>
+        </div>
+        <div id="treasureDescription">
+          <span id="treasureDescriptionText" class="text">Description</span>
+          <p id="treasureDescriptionDate" class="text">Obtained: 23.07.2026</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="mineralsAutomationEditor" class="modalWindow" style="display: none; width: 90vw; max-width: 780px; height: 60vh;">
+      <div class="text big">
+        <span class="windowTitle"><span data-i18n="presetTitle">Preset</span>: <span id="mineralPresetName">1</span></span>
+        <button onclick="hidePopup()" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+      </div>
+      <div class="text">
+        <div class="centeredDiv">
+          <span data-i18n="mineralOrder">Порядок покупки минералов</span>
+          <div id="orderContainer" class="dnd-zone"></div>
+        </div>
+        <div class="centeredDiv" style="margin-top: 15px;">
+          <span data-i18n="availableMinerals">Доступные минералы</span>
+          <div id="poolContainer" class="dnd-zone">
+            <div class="mineral-item" data-id="1"><img src="assets/images/icons/minerals/opalfinished.webp"></div>
+            <div class="mineral-item" data-id="2"><img src="assets/images/icons/minerals/topazfinished.webp"></div>
+            <div class="mineral-item" data-id="3"><img src="assets/images/icons/minerals/jadeshiny.webp"></div>
+            <div class="mineral-item" data-id="4"><img src="assets/images/icons/minerals/aquamarine.png"></div>
+          </div>
+        </div>
+        <div class="centeredDiv" style="margin-top: 15px;">
+          <span data-i18n="mineralsToBuy">Покупка минералов</span>
+          <div id="bulkBuyMinerals">
+            <div class="mineralMiniContainer"><div class="mineralIcon"><img src="assets/images/icons/minerals/opalfinished.webp"></div><input type="text" id="mineralInput1" class="prestigeInput mineralInput"></div>
+            <div class="mineralMiniContainer"><div class="mineralIcon"><img src="assets/images/icons/minerals/topazfinished.webp"></div><input type="text" id="mineralInput2" class="prestigeInput mineralInput"></div>
+            <div class="mineralMiniContainer"><div class="mineralIcon"><img src="assets/images/icons/minerals/jadeshiny.webp"></div><input type="text" id="mineralInput3" class="prestigeInput mineralInput"></div>
+            <div class="mineralMiniContainer"><div class="mineralIcon"><img src="assets/images/icons/minerals/aquamarine.png"></div><input type="text" id="mineralInput4" class="prestigeInput mineralInput"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="itemsAutomationEditor" class="modalWindow" style="display: none; width: 90vw; max-width: 780px; height: 60vh;">
+      <div class="text big">
+        <span class="windowTitle"><span data-i18n="presetTitle">Preset</span>: <span id="itemPresetName">1</span></span>
+        <button onclick="hidePopup()" class="closeWindow narrowHeight narrowWidth floatingButtons top right"></button>
+      </div>
+      <div class="text">
+        <div class="centeredDiv">
+          <span data-i18n="itemOrder">Порядок покупки предметов</span>
+          <div id="itemOrderContainer" class="dnd-zone"></div>
+        </div>
+        <div class="centeredDiv" style="margin-top: 15px;">
+          <span data-i18n="availableItems">Доступные предметы</span>
+          <div id="itemPoolContainer" class="dnd-zone">
+            <div class="item-item" data-item-id="1"><img src="assets/images/icons/shop/super/item/Uxtotallydonenow.bmp"></div>
+            <div class="item-item" data-item-id="2"><img src="assets/images/icons/shop/super/item/U1totallydonenow.bmp"></div>
+            <div class="item-item" data-item-id="3"><img src="assets/images/icons/shop/super/item/TW1m.bmp"></div>
+            <div class="item-item" data-item-id="4"><img src="assets/images/icons/shop/super/item/coinrain.png"></div>
+            <div class="item-item" data-item-id="5"><img src="assets/images/icons/shop/super/item/crystalrain.png"></div>
+            <div class="item-item" data-item-id="6"><img src="assets/images/icons/shop/super/item/FreeUAdder.png"></div>
+          </div>
+        </div>
+        <div class="centeredDiv" style="margin-top: 15px;">
+          <span data-i18n="itemsToBuy">Покупка предметов</span>
+          <div id="bulkBuyItems">
+            <div class="itemMiniContainer"><div class="itemIcon"><img src="assets/images/icons/shop/super/item/Uxtotallydonenow.bmp"></div><input type="text" id="itemInput1" class="prestigeInput itemInput"></div>
+            <div class="itemMiniContainer"><div class="itemIcon"><img src="assets/images/icons/shop/super/item/U1totallydonenow.bmp"></div><input type="text" id="itemInput2" class="prestigeInput itemInput"></div>
+            <div class="itemMiniContainer"><div class="itemIcon"><img src="assets/images/icons/shop/super/item/TW1m.bmp"></div><input type="text" id="itemInput3" class="prestigeInput itemInput"></div>
+            <div class="itemMiniContainer"><div class="itemIcon"><img src="assets/images/icons/shop/super/item/coinrain.png"></div><input type="text" id="itemInput4" class="prestigeInput itemInput"></div>
+            <div class="itemMiniContainer"><div class="itemIcon"><img src="assets/images/icons/shop/super/item/crystalrain.png"></div><input type="text" id="itemInput5" class="prestigeInput itemInput"></div>
+            <div class="itemMiniContainer"><div class="itemIcon"><img src="assets/images/icons/shop/super/item/FreeUAdder.png"></div><input type="text" id="itemInput6" class="prestigeInput itemInput"></div>
+          </div>
+        </div>
+        <div class="centeredDiv" style="margin-top: 15px; flex-direction: row;">
+          <span data-i18n="itemsRespec"></span>
+          <input type="checkbox" id="respecItemsCheckbox">
+        </div>
+      </div>
+    </div>
+
+    <div id="additionalVirusWindow" style="display: none"></div>
+      <div id="virusWindow" style="display: none">
+        <header>
+          <div id="virus-progress-bar-base" class="progress-bar-base" style="background-color: black;">
+            <div id="virus-progressbar" class="progress-bar"></div>
+            <div id="virus-progress-bar-text"><span id="virus-percent">10%</span></div>
+          </div>
+        </header>
+        <footer>
+          <div class="bigText"><span data-i18n="virusTitle_1"></span>&nbsp;<span id="virusType"></span>&nbsp;<span data-i18n="virusTitle_2"></span>&nbsp;<span id="virusLevel"></span> <span data-i18n="virusTitle_3"></span></div>
+          <div class="bigText"><span data-i18n="virusTime_1"></span>&nbsp;<vn><span id="virusTime"></span></vn>&nbsp;<span data-i18n="virusTime_2"></span></div>
+          <div class="bigText"><span id="virusReq"></span></div>
+        </footer>
+      </div>
+
+    <div id="temporaryBonuses">
+      <div id="toggleBtn" onclick="togglePanel()">☰</div>
+      <div id="virusEffect" class="text">
+        <ut><span data-i18n="virus-effect-title">Бонус вируса</span></ut><br>
+        <span id="virus-effect-status"></span><span id="bonus-virus"></span>&nbsp;<span id="virus-effect-type">к монетам</span><br>
+        <span id="bonus-virus-timer"></span><br>
+      </div>
+      <div id="shopItem1Effect" class="text temporaryEffect">
+        <ut><span data-i18n="shop_item_1_title">Бесплатный У-множитель</span></ut><br>
+        +<span id="shop_item_1_effect">2</span>&nbsp;<span data-i18n="shop_item_1_effect">к бесплатным У-множителям</span><br>
+        <span id="shop_item_1_timer"></span><br>
+      </div>
+      <div id="shopItem2Effect" class="text temporaryEffect">
+        <ut><span data-i18n="shop_item_2_title">Бесплатный У-силитель</span></ut><br>
+        +<span id="shop_item_2_effect">2</span>&nbsp;<span data-i18n="shop_item_2_effect">к бесплатным У-силителям</span><br>
+        <span id="shop_item_2_timer"></span><br>
+      </div>
+      <div id="shopItem4Effect" class="text temporaryEffect">
+        <ut><span data-i18n="shop_item_4_title">Бесплатный У-силитель</span></ut><br>
+        ^<span id="shop_item_4_effect">2</span>&nbsp;<span data-i18n="shop_item_4_effect">к бесплатным У-силителям</span><br>
+        <span id="shop_item_4_timer"></span><br>
+      </div>
+      <div id="shopItem5Effect" class="text temporaryEffect">
+        <ut><span data-i18n="shop_item_5_title">Бесплатный У-силитель</span></ut><br>
+        ^<span id="shop_item_5_effect">2</span>&nbsp;<span data-i18n="shop_item_5_effect">к бесплатным У-силителям</span><br>
+        <span id="shop_item_5_timer"></span><br>
+      </div>
+      <div id="shopItem6Effect" class="text temporaryEffect">
+        <ut><span data-i18n="shop_item_6_title">Бесплатный У-силитель</span></ut><br>
+        +<span id="shop_item_6_effect">2</span>&nbsp;<span data-i18n="shop_item_6_effect">к бесплатным У-силителям</span><br>
+        <span id="shop_item_6_timer"></span><br>
+      </div>
+    </div>
+
+  </div>
+
+      <audio id="THEMEOFTHEGREAT">
+        <source src="assets/sound/music/pprus.mp3" type="audio/mpeg">
+        ochko
+    </audio>
+    <!-- 1. ЯДРО И БАЗОВЫЕ УТИЛИТЫ -->
+    <script src="scripts/helpful_functions.js"></script>
+    <script src="scripts/functions.js"></script>
+    <script src="scripts/player.js"></script>
+    <script src="scripts/classes.js"></script>
+
+    <!-- 2. СИСТЕМЫ ИНТЕРФЕЙСА И НАВИГАЦИИ -->
+    <script src="scripts/translationsOptimizer.js"></script>
+    <script src="scripts/ui/html_generator.js"></script>
+    <script src="scripts/ui/modal.js"></script>
+    <script src="scripts/hotkeys.js"></script>
+    <script src="scripts/talker.js"></script>
+    <script src="scripts/ui/virus.js"></script>
+    <script src="scripts/ui/topbar/topbar.js"></script>
+
+    <!-- 3. ИГРОВЫЕ СЛОИ -->
+    <!-- Слой Coin -->
+    <script src="scripts/coin/coin.js"></script>
+    <script src="scripts/coin/clicker.js"></script>
+    <script src="scripts/coin/upgrades.js"></script>
+    <script src="scripts/coin/utils.js"></script>
+    <script src="scripts/coin/overdrive.js"></script>
+    <script src="scripts/coin/supercoin.js"></script>
+
+    <!-- Слой Prestige -->
+    <script src="scripts/prestige/reset.js"></script>
+    <script src="scripts/prestige/milestones.js"></script>
+    <script src="scripts/prestige/upgrades.js"></script>
+    <script src="scripts/prestige/shards.js"></script>
+    <script src="scripts/prestige/supercrystals.js"></script>
+    <script src="scripts/prestige/minerals.js"></script>
+    <script src="scripts/prestige/break_prestige.js"></script>
+    <script src="scripts/prestige/fortune.js"></script>
+    <script src="scripts/prestige/balance.js"></script>
+    <script src="scripts/prestige/automation.js"></script>
+
+    <!-- Слой Reflash -->
+    <script src="scripts/reflash/reset.js"></script>
+    <script src="scripts/reflash/accelerator.js"></script>
+    <script src="scripts/reflash/algorithm.js"></script>
+    <script src="scripts/reflash/computer.js"></script>
+    <script src="scripts/reflash/console.js"></script>
+    <script src="scripts/reflash/mechanisms.js"></script>
+    <script src="scripts/reflash/upgrades.js"></script>
+
+    <!-- 4. ЭКРАНЫ И РАЗДЕЛЫ UI -->
+    <!-- Achievements -->
+    <script src="scripts/ui/achievements/achievements.js"></script>
+    <script src="scripts/ui/achievements/shard_achievements.js"></script>
+    <script src="scripts/ui/achievements/treasures.js"></script>
+
+    <!-- Challenges -->
+    <script src="scripts/ui/challenges/challenges.js"></script>
+    <script src="scripts/ui/challenges/prestige_challenges.js"></script>
+
+    <!-- Events -->
+    <script src="scripts/ui/events/no_event.js"></script>
+    <script src="scripts/ui/events/digitalization.js"></script>
+
+    <!-- Information -->
+    <script src="scripts/ui/information/multiplier_breakdown.js"></script>
+    <script src="scripts/ui/information/statistics_about_game.js"></script>
+
+    <!-- Settings -->
+    <script src="scripts/ui/settings/changelog.js"></script>
+    <script src="scripts/ui/settings/how_to_play.js"></script>
+    <script src="scripts/ui/settings/lore.js"></script>
+    <script src="scripts/ui/settings/themes.js"></script>
+    <script src="scripts/ui/settings/settings.js"></script>
+
+    <!-- Shop -->
+    <script src="scripts/ui/shop/digitalshop.js"></script>
+    <script src="scripts/ui/shop/hypershop.js"></script>
+    <script src="scripts/ui/shop/supershop.js"></script>
+
+    <!-- 5. ЛОКАЛИЗАЦИЯ И РЕНДЕР ТЕКСТА -->
+    <script type="module" src="scripts/locales.js"></script>
+
+    <!-- 6. ДВИЖОК: СОХРАНЕНИЯ, ЦИКЛ И ТОЧКА ВХОДА -->
+    <script src="scripts/init.js"></script>
+    <script src="scripts/render.js"></script>
+    <script src="scripts/loop.js"></script>
+    <script>
+      window.onload = loadGame()
+    </script>
+</body>
+</html>

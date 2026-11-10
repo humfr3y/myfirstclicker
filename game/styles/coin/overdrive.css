@@ -1,0 +1,82 @@
+.overdriveContainer {
+  max-width: 800px;
+  max-height: 120px;
+  width: 50vw;
+  height: 15vw;
+  border: 1px solid white;
+  margin: 20px;
+  cursor: pointer;
+  box-sizing: border-box;
+  background-color: #111;
+  position: relative;
+  overflow: hidden;
+}
+
+.overdriveContainer .title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-bottom: 1px solid white;
+  height: 20%;
+  background-color: black;
+}
+
+.overdriveContainer .bar-wrapper {
+  position: relative;
+  height: 75%;
+  width: 100%;
+}
+
+/* Сам заполняющийся прогресс-бар */
+.overdriveContainer .bar-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 0%; /* динамически меняется из JS */
+  transition: width 0.1s linear;
+}
+
+/* Градиенты по типу */
+.overdriveContainer[data-od="1"] .bar-fill {
+  background-image: radial-gradient(var(--coin), black 210%);
+}
+.overdriveContainer[data-od="2"] .bar-fill {
+  background-image: radial-gradient(var(--crystal), black 210%);
+}
+.overdriveContainer[data-od="3"] .bar-fill {
+  background-image: radial-gradient(var(--supercoin), black 210%);
+}
+
+/* Слой моргания (Active) */
+.overdriveContainer .blink {
+  position: absolute;
+  inset: 0;
+  background-color: #ffffff77;
+  pointer-events: none;
+  cursor: default;
+  z-index: 10;
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out;
+}
+
+/* Текст поверх бара */
+.overdriveContainer .ghost-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  z-index: 20;
+  pointer-events: none;
+}
+
+@keyframes od-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.overdrive-blinking {
+  animation: od-blink 0.8s infinite ease-in-out;
+}

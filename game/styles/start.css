@@ -1,0 +1,174 @@
+/* =========================================================================== \
+                                -= GLOBAL PARAMETERS =-
+\ =========================================================================== */
+
+body {
+    font-family: "Poly"; 
+    background-color: #060606;
+    /* background-image: linear-gradient(black, gold); */
+    background-size: cover; 
+    background-repeat: no-repeat;
+    margin: 0px;
+    font-size: calc(16px * var(--font-scale));
+    position: relative;
+    min-height: 98.9vh;
+}
+
+body, button, select, input, label, div {
+    font-family: var(--active-font, 'Poly', sans-serif);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+ut { /*title of upgrade */
+    font-weight:900;
+    pointer-events: none; /* текст сообщения не мешает кликать по кнопке */
+}
+
+it {
+    font-style: italic;
+}
+
+gt { /* large coin text */
+  color: var(--coin);
+  text-shadow: 0 0 5px var(--coin);
+  font-size: calc(30px * var(--font-scale));
+}
+
+st { /* large supercoin text */
+  font-size: calc(30px * var(--font-scale));
+  color:var(--supercoin);
+  text-shadow: 0 0 5px var(--supercoin);
+}
+
+ct {  /* large crystal text */
+  color:var(--crystal);
+  font-size: calc(25px * var(--font-scale));
+  text-shadow: 0 0 5px var(--crystal);
+}
+
+shn { /* large shard text */
+  color: var(--shard);
+  font-size: calc(30px * var(--font-scale));
+  text-shadow: 0 0 5px var(--shard);
+}
+
+scn {
+  color: var(--supercrystal);
+  font-size: calc(30px * var(--font-scale));
+  text-shadow: 0 0 5px var(--supercrystal);
+}
+
+pt { /* large fortune text */
+  color: var(--fortune);
+  text-shadow: 0 0 5px var(--fortune);;
+  font-size: calc(30px * var(--font-scale));
+}
+
+bt { /* large balance (not neutral) text */
+  color: var(--balance);
+  text-shadow: 0 0 5px var(--balance);
+  font-size: calc(30px * var(--font-scale));
+}
+
+nt { /* large neutral text */
+  color: var(--neutral);
+  text-shadow: 0 0 5px var(--neutral);
+  font-size: calc(30px * var(--font-scale));
+}
+
+rt { /* large reflash text */
+  color:var(--reflash);
+  font-size: calc(25px * var(--font-scale));
+  text-shadow: 0 0 5px var(--reflash);
+}
+
+spn {
+  color: var(--spirit);
+  font-size: calc(30px * var(--font-scale));
+  text-shadow: 0 0 5px var(--spirit);
+}
+
+pn {
+  color: rgb(255, 108, 211);
+  font-size: calc(30px * var(--font-scale));
+  text-shadow: 0 0 5px rgb(255, 108, 211);
+}
+
+gn {
+  color: rgb(111, 255, 108);
+  font-size: calc(30px * var(--font-scale));
+  text-shadow: 0 0 5px rgb(111, 255, 108);
+}
+
+bn {
+  color: rgb(108, 189, 255);
+  font-size: calc(30px * var(--font-scale));
+  text-shadow: 0 0 5px rgb(108, 189, 255);
+}
+
+rn {
+  color: var(--rune);
+  font-size: calc(30px * var(--font-scale));
+  text-shadow: 0 0 5px var(--rune);
+}
+
+super { /* тег для эффекта супер-модернизации улучшений (подтверждено)*/
+  color: var(--supercoin);
+  text-shadow: 0 0 5px var(--supercoin);
+  pointer-events: none;
+  user-select: none;
+}
+
+vn { /* large virus timer text */
+  color: red
+}
+
+footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+}
+
+html::-webkit-scrollbar, #versionDiv::-webkit-scrollbar, #helpDiv::-webkit-scrollbar {
+  width:8px;
+}
+html::-webkit-scrollbar-track {
+  background-color: #060606;
+}
+#versionDiv::-webkit-scrollbar-track, #helpDiv::-webkit-scrollbar-track {
+  background-color: black;
+}
+
+html::-webkit-scrollbar-thumb, #versionDiv::-webkit-scrollbar-thumb, #helpDiv::-webkit-scrollbar-thumb{
+  background-color: #3a3a3a;
+  border-radius: 5px;
+}
+html, #versionDiv, #helpDiv {
+  overflow-x:hidden;
+}
+/*смена полоски прокрутки для огнелиса тут 3 одинаковых*/
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a  transparent;
+  overflow-y: hidden;
+}
+
+hr {
+  color:white;
+}
+
+table {
+  border-spacing: 0; 
+}
+th {
+  color: white;
+  border:white 1px solid;
+  width: 150px;
+  font-weight: normal;
+  font-size: calc(13px * var(--font-scale));
+  padding: 2px;
+  height: 17.5px;
+}

@@ -1,0 +1,13 @@
+.reflashUpgradeButton { /* .reflashSingleButton .reflashBuyableButton */
+    border-color: var(--reflash);
+    &:hover:enabled {
+        background-color: var(--reflash);
+        box-shadow: 0 0 10px var(--reflash);
+        color: black;
+    }
+    &.purchased {
+        background-color: var(--reflash) !important;
+        color: black !important;
+    }
+}
+

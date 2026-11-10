@@ -1,0 +1,43 @@
+.util {
+    &:disabled {
+        border-color: rgb(90,90,90);
+    }
+    /* лень писать короче тут айди типа #umultiplierBoost и т.д.*/
+    &.umultiplier {
+        border-color: var(--umultiplier);
+        &:hover:enabled {
+            background-color: var(--umultiplier);
+            box-shadow: 0 0 10px var(--umultiplier);
+            color: black;
+        }
+    }
+    &.upower {
+        border-color: var(--upower);
+        &:hover:enabled {
+            background-color: var(--upower);
+            box-shadow: 0 0 10px var(--upower);
+            color: black;
+        }
+    }
+    &.uadder {
+        border-color: var(--uadder);
+        &:hover:enabled {
+            background-color: var(--uadder);
+            box-shadow: 0 0 10px var(--uadder);
+            color: black;
+        }
+    }
+    &.ureducer {
+        border-color: var(--ureducer);
+        &:hover:enabled {
+            background-color: var(--ureducer);
+            box-shadow: 0 0 10px var(--ureducer);
+            color: black;
+        }
+    }
+}
+
+.utilColumn { /* #uMultiDiv, #upowerDiv */ 
+  display: flex;
+  flex-direction: column;
+}

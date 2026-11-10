@@ -1,0 +1,149 @@
+#wholeShopDiv {
+  margin-top: 20px;
+}
+
+.shopCharacter { /* #mrSuperChar #shopCharacterDiv */
+  width: 100vw;
+  max-width: 824px;
+  aspect-ratio: 2 / 1; 
+  background-image: url('/game/assets/images/ui/characters/mrsuper/MrSuper.png');
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center bottom; 
+  image-rendering: pixelated;
+}
+
+.shopCharacter.active { /* #mrSuperChar when you open him */
+  background: url('/game/assets/images/ui/characters/mrsuper/');
+  position: relative;
+  z-index: 10001;
+}
+
+.shopSection { /* #shopDiv */
+  max-width:800px;
+  width: 90vw;
+  border: solid white;
+  border-width: 0 6px 6px 6px;
+  background-color: black;
+}
+
+.shopTitle, .supershopButtons { /* #supershopTitle */
+  width: 100%;
+  height: 50px;
+  border: solid white;
+  border-width: 0px 0px 2px 0px;
+  border-radius: 0px;
+  position: relative;
+}
+
+.shopTitle .floatingButtons {
+  top: 50%;
+  transform: translate(0%, -50%);
+}
+
+.supershopButtons { /* #supershopButtons */
+  gap: 10px;
+  border-width: 0px;
+}
+
+.shopItems { /* #supershopItems */
+  width: 100%;
+  border: solid white;
+  border-width: 0px 0px 2px 0px;
+  position: relative;
+}
+
+.shopShelf, .shopShelfRow {
+  height: 150px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-evenly
+}
+
+.shopContainer {
+  display: flex;
+  flex-direction: column;
+  font-size: calc(14px * var(--font-scale));
+  color: white;
+  text-align: center;
+  justify-content: flex-start;
+  max-width: 100px;
+  max-height: 175px;
+  width: 15%;
+  height: 100%;
+}
+
+button.item.shop { /* shopButton */
+  width: 100%;
+}
+
+.shopSection .tooltip {
+  font-size: calc(15px * var(--font-scale));
+  padding: 10px;
+  max-width: 230px;
+}
+
+.useButton {
+  margin-top: 5px;
+  width: 100%;
+}
+
+.shopItemButton {
+  margin-bottom: 0;
+  border-radius: 3px 3px 0 0
+}
+
+.useButton:hover {
+  background-color: white;
+  color: black
+}
+
+.shop-arrow {
+  position: absolute;
+  border: white 0px solid;
+  background-color: transparent;
+  color: white;
+  height: 100px;
+  width: 100px;
+  font-size: calc(100px * var(--font-scale));
+  text-align: center;
+}
+
+.shop-arrow:hover {
+  background-color: transparent !important;
+}
+
+.left-shop-arrow {
+  left: -12%;
+  top: 30%;
+}
+
+.right-shop-arrow {
+  right: -12%;
+  top: 30%;
+}
+
+/* Прячем дефолтные radio-кнопки */
+.radio-group-container input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Активное состояние (выбранный радиобаттон) */
+.radio-group-container input[type="radio"]:checked + .shopSelection,
+.radio-group-container input[type="radio"]:checked + .bulkBuySelection {
+  background-color: #fff;
+  color: #000;
+  border-color: #000;
+}
+
+/* Ховер для выбранного состояния */
+.radio-group-container input[type="radio"]:checked + .shopSelection:hover,
+.radio-group-container input[type="radio"]:checked + .bulkBuySelection:hover {
+  background-color: rgb(230, 230, 230);
+}

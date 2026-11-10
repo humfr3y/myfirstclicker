@@ -1,0 +1,39 @@
+.milestone {
+  border: 3px #212121 solid;
+  background-color: rgb(151, 151, 151);
+  color: black;
+  max-width: 300px;
+  max-height: 70px;
+  width: 30vw;
+  height: 15vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: calc(12px * var(--font-scale));
+  flex-direction: column;
+  text-align: center;
+}
+
+.prestigeMilestone {
+  border-color: rgb(87, 86, 86);
+  background-color: rgb(107, 107, 107);
+}
+
+.prestigeMilestone.completed {
+  border-color: var(--break-prestige-upgrade);
+  background-color: var(--prestige-upgrade);
+}
+
+/* Сетка для настроек */
+.milestonesGrid {
+    display: grid;
+    justify-content: center;
+    &.x2 {
+        grid-template-columns: repeat(2, minmax(0, auto));
+    }
+    &.x3 {
+        grid-template-columns: repeat(3, minmax(0, auto));
+    }
+}
+
+/* Сделать так чтобы Этапы автоматически были по 3 а последние 2 заняли 50% контейнера*/

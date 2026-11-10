@@ -1,0 +1,87 @@
+.balanceUpgradeButton { /* .balanceBuyableButton, .balanceSingleButton */
+    border-color: var(--balance);
+    &:hover:enabled {
+        background-color: var(--balance);
+        box-shadow: 0 0 10px var(--balance);
+        color: black;
+    }
+    &.purchased {
+        background-color: var(--balance) !important;
+        color: black 
+    }
+}
+
+#balanceTab {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-evenly;
+  gap: 16px;
+}
+
+/* Target the two halves inside the balance tab */
+#balanceTab .sideFortune {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 1 700px; /* do not force growth, allow shrinking, base 420px */
+  max-width: 700px;
+  box-sizing: border-box;
+  padding: 8px;
+  gap: 10px;
+}
+
+#balanceCoinBlocks {
+  position: absolute;
+  margin-left: 40px;
+  margin-top: 137.5px;
+}
+
+#balanceCoinBlocks2 {
+  position: absolute;
+  display: flex;
+  flex-direction: row;
+  gap: 135px;
+  height: 250px;
+}
+
+.balanceCoinBlock {
+  border: 1px solid white;
+  background-color: #000000;
+  border-radius: 3px;
+  width: 65px;
+  height: 80px;
+  transition: transform 0.3s ease-in-out;
+  font-size: 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+
+.verticalLine {
+  height: 5px;
+  width: 1px;
+  background-color: white;
+  transition: height 0.3s ease-in-out;
+}
+
+.softcapBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 500px;
+  background-color: #111111;
+  margin: 10px;
+  height: 100px;
+}
+
+#plusCoinsDesc, #minusCoinsDesc {
+  max-width: 350px;
+  width: 45vw;
+}
+
+#balanceScalesCount {
+  text-align: center;
+}

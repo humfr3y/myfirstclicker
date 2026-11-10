@@ -1,0 +1,216 @@
+.fortuneUpgradeButton { /* .fortuneBuyableButton, .fortuneSingleButton */
+    border-color: var(--fortune);
+    &:hover:enabled {
+        background-color: var(--fortune);
+        box-shadow: 0 0 10px var(--fortune);
+        color: black;
+    }
+    &.purchased {
+        background-color: var(--fortune) !important;
+        color: black 
+    }
+}
+
+.fortune { /* .fortuneButton2 */
+  color: var(--fortune);
+  border-color: var(--fortune);
+  &:not(.force):hover { /* .fortuneButton2:hover  */
+    background-color: rgba(220, 0, 220, 0.144)
+  }
+  &.force:hover {
+    background-color: var(--fortune);
+    color:black;
+  }
+}
+
+#crystalConvert {
+  color: var(--crystal) !important;
+}
+
+#coinConvert {
+  color: var(--coin) !important;
+}
+
+#fortuneTab {
+  flex-direction: row;
+  flex-wrap: wrap; /* allow the two halves to wrap like balance */
+  align-items: flex-start;
+  justify-content: space-evenly;
+  gap: 16px;
+}
+
+#fortuneTab .sideFortune {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* prefer a 420px base so halves wrap to next row when narrow */
+  flex: 0 1 700px;
+  max-width: 700px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  height: auto; /* don't force 90vh so it can shrink on small screens */
+  justify-content: center;
+  gap: 10px;
+}
+
+#fortuneConvert {
+  position: relative;
+  width: 360px;
+  height: 360px;
+  margin: 30px 0;
+}
+
+.halfButton {
+  position: absolute;
+  width: 358px;
+  height: 356px;
+  border-radius: 50%;
+  border: 2px solid white;
+  top: 0;
+  left: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1;
+  transition: filter 0.2s;
+  color: black;
+  text-align: center;
+  display: flex;
+  align-items: center;
+}
+
+.halfButton.left {
+  background: radial-gradient(rgb(0, 0, 0) 45%, var(--coin) 100%);
+  clip-path: polygon(0 0, 180px 0, 180px 360px, 0 360px);
+  border-right: none;
+}
+
+.halfButton.right {
+  background: radial-gradient(rgb(0, 0, 0) 45%, var(--crystal));
+  clip-path: polygon(180px 0, 360px 0, 360px 360px, 180px 360px);
+  border-left: none;
+  justify-content: right;
+}
+
+.halfButton:hover {
+  filter: brightness(2);
+}
+
+#whiteLine {
+  width: 2px;
+  height: 360px;
+  left: 50%;
+  background: white;
+  position: absolute;
+  z-index: 2;
+}
+
+.donut-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 72px;
+  height: 72px;
+  background: black;
+  border-radius: 50%;
+  border: 2px solid white;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  text-align: center;
+}
+
+.fortuneBoost img {
+  margin: 5px;
+}
+
+.fortuneBoost {
+  color: white;
+  font-size: calc(12px * var(--font-scale));
+  border: 1px solid white;
+  border-radius: 2px;
+  max-width: 400px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  transition:  0.25s ease-in-out;
+  text-align: left;
+}
+
+.fortuneBoost.disabled {
+  color:#a1a1a1;
+}
+
+.fortuneBoostName {
+  width: 75%;
+}
+
+.rightSideElements{
+  display: flex;
+  flex-direction: column;
+  align-self: flex-end;
+  margin-top: -8px;
+  font-weight: 900;
+  height: 100%;
+  position: relative;
+  width: 15%;
+}
+
+.fortuneBoostTime {
+  position: absolute;
+  top: 0;
+  right: 5px;
+}
+
+.fortuneBoostRarity {
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  margin-left: auto;
+  font-weight: 900;
+  font-size: calc(28px * var(--font-scale));
+}
+
+.fortuneBoostRarity.B-rarity {
+  color: rgb(0, 153, 255);
+}
+.fortuneBoostRarity.A-rarity {
+  color: rgb(255, 153, 0);
+}
+.fortuneBoostRarity.S-rarity {
+  color: rgb(140, 0, 255);
+}
+.fortuneBoostRarity.EX-rarity {
+  color: rgba(255, 38, 0, 0.801);
+}
+
+img.disabled {
+  filter: drop-shadow(0 0 2px #ffffff73) drop-shadow(0 0 2px #ffffff6e) drop-shadow(0 0 2px #ffffff71) !important;
+}
+
+.fortuneBoost.B-rarity {
+  background: radial-gradient(rgb(0, 0, 0) 75%, rgb(3, 136, 177));
+}
+
+.fortuneBoost.A-rarity {
+  background: radial-gradient(rgb(0, 0, 0) 70%, rgb(187, 137, 0));
+}
+
+.fortuneBoost.S-rarity {
+  background: radial-gradient(rgb(0, 0, 0) 65%, rgb(116, 0, 211));
+}
+
+.fortuneBoost.EX-rarity {
+  background: radial-gradient(rgb(0, 0, 0) 60%, rgba(192, 45, 0, 0.801) 90%, rgba(194, 29, 0, 0.877)95%,rgba(202, 0, 0, 0.884) 100%);
+}
+
+.fortuneBoostsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 340px));
+  gap: 8px;
+  width: 100%;
+  justify-content: center;
+}

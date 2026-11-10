@@ -1,0 +1,96 @@
+.coinUpgradeButton { /* .buyableButton, .singleButton*/
+    border-color: var(--coin-upgrade);
+    &:hover:enabled {
+        background-color: var(--coin-upgrade);
+        box-shadow: 0 0 10px var(--coin-upgrade);
+        color: black;
+    }
+    &.purchased {
+        background-color: var(--coin-upgrade);
+        color: black !important;
+    }
+    &.superPurchased {
+        &.singleButton {
+            background-color: var(--supercoin) !important;
+            color: black !important;
+            super { /* вероятно это суперусил с треугольником */
+                color: black !important
+            }
+        }
+        border-color: var(--supercoin) !important;
+        &:hover:enabled {
+            background-color: var(--supercoin);
+            color: black;
+            box-shadow: 0 0 10px var(--supercoin);
+            super { /* вероятно это суперусил с треугольником */
+                color: black !important
+            }
+        }
+    }
+}
+
+/* Анимация пульсации фона */
+@keyframes modernizePulse {
+  0%, 100% {
+    background-color: #000000;
+  }
+  50% {
+    background-color: color-mix(in srgb, var(--supercoin) 40%, black 60%);
+  }
+}
+
+/* Контейнер или кнопки в режиме модернизации */
+.modernize-mode {
+  border-color: var(--supercoin) !important;
+  color: white !important;
+  animation: modernizePulse 1s infinite ease-in-out;
+}
+
+/* Если улучшение уже куплено в супер-версии */
+.modernize-bought {
+  background-color: var(--supercoin) !important;
+  color: black !important;
+  border-color: var(--supercoin) !important;
+  animation: none !important;
+}
+
+/* Если улучшение отключено / недоступно */
+.modernize-mode:disabled,
+.modernize-mode.disabled {
+  animation: none !important;
+  border-color: inherit;
+  color: inherit;
+  background-color: inherit;
+}
+
+/* Сетка для настроек */
+.upgradesGrid {
+    display: grid;
+    justify-content: center;
+    gap: 10px;
+    &.x5 {
+        grid-template-columns: repeat(5, minmax(0, auto));
+    }
+    &.x2 {
+        grid-template-columns: repeat(2, minmax(0, auto));
+    }
+    &.x4 {
+        grid-template-columns: repeat(4, minmax(0, auto));
+    }
+    &.x3 {
+        grid-template-columns: repeat(3, minmax(0, auto));
+    }
+}
+
+.vertical-flow {
+    grid-auto-flow: column;
+    &.x3{
+        grid-template-rows: repeat(3, auto);
+    }
+    &.x4{
+        grid-template-rows: repeat(4, auto);
+    }
+    &.x6{
+        grid-template-rows: repeat(6, auto);
+    }
+}

@@ -1,9 +1,15 @@
 {
     "compilerOptions": {
+        "target": "ES2022",
         "module": "commonjs",
-        "target": "es6",
         "checkJs": false,
-        "maxNodeModuleJsDepth": 5
+        "maxNodeModuleJsDepth": 5,
+        "allowJs": true
     },
+    "include": [
+        "scripts/**/*",
+        "**/*.js",
+        "**/*.html"
+    ],
     "exclude": ["node_modules", "dist", "build"]
 }

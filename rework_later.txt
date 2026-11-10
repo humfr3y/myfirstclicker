@@ -93,3 +93,183 @@ function buyTripleEventGreyUpgrade() {
       <button id="upgradeGrey" onclick="buyTripleEventGreyUpgrade()" class="upgradeButton greyButton">Уменьшить требования на 10% <br> Стоимость: 3 всех монет</button>
       <footer id="triplePowerEventTime" class="statsSlot">Событие действует с 15.03.2024 00:00 по 23.03.2024 23:59</footer>
       </div>
+
+
+
+      <!-- <div id="digitalizationPreStart">
+        <div id="digitalizationLogo2">
+        </div>
+          <div id="digitalizationEventTime2">
+            <span id="digitalizationEventTimer2" class="titleTab">Event ends in 21d 11h</span>
+          </div>
+
+      </div> -->
+      <!-- <div id="digitalizationEvent">
+        <div id="digitalizationLogo">
+
+        </div>
+        <div id="digitalizationEventTime">
+          <span id="digitalizationEventTimer" class="titleTab">Event ends in 21d 11h</span>
+        </div>
+        <div id="digitalizationContent">
+          <div class="digitalizationHalf">
+            <div id="digitalizationQuest">
+              <div id="digitalizationQuestTitle">
+                <span data-i18n="digitalization.eventQuests" class="titleTab" style="font-weight: bold;">Quests</span>
+              </div>
+              <div id="digitalizationQuestSelection">
+                <button class="normalButton" data-i18n="digitalization.daily" onclick="DIGITALIZATION.selectQuest('daily')">Daily</button>
+                <button class="normalButton" data-i18n="digitalization.weekly" onclick="DIGITALIZATION.selectQuest('weekly')">Weekly</button>
+              </div>
+              <div id="digitalizationQuestList">
+                <div id="digitalizationQuestListDaily">
+                  <div id="digitalizationQuestDailyTitleDiv">
+                    <span data-i18n="digitalization.daily" class="titleTab" style="font-weight: bold;">Daily</span>
+                  </div>
+                  <div id="digitalizationQuestTimerDailyDiv">
+                    <span id="digitalizationQuestTimerDaily" class="statsSlot">Quests reset in 13h 47m</span>
+                  </div>
+
+
+                  <div class="digitalizationQuest digitalizationQuestDaily">
+                    <div id="digitalizationDailyQuestIcon1" class="iconSlot"></div>
+                    <div class="digitalizationQuestDescDiv">
+                      <div class="digitalizationQuestDesc">
+                        <span class="digitalizationDailyQuestTitle" data-i18n="digitalization.dailyQuests.1.name">Мастер-кликер</span>
+                        <span class="digitalizationDailyQuestDesc" data-i18n="digitalization.dailyQuests.1.desc">Выполнить 10000 нажатий</span>
+                      </div>
+                      <div class="digitalizationQuestProgressBar digitalizationDailyQuestProgressBar"></div>
+                      <span class="digitalizationDailyQuestReward" data-i18n="digitalization.dailyQuests.1.reward">500 очков</span>
+                    </div>
+                  </div>
+
+
+                  <div class="digitalizationQuest digitalizationQuestDaily">
+                    <div id="digitalizationDailyQuestIcon2" class="iconSlot"></div>
+                    <div class="digitalizationQuestDescDiv">
+                      <div class="digitalizationQuestDesc">
+                        <span class="digitalizationDailyQuestTitle" data-i18n="digitalization.dailyQuests.2.name">Мастер-кликер</span>
+                        <span class="digitalizationDailyQuestDesc" data-i18n="digitalization.dailyQuests.2.desc">Выполнить 10000 нажатий</span>
+                      </div>
+                      <div class="digitalizationQuestProgressBar digitalizationDailyQuestProgressBar"></div>
+                      <span class="digitalizationDailyQuestReward" data-i18n="digitalization.dailyQuests.2.reward">500 очков</span>
+                    </div>
+                  </div>
+                  <div class="digitalizationQuest digitalizationQuestDaily">
+                    <div id="digitalizationDailyQuestIcon3" class="iconSlot"></div>
+                    <div class="digitalizationQuestDescDiv">
+                      <div class="digitalizationQuestDesc">
+                        <span class="digitalizationDailyQuestTitle" data-i18n="digitalization.dailyQuests.3.name">Мастер-кликер</span>
+                        <span class="digitalizationDailyQuestDesc" data-i18n="digitalization.dailyQuests.3.desc">Выполнить 10000 нажатий</span>
+                      </div>
+                      <div class="digitalizationQuestProgressBar digitalizationDailyQuestProgressBar"></div>
+                      <span class="digitalizationDailyQuestReward" data-i18n="digitalization.dailyQuests.3.reward">500 очков</span>
+                    </div>
+                  </div>
+                  <div class="digitalizationQuest digitalizationQuestDaily">
+                    <div id="digitalizationDailyQuestIcon4" class="iconSlot"></div>
+                    <div class="digitalizationQuestDescDiv">
+                      <div class="digitalizationQuestDesc">
+                        <span class="digitalizationDailyQuestTitle" data-i18n="digitalization.dailyQuests.4.name">Мастер-кликер</span>
+                        <span class="digitalizationDailyQuestDesc" data-i18n="digitalization.dailyQuests.4.desc">Выполнить 10000 нажатий</span>
+                      </div>
+                      <div class="digitalizationQuestProgressBar digitalizationDailyQuestProgressBar"></div>
+                      <span class="digitalizationDailyQuestReward" data-i18n="digitalization.dailyQuests.4.reward">500 очков</span>
+                    </div>
+                  </div>
+                </div>
+                <div id="digitalizationQuestListWeekly" style="display: none">
+                  <div id="digitalizationQuestWeeklyTitleDiv">
+                    <span data-i18n="digitalization.weekly" class="titleTab" style="font-weight: bold;">Weekly</span>
+                  </div>
+                  <div id="digitalizationQuestTimerWeeklyDiv">
+                    <span id="digitalizationQuestTimerWeekly" class="statsSlot">Quests reset in 6d 13h 47m</span>
+                  </div>
+                  <div class="digitalizationQuest digitalizationQuestWeekly">
+                    <div id="digitalizationWeeklyQuestIcon1" class="iconSlot"></div>
+                    <div class="digitalizationQuestDescDiv">
+                      <div class="digitalizationQuestDesc">
+                        <span class="digitalizationWeeklyQuestTitle" data-i18n="digitalization.weeklyQuests.1.name">Мастер-кликер</span>
+                        <span class="digitalizationWeeklyQuestDesc" data-i18n="digitalization.weeklyQuests.1.desc">Выполнить 10000 нажатий</span>
+                      </div>
+                      <div class="digitalizationQuestProgressBar digitalizationWeeklyQuestProgressBar"></div>
+                      <span class="digitalizationWeeklyQuestReward" data-i18n="digitalization.WeeklyQuests.3.reward">500 очков</span>
+                    </div>
+                  </div>
+                  <div class="digitalizationQuest digitalizationQuestWeekly">
+                    <div id="digitalizationWeeklyQuestIcon2" class="iconSlot"></div>
+                    <div class="digitalizationQuestDescDiv">
+                      <div class="digitalizationQuestDesc">
+                        <span class="digitalizationWeeklyQuestTitle" data-i18n="digitalization.weeklyQuests.1.name">Мастер-кликер</span>
+                        <span class="digitalizationWeeklyQuestDesc" data-i18n="digitalization.weeklyQuests.1.desc">Выполнить 10000 нажатий</span>
+                      </div>
+                      <div class="digitalizationQuestProgressBar digitalizationWeeklyQuestProgressBar"></div>
+                      <span class="digitalizationWeeklyQuestReward" data-i18n="digitalization.WeeklyQuests.3.reward">500 очков</span>
+                    </div>
+                  </div>
+                  <div class="digitalizationQuest digitalizationQuestWeekly">
+                    <div id="digitalizationWeeklyQuestIcon3" class="iconSlot"></div>
+                    <div class="digitalizationQuestDescDiv">
+                      <div class="digitalizationQuestDesc">
+                        <span class="digitalizationWeeklyQuestTitle" data-i18n="digitalization.weeklyQuests.1.name">Мастер-кликер</span>
+                        <span class="digitalizationWeeklyQuestDesc" data-i18n="digitalization.weeklyQuests.1.desc">Выполнить 10000 нажатий</span>
+                      </div>
+                      <div class="digitalizationQuestProgressBar digitalizationWeeklyQuestProgressBar"></div>
+                      <span class="digitalizationWeeklyQuestReward" data-i18n="digitalization.WeeklyQuests.3.reward">500 очков</span>
+                    </div>
+                  </div>
+                  <div class="digitalizationQuest digitalizationQuestWeekly">
+                    <div id="digitalizationWeeklyQuestIcon4" class="iconSlot"></div>
+                    <div class="digitalizationQuestDescDiv">
+                      <div class="digitalizationQuestDesc">
+                        <span class="digitalizationWeeklyQuestTitle" data-i18n="digitalization.weeklyQuests.1.name">Мастер-кликер</span>
+                        <span class="digitalizationWeeklyQuestDesc" data-i18n="digitalization.weeklyQuests.1.desc">Выполнить 10000 нажатий</span>
+                      </div>
+                      <div class="digitalizationQuestProgressBar digitalizationWeeklyQuestProgressBar"></div>
+                      <span class="digitalizationWeeklyQuestReward" data-i18n="digitalization.WeeklyQuests.3.reward">500 очков</span>
+                    </div>
+                  </div>
+                  <div class="digitalizationQuest digitalizationQuestWeekly">
+                    <div id="digitalizationWeeklyQuestIcon5" class="iconSlot"></div>
+                    <div class="digitalizationQuestDescDiv">
+                      <div class="digitalizationQuestDesc">
+                        <span class="digitalizationWeeklyQuestTitle" data-i18n="digitalization.weeklyQuests.1.name">Мастер-кликер</span>
+                        <span class="digitalizationWeeklyQuestDesc" data-i18n="digitalization.weeklyQuests.1.desc">Выполнить 10000 нажатий</span>
+                      </div>
+                      <div class="digitalizationQuestProgressBar digitalizationWeeklyQuestProgressBar"></div>
+                      <span class="digitalizationWeeklyQuestReward" data-i18n="digitalization.WeeklyQuests.3.reward">500 очков</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div> 
+            </div>
+            <div class="digitalizationHalf">
+              <div id="digitalizationPass">
+                <div id="digitalizationPassTop">
+                  <div id="digitalizationPassTitle">
+                    <span data-i18n="digitalization.freePass" class="titleTab" style="font-weight: bold;">FREE PASS</span>
+                  </div>
+                  <div id="digitalizationPassPointsDiv">
+                    <span id="digitalizationPassLevel" class="titleTab">1</span>
+                    <div id="digitalization-pass-progress-bar-base" class="progress-bar-base">
+                      <div id="digitalization-pass-progressbar" class="progress-bar">
+                      </div>
+                      <div id="digitalization-pass-progress-bar-text">
+                        <span id="digitalization-pass-percent"></span>%
+                      </div>
+                    </div>
+                    <span id="digitalizationPassPoints" class="titleTab">100/500 points</span>
+                  </div>
+                </div>
+                <div id="digitalizationPassList">
+                  <div id="digitalizationPassLevels">
+    
+                  </div>
+                </div>
+              </div>      
+            </div>
+        </div>
+        
+      </div> -->
+      

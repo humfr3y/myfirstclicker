@@ -1,0 +1,85 @@
+.shardUpgradeButton { /* .shardBuyableButton .shardSingleButton */
+    border-color: var(--shard);
+    &:hover:enabled {
+        background-color: var(--shard);
+        box-shadow: 0 0 10px var(--shard);
+        color: black;
+    }
+    &.purchased {
+        background-color: var(--shard) !important;
+        color: black !important;
+    }
+}
+
+.floatingText.shardCountPerClick {
+    text-shadow: 1px 1px var(--shard), -1px -1px var(--shard), 1px -1px var(--shard), -1px 1px var(--shard);
+}
+
+#shardClicker { /* #coinGain */
+    background-image: url("/game/assets/images/ui/shard/shardoff2.png");
+    &:hover {
+        background-image: url("/game/assets/images/ui/shard/shard.png");
+    }
+}
+
+#howMuchCrystalsInput {
+  width: 50%;
+  margin: 10px 0px;
+}
+
+#doBreakCrystal { /* возможно тут добавить класс .prestige*/
+  border-color: var(--crystal);
+  margin: 10px 0px;
+}
+
+/* Доработать позже*/
+.progress-bar.shardUnlockableContainer.base {
+  width: 600px;
+  height: 50px;
+  border: var(--shard) 1px solid;
+  border-radius: 3px; 
+  background-color: #111111;
+  cursor: pointer;
+  margin: 5px;
+}
+
+.progress-bar.shardUnlockableContainer .bar {
+  height: 100%;
+  background-image: url('/game/assets/images/ui/shard/shardspb.png');
+  background-size: auto 100%;
+}
+
+.shardUnlockableText {
+  position: absolute;
+  color: white;
+  pointer-events: none;
+  cursor: default;
+  display: flex;
+  justify-content: center;
+  width: 600px;
+  text-shadow: 1px 1px black, -1px -1px black, 1px -1px black, -1px 1px black;
+}
+
+/* .shardUnlockableBase {
+  display: none
+} */
+
+#shardUnlockableBase3, #shardUnlockableBase4 {
+  height: 100px;
+}
+
+.shardAchUnlBase {
+  width: 48%;
+  height: 70px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(16px * var(--font-scale));
+  border-color: var(--shard);
+  background-color: #111111
+}
+
+.shardAchUnlBase:hover {
+  background-color: #252525;
+}

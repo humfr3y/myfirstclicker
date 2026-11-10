@@ -1,0 +1,69 @@
+@font-face {
+    font-family: "Poly"; 
+    src: url("../assets/fonts/20322.ttf") format("truetype"); 
+    font-style: normal; 
+    font-weight: normal; 
+}
+
+@font-face {
+    font-family: "swkeys";
+    src: url("../assets/fonts/Swkeys1.ttf") format("truetype");
+    font-style: normal; 
+    font-weight: normal; 
+}
+
+@font-face {
+    font-family: "Comic Sans";
+    src: url("../assets/fonts/comic.ttf") format("truetype");
+    font-style: normal; 
+    font-weight: normal; 
+}
+
+@font-face {
+    font-family: "PAPYRUS";
+    src: url("../assets/fonts/papyrusutrusbylyajka.otf") format("opentype");
+    font-style: normal; 
+    font-weight: normal; 
+}
+
+@font-face {
+    font-family: "monotyper";
+    src: url("../assets/fonts/MonospaceTypewriter.ttf") format("truetype");
+    font-style: normal; 
+    font-weight: normal; 
+}
+
+@font-face {
+    font-family: "GTA";
+    src: url("../assets/fonts/GTA.ttf") format("truetype");
+    font-style: normal; 
+    font-weight: normal; 
+}
+
+@font-face {
+    font-family: "minecraft";
+    src: url("../assets/fonts/minecraft.ttf") format("truetype");
+    font-style: normal; 
+    font-weight: normal; 
+}
+
+@font-face {
+    font-family: "Dragonball";
+    src: url("../assets/fonts/SaiyanSans.ttf") format("truetype");
+    font-style: normal; 
+    font-weight: normal; 
+}
+
+@font-face {
+    font-family: "Empty";
+    src: url("../assets/fonts/Empty\ Font\ Regular.ttf") format("truetype");
+    font-style: normal; 
+    font-weight: normal; 
+}
+
+@font-face {
+    font-family: "bit";
+    src: url("../assets/fonts/8bitoperatorJVE.ttf") format("truetype");
+    font-style: normal; 
+    font-weight: normal; 
+}

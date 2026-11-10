@@ -1,0 +1,79 @@
+
+.shardAchBarDiv { /* Доработать позже*/
+  max-width: 600px;
+  max-height: 70px;
+  width: 42vw;
+  height: 10vw;
+  border: white 2px solid;
+  border-radius: 50px;
+  margin: 20px;
+}
+
+.shardAchBarBase{
+  background-color: #222222;
+  height: 99%;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  border-radius: 50px;
+}
+
+.shardAchBarGhost {
+  position: absolute;
+  color: white;
+  pointer-events: none;
+  cursor: default;
+  display: flex;
+  max-width: 600px;
+  width: 42vw;
+  justify-content: center;
+  z-index: 1000;
+  font-size: calc(14px * var(--font-scale));
+}
+
+.shardAchievementBar {
+  height: 100%;
+  width: 100%;
+  background-image:radial-gradient( rgba(255, 255, 255, 0.505), black 210%);
+  border-radius: 50px;
+}
+
+#shardAchBar1{
+  background-image:radial-gradient( rgba(255, 221, 0, 0.505), black 210%);
+}
+
+#shardAchBar2{
+  background-image:radial-gradient( rgba(255, 174, 0, 0.505), black 210%);
+}
+
+#shardAchBar3{
+  background-image:radial-gradient( rgba(0, 255, 238, 0.505), black 210%);
+}
+
+#shardAchBar4{
+  background-image:radial-gradient( rgba(153, 255, 248, 0.505), black 210%);
+}
+
+#shardAchBar5{
+  background-image:radial-gradient( rgba(205, 205, 205, 0.505), black 210%);
+}
+
+#shardAchBar6{
+  background-image:radial-gradient( rgba(133, 133, 133, 0.505), black 210%);
+}
+
+#shardAchBar7{
+  background-image:radial-gradient( rgba(5, 208, 195, 0.505), black 210%);
+}
+
+#shardAchBar8{
+  background-image:radial-gradient( rgba(255, 255, 255, 0.505), black 210%);
+}
+
+#shardAchBar9{
+  background-image:radial-gradient( rgba(255, 0, 0, 0.505), black 210%);
+}
+
+#shardAchBar10{
+  background-image:radial-gradient( rgba(199, 255, 251, 0.505), black 210%);
+}

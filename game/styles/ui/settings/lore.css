@@ -1,0 +1,148 @@
+/* =========================================================================== \
+                                -= LORE =-
+\ =========================================================================== */
+
+/* Общий миксин/паттерн для пиксельных фонов с cover */
+.pixel-bg {
+    background-size: cover;
+    image-rendering: pixelated;
+    background-repeat: no-repeat;
+}
+
+#bookWindow {
+    max-width: 1152px; 
+    width: 1152px; 
+    max-height: 768px;
+    height: 768px;
+    background: url('/game/assets/images/ui/lore/Book\ png.png');
+    display: none;
+    justify-content: center; 
+    align-items: center; 
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9989;
+    background-repeat: no-repeat;
+    background-size: cover;
+    image-rendering: pixelated;
+    border: none;
+    button:hover {
+        background-color: transparent !important;
+    }
+}
+
+.page { 
+    width: 39%; 
+    height: 100%; 
+    position: relative; 
+    box-sizing: border-box; 
+}
+
+.grid-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 150px);
+    grid-template-rows: repeat(2, 200px);
+    gap: 50px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.btn, .paper-type { 
+    width: 150px; 
+    height: 200px; 
+}
+
+/* Общие стили для бесшовных кнопок-изображений */
+.arrow-btn, .close-btn, .paper-type, #paperWindow {
+    border: 0 !important;
+    image-rendering: pixelated;
+}
+
+/* Стрелки */
+.arrow-btn { 
+    position: absolute; 
+    bottom: 130px; 
+    width: 80px; 
+    height: 50px; 
+    background-size: cover;
+    image-rendering: pixelated;
+}
+.left-arrow  { background: url('/game/assets/images/ui/lore/RightArrow.png') no-repeat; left: 30px; }
+.right-arrow { background: url('/game/assets/images/ui/lore/LeftArrow.png') no-repeat; right: 30px; }
+
+/* Кнопка закрытия */
+.close-btn { 
+    background: url('/game/assets/images/ui/lore/BackArrow.png') no-repeat; 
+    position: absolute; 
+    top: 50px; 
+    right: 10px; 
+    width: 60px; 
+    height: 40px; 
+    background-size: contain;
+}
+
+/* Карточки/бумажки */
+.paper-type {
+    color: #fff;
+    text-align: center;
+    padding-bottom: 25px;
+    font-size: calc(16px * var(--font-scale));
+    font-weight: bold;
+    display: none;
+    background-size: cover;
+}
+
+.paper-type-1 { background-image: url('/game/assets/images/ui/lore/Piece1.png'); }
+.paper-type-2 { background-image: url('/game/assets/images/ui/lore/Piece2.png'); }
+.paper-type-3 { background-image: url('/game/assets/images/ui/lore/Piece3.png'); }
+.paper-type-4 { background-image: url('/game/assets/images/ui/lore/Piece4.png'); }
+
+.leftLoreTitle, .rightLoreTitle {
+    margin-top: 80px;
+    font-size: calc(20px * var(--font-scale)) !important;
+    font-weight: bold;
+}
+
+/* Окно развернутой бумаги */
+#paperWindow {
+    background: url('/game/assets/images/ui/lore/BigPiece1.png') no-repeat; 
+    background-size: cover; 
+    color: #fff;
+    text-align: center;
+    height: 100vh;
+    max-height: 1000px;
+    font-size: calc(22px * var(--font-scale));
+    display: none;
+    padding: 40px;
+    justify-content: center;
+    align-items: flex-start;
+    button:hover {
+        background-color: transparent !important;
+    }
+}
+
+#chapterDiv {
+    height: 100%;
+    width: 80%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+#exitPaper {
+    top: 100px;
+    right: 80px;
+    height: 70px;
+    width: 90px;
+    
+}
+
+.loreChapter {
+    display: none;
+}
+
+.unlockedChapter {
+    display: block !important;
+}

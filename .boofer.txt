@@ -1,4 +1,5 @@
-buyable: {
+
+    buyable: {
             coin: {
                 second: {
                     amount: 0,
@@ -704,7 +705,7 @@ buyable: {
     requirement: 3000,
     effect: 1,
     boost: 1,
-}
+
 let greenCoin = {
     currency: 0,
     amount: 0,
@@ -3036,3 +3037,10 @@ function buySuperCrystalSingle(single) {
 
 
         if (player.virus.activated && player.virus.type == 1) player.virus.current++
+
+}
+    }
+
+
+
+    

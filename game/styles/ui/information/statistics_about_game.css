@@ -1,0 +1,40 @@
+@import "/game/styles/colors.css";
+
+
+
+#galaxyClickButton {
+    color: var(--galaxy-click);
+    border-color: var(--galaxy-click)
+}
+
+#galaxyClickButton:hover {
+    background-color: var(--galaxy-click);
+    color: black;
+}
+
+#discordButton {
+    color: var(--discord);
+    border-color: var(--discord);
+}
+#discordButton:hover {
+    background-color: var(--discord);
+    color: black;
+}
+
+#telegramChatButton, #telegramChannelButton {
+    color: var(--telegram);
+    border-color: var(--telegram);
+}
+#telegramChatButton:hover, #telegramChannelButton:hover {
+    background-color: var(--telegram);
+    color: black;
+}
+
+#gmailButton {
+    color: var(--gmail);
+    border-color: var(--gmail);
+}
+#gmailButton:hover {
+    background-color: var(--gmail);
+    color: black;
+}

@@ -1,0 +1,16 @@
+.prestigeUpgradeButton { /* .prestigeSingleButton .prestigeBuyableButton */
+    border-color: var(--prestige-upgrade);
+    &:hover:enabled {
+        background-color: var(--prestige-upgrade);
+        box-shadow: 0 0 10px var(--prestige-upgrade);
+        color: black;
+    }
+    &.purchased {
+        background-color: var(--prestige-upgrade) !important;
+        color: black !important;
+    }
+}
+
+.prestigeRow {
+  flex-direction: column;
+}

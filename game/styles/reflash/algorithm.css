@@ -1,0 +1,133 @@
+#algoTopBar {
+  position: fixed;
+  z-index: 1000;
+  background-color: black;
+  border: 1px solid var(--reflash);
+  bottom: 2%;
+  padding: 10px;
+}
+
+.tree-container {
+  position: relative;
+  width: 100%;
+  max-width: 1250px;
+  margin-top: 20px;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 250px;
+}
+
+#algorithmTab {
+  width: 100vw;
+  flex-direction: column;
+  align-items: center;
+}
+
+.presetButton {
+  max-width: 90px;
+  width: 15vw;
+}
+
+/* Слой с линиями лежит позади кнопок */
+.tree-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 1; 
+    pointer-events: none; /* Чтобы клики проходили сквозь линии на фон */
+}
+
+.tree-grid {
+    display: grid;
+    /* Создаем сетку из 4 одинаковых колонок */
+    grid-template-columns: repeat(4, 1fr);
+    /* Размеры ячеек и отступы (подгони под себя) */
+    grid-auto-rows: 80px; 
+    gap: 60px 60px;
+    position: relative;
+    z-index: 2; /* Кнопки лежат поверх линий */
+}
+
+#treeGrid2 {
+  width: 100%;
+  position: absolute;
+  top: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.treeNode { /* Доработать тут, добавить класс .reflash нодам и убрать лишнее*/
+    background-color: black;
+    border: 1px solid var(--reflash) !important;
+    color: white;
+    font-family: "Poly";
+    font-size: calc(12px * var(--font-scale)) !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    transition: 0.25s ease-in-out;
+    height: 10vh;
+    width: 15vw;
+    max-height: 100px;
+    max-width: 220px;
+    border-radius: 0;
+}
+.treeNode:hover {
+    background-color: var(--reflash) !important;
+    color: black;
+}
+.treeNode.bought {
+    background-color: var(--reflash) !important;
+    color: black;
+}
+.treeNode:active:enabled {
+    transform: scale(0.95); 
+}
+.treeNode:disabled{
+    background-color: rgb(65, 65, 65) !important; 
+}
+.treeNode:disabled:hover{
+    background-color: rgb(241, 103, 103)  !important;
+    color: black  !important;
+}
+
+.treeNodeGhost {
+  border: solid 1px black;
+  display: none;
+  font-weight: bold;
+  text-align: center;
+  align-items: center;
+  background-color: rgb(148, 147, 147);
+  color: black;
+  font-size: calc(16px * var(--font-scale)) !important;
+  height: 10vh;
+  width: 15vw;
+  max-height: 100px;
+  max-width: 220px;
+  opacity: 0.8;
+  pointer-events: none;
+  justify-content: center;
+}
+
+.treeNodeGhost.locked {
+  display: flex;
+}
+
+#nodeOrderInput {
+  background-color: black;
+  color: white;
+  border: 1px solid white;
+  width: 250px;
+  font-size: calc(18px * var(--font-scale));
+}
+
+#respecTree.active { /* Возможно с этого примера (точнее активации кнопки в JS сделать переключатель для tools (купить всё)*/
+    background-color: rgb(255, 255, 255);
+    color: rgb(0, 0, 0);
+    border-color: rgb(0, 0, 0);
+}
+
+#respecTree.active:hover {
+    background-color: rgb(230, 230, 230);
+}

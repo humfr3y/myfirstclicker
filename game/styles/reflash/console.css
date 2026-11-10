@@ -1,0 +1,125 @@
+.consoleDiv {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.console {
+  box-sizing: border-box;
+  width: 700px;
+  border: 2px solid var(--reflash);
+  background: rgb(19, 19, 19);
+  color: white;
+  padding: 3px;
+}
+
+.consoleTopBar {
+  width: 700px;
+  height: 32px;
+  position: relative;
+  border-bottom-width: 0px !important;
+  border-radius: 15px 15px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.consoleWindow {
+  height: 400px;
+  width: 700px;
+  border-top-width: 0px !important;
+  border-radius: 0 0 15px 15px;
+  padding: 8px;
+}
+
+.consoleWindow ::selection {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.consolePanel {
+  height: 100%;
+  overflow-y: auto;
+  width: 100%;
+}
+
+#consoleResults {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Строка ввода */
+.consoleInputLine {
+  display: flex;
+  align-items: center;
+}
+
+.consoleInputLine span {
+  white-space: pre;
+  color: var(--reflash);
+}
+
+/* Сбрасываем центрирование из template.css */
+.consoleInputLine input {
+  flex: 1;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  color: white !important;
+  text-align: left !important; /* Чтобы текст шёл строго от $ */
+  padding: 0;
+  margin-left: 8.75px;
+  font-family: inherit;
+  font-size: calc(18px * var(--font-scale));
+  caret-shape: block;
+  caret-color: white;
+}
+
+/* Кнопки в шапке (возвращаем родной вид) */
+.consoleControlButtons {
+  position: absolute;
+  right: 2%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 6px;
+}
+
+.consoleButton {
+  height: 20px;
+  width: 20px;
+  border-radius: 100%;
+  background: rgb(19, 19, 19);
+  border: 0px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.consoleButton:hover {
+  filter: brightness(200%);
+}
+
+/* Сами иконки внутри кнопок */
+.consoleIcon {
+  width: 11px;
+  height: 11px;
+  pointer-events: none; /* чтобы клик проходил на кнопку */
+  display: block;
+  /* Если исходные SVG черные, делаем их белыми */
+  filter: brightness(0) invert(1);
+}
+
+.consoleTopBar {
+  cursor: grab;
+  user-select: none; /* Чтобы при быстром движении мыши не выделялся текст заголовка */
+}
+
+.consoleTopBar:active {
+  cursor: grabbing;
+}

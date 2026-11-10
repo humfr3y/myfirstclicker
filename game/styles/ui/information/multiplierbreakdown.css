@@ -1,0 +1,56 @@
+#multiplierChoose {
+  width: 100px;
+  height: 100%; /* возможно ширину и высоту сделать процентными и зависимыми от общего контейнера мультипликаторов*/
+  border-radius: 5px 0px 0px 5px;
+  border-right: 1px solid white;
+  overflow: hidden;
+}
+
+#multiplierStats {
+  width: 500px;
+  height: 100%;
+  border-radius: 0px;
+  border-right: 1px solid white;
+  position: relative;
+}
+
+.multiplierString {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.gainGraphic {
+  width: 50px;
+  border-radius: 0px 5px 5px 0px;
+  overflow: hidden;
+}
+
+.graphicPiece {
+  border-bottom-width: 1px;
+  width: 100%;
+  display:flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.multiplierSummary { /* .footer */
+  font-weight: bold;
+  position: absolute;
+  bottom: 2%;
+  display: flex;
+  justify-content: space-between;
+  width: 97%;
+}
+
+.statsDiv {
+  height: 83%;
+  overflow: auto;
+}
+
+#multipliersDiv {
+  height: 500px;
+  border: 1px solid white;
+  border-radius: 5px;
+}

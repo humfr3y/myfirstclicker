@@ -1,0 +1,52 @@
+#getCoinLine {
+    max-height: 250px;
+    height: 25vw;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    display: flex;
+    width: 100%;
+    .coinLineSection { /*, #coinSection */
+        width: 33%;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+    }
+}
+
+/* Это строка с кликером, надо её как-то упростить мб*/
+/* #getCoinLine { 
+  height: 270px;
+  justify-content: space-around;
+  margin-bottom: 10px;
+  display: flex;
+  margin: 0 auto;
+  align-items: center;
+} */
+
+#modernizeButton {
+  background-image: url('/game/assets/images/icons/shop/super/special/modernize.webp');
+}
+
+#coinClicker { /* #coinGain */
+    background-image: url("/game/assets//images//ui/coin/CoinOff.png");
+    &:hover {
+        background-image: url("/game/assets//images//ui/coin/CoinOn.png");
+    }
+}
+
+.floatingText {
+    &.coinText {
+        text-shadow: 1px 1px var(--coin), -1px -1px var(--coin), 1px -1px var(--coin), -1px 1px var(--coin);
+    }
+    &.supercoinText {
+        text-shadow: 1px 1px var(--supercoin), -1px -1px var(--supercoin), 1px -1px var(--supercoin), -1px 1px var(--supercoin);
+    }
+    &.criticalText {
+        text-shadow: 1px 1px var(--critical), -1px -1px var(--critical), 1px -1px var(--critical), -1px 1px var(--critical);
+    }
+    &.shardText {
+        text-shadow: 1px 1px var(--shard), -1px -1px var(--shard), 1px -1px var(--shard), -1px 1px var(--shard);
+    }
+}

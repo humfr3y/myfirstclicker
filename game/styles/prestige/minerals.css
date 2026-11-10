@@ -1,0 +1,41 @@
+.mineral { /* #generateRunes:hover, #generateRunesMax:hover .mineralButton*/
+  color: var(--rune);
+  border-color: var(--rune);
+  height: 48px;
+  width: 48px;
+}
+
+.mineralsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 300px));
+  gap: 15px;
+  justify-content: center;
+  margin: 15px auto;
+}
+
+.mineralContainer {
+  width: 300px;
+  height: 300px;
+  margin-top: 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  box-sizing: border-box;
+}
+
+#mineral1 {
+  background-image: url('/game/assets/images/icons/minerals/opalfinished.webp');
+}
+#mineral2 {
+  background-image: url('/game/assets/images/icons/minerals/topazfinished.webp');
+}
+#mineral3 {
+  background-image: url('/game/assets/images/icons/minerals/jadeshiny.webp');
+  background-position: -1px -1px;
+}
+#mineral4 {
+  background-image: url('/game/assets/images/icons/minerals/aquamarine.png');
+  background-position: -1px -1px;
+}

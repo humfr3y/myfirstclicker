@@ -1,0 +1,59 @@
+#additionalVirusWindow {
+  height: 20vh;
+  width: 100vw;
+  display: block;
+}
+
+#virusWindow {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10000;
+}
+
+#virusWindow header {
+  background-color: #000000;
+  height: 20px
+}
+
+#virusWindow footer {
+  background-color: #000000;
+  height: 20%;
+}
+
+#virus-progressbar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50%;
+  font-size: calc(12px * var(--font-scale));
+  background-image: radial-gradient(red, #040000 170%); 
+}
+
+#virus-progress-bar-base{
+  position: relative;
+}
+
+#virus-progress-bar-text {
+  font-size: calc(18px * var(--font-scale));
+  position: absolute;
+  width: 100%;
+  top: 0;
+  display: flex;
+  justify-content: center;
+  color: white;
+}
+
+#virusWindow footer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: inset 0 0 50px 5px red;
+}

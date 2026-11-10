@@ -1,0 +1,46 @@
+.supercrystalUpgradeButton { /* .superCrystalUpgradeButton */
+    border-color: var(--supercrystal);
+    &:hover:enabled {
+        background-color: var(--supercrystal);
+        box-shadow: 0 0 10px var(--supercrystal);
+        color: black;
+    }
+    &.purchased {
+        background-color: var(--supercrystal) !important;
+        color: black 
+    }
+}
+
+/* #superCrystalUpgrades - сделать сетку*/
+/* #superCrystalsTab, #superCrystalUpgrades {
+  margin-top: 30px;
+  justify-content: space-evenly;
+  text-align: center;
+} */
+
+/* Переделать в классы */
+#superCrystalBarBase{
+  background-image: url('/game/assets/images/ui/shard/supercrystaloff.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  height: 500px;
+  width: 400px;
+  position: relative;
+  font-size: calc(24px * var(--font-scale));
+}
+#superCrystalBar{
+  background-image: url('/game/assets/images/ui/shard/supercrystalon.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  height: 100%;
+  width: 100%;
+  clip-path: inset(100% 0 0 0); 
+}
+
+.superCrystalUpgradesRow {
+  display: flex;
+}
+

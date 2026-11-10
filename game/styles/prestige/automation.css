@@ -1,0 +1,55 @@
+.automationGrid {
+    display: grid;
+    justify-content: center;
+    &.x5 {
+        grid-template-columns: repeat(5, minmax(0, auto));
+    }
+    &.x4 {
+        grid-template-columns: repeat(4, minmax(0, auto));
+    }
+    &.x3 {
+        grid-template-columns: repeat(3, minmax(0, auto));
+    }
+}
+
+.automationContainer .actions-wrapper {
+  display: flex;
+  height: 60%;
+  justify-content: center;
+  align-items: center;
+  width: 80%;
+}
+
+.automationUpgrade {
+    border-color: 2px var(--shard) solid;
+    background-color: #101010;
+    color: var(--shard);
+    display: block;
+}
+
+.automationUpgrade:hover, .automationMode:hover {
+    /* automationUpgrade2, #autoPrestigeMode */
+    background-color: var(--shard);
+    color: black
+}
+
+.automationMode /* autoPrestigeMode #prestigeModeDiv*/ {
+    display: flex;
+    max-width: 300px;
+    width: 70%;
+    & button { /* autoPrestigeMode */
+        border: 2px var(--shard) solid;
+        background-color: #101010;
+        color: var(--shard);
+        cursor: pointer;
+        font-size: calc(12px * var(--font-scale));
+        border-bottom: 0px;
+    }
+    & input { /* prestigeModeDiv Input */
+        max-width: 300px;
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+

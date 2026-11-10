@@ -1,0 +1,71 @@
+/* 1. БАЗОВЫЕ СТИЛИ И ПЕРЕМЕННЫЕ */
+@import url('./colors.css');
+@import url('./fonts.css');
+@import url('./template.css');
+@import url('./main.css');
+@import url('./start.css');
+/* @import url('./pay_attention.css'); */
+
+/* 2. ГЛОБАЛЬНЫЙ UI */
+@import url('./ui/topbar/topbar.css');
+@import url('./ui/virus.css');
+
+/* 3. ИГРОВЫЕ СЛОИ */
+/* Coin */
+@import url('./coin/clicker.css');
+@import url('./coin/overdrive.css');
+@import url('./coin/upgrades.css');
+@import url('./coin/utils.css');
+
+/* Prestige */
+@import url('./prestige/automation.css');
+@import url('./prestige/balance.css');
+@import url('./prestige/break_prestige.css');
+@import url('./prestige/fortune.css');
+@import url('./prestige/milestones.css');
+@import url('./prestige/minerals.css');
+@import url('./prestige/shards.css');
+@import url('./prestige/supercrystals.css');
+@import url('./prestige/upgrades.css');
+
+/* Reflash */
+@import url('./reflash/accelerator.css');
+@import url('./reflash/algorithm.css');
+@import url('./reflash/computer.css');
+@import url('./reflash/console.css');
+@import url('./reflash/mechanisms.css');
+@import url('./reflash/upgrades.css');
+
+/* 4. ИНТЕРФЕЙСНЫЕ ВКЛАДКИ (UI) */
+/* Achievements */
+@import url('./ui/achievements/achievements.css');
+@import url('./ui/achievements/shard_achievements.css');
+@import url('./ui/achievements/treasures.css');
+
+/* Challenges */
+@import url('./ui/challenges/challenges.css');
+@import url('./ui/challenges/prestige_challenges.css');
+
+/* Events */
+@import url('./ui/events/digitalization.css');
+@import url('./ui/events/no_event.css');
+
+/* Information */
+@import url('./ui/information/multiplierbreakdown.css');
+@import url('./ui/information/statistics_about_game.css');
+
+/* Settings */
+@import url('./ui/settings/changelog.css');
+@import url('./ui/settings/how_to_play.css');
+@import url('./ui/settings/lore.css');
+@import url('./ui/settings/settings.css');
+@import url('./ui/settings/themes.css');
+
+/* Shop */
+@import url('./ui/shop/digitalshop.css');
+@import url('./ui/shop/hypershop.css');
+@import url('./ui/shop/shop_template.css');
+@import url('./ui/shop/supershop.css');
+
+/* 5. АДАПТАЦИЯ (ПЕРЕБИВАЕТ ВСЁ ВЫШЕЛЕЖАЩЕЕ) */
+@import url('./device_adaptation.css');

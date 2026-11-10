@@ -1,0 +1,51 @@
+.challengeList /* #prestigeChallenges #challenges */ {
+    display: flex;
+    flex-direction: row;
+    max-width: 1800px;
+    width: 90vw;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* #challenges .challengeDiv, #prestigeChallenges .challengePDiv */ 
+.challengeList .container.challenge {
+  flex: 0 1 20vw; 
+  box-sizing: border-box;
+}
+
+.challengeCond { /* .challengePCond. Это описание условий для испытания, важно фиксированное значение высоты или
+    кнопки будут прыгать*/
+    height: 140px;
+}
+
+.challengeStart, .challengePstart { /* нужны оба так как функция чекает и красит в зеленый кнопки какие испытания
+    были пройдены, можно конечно попробовать заменить, но это лучший варик мне кажется*/
+    margin: 0;
+}
+
+.exitChallenge { /* #exitChallenge, #exitPChallenge  кнопка выхода из испытания, айди стирать нельзя так как обе кнопки
+    функциональные */
+    display: none;
+    margin: 5px;
+    height: 20px;
+}
+
+#challengeCondition /* текст на главном экране который говорит типа вирусные монеты делят на Х*/ {
+    display: flex;
+    align-items: center;
+}
+
+.challengePair { /*.prestigeChallengePair*/
+  display: flex;
+  flex-direction: row;
+}
+
+.challenge-bottom-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    position: absolute;
+    bottom: 5%;
+    padding: 0 10px;
+}
