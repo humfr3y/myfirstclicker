@@ -310,7 +310,9 @@ function layerReset(level) { // doForceReset() НО там есть форсир
             player.supercoin.currency = keepSuperCoins
             player.supercoin.this_reflash_currency = keepSuperCoins;
             player.supercoin.spent_currency = 0;
-            for (let i = 1; i <= 19; i++) player.shop.upgrades[i] = 0;
+            for (let i = 1; i <= 19; i++) {
+                if (SHOP_BUYABLE_UPGRADES.checkHyper(i) == 0) player.shop.upgrades[i] = 0;
+            }
             for (let i = 1; i <= 6; i++) {
                 player.shop.items.amount[i] = 0;
                 player.shop.items.used[i] = 0;
