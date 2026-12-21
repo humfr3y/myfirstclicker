@@ -328,6 +328,11 @@ function checkProgress() {
     PROGRESS.update();
     const autoProgressArray = [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 20, 22, 23, 27, 28, 32];
     const autoProgressArrayWithCondition = [10, 11, 12, 13, 17, 18, 19, 21, 24, 25, 26, 29, 30, 31];
+    const autoProgressArrayAfterReflash = [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24]
+    if (player.reflash.resets > 0 && player.settings.version <= 1200) {
+        player.progressBarGoals = autoProgressArrayAfterReflash
+        player.settings.version = 1201
+    }
     const currentProgressGoal = (Math.max(...player.progressBarGoals)) + 1;
     const isItCompleted = (id) => player.progressBarGoals.includes(id);
 

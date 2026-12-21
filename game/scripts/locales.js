@@ -15,16 +15,6 @@ async function initLocalization() {
         resRu.json()
     ]);
 
-    // Если язык ещё не задан в сохранении — определяем по браузеру
-    if (!player.settings.currentLanguage) {
-        const langs = navigator.languages && navigator.languages.length
-            ? navigator.languages
-            : [navigator.language || navigator.userLanguage || 'en'];
-
-        const hasRussian = langs.some(lang => lang.toLowerCase().startsWith('ru'));
-        player.settings.currentLanguage = hasRussian ? 'ru' : 'en';
-    }
-
     await i18next.init({
         lng: player.settings.currentLanguage,
         fallbackLng: 'en',

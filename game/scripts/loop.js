@@ -110,7 +110,7 @@ const DISPLAY_DICTIONARY = {
     61: { type: 'flex', element: () => document.getElementById('challengesTimeSelect'), req: () => player.progressBarGoals.includes(14) },
     62: { type: 'flex', element: () => document.getElementById('recentPrestigesSelect'), req: () => player.progressBarGoals.includes(12) },
     63: { type: 'flex', element: () => document.getElementById('uadderAutomationContainer'), req: () => BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(25) },
-    64: { type: 'block', element: () => document.getElementById('fortuneSelect'), req: () => player.progressBarGoals.includes(20) },
+    64: { type: 'block', element: () => document.getElementById('fortuneSelect'), req: () => player.supercrystal.total_currency >= 20 },
     65: { type: 'block', element: () => document.getElementById('balanceSelect'), req: () => FORTUNE_SINGLE_UPGRADES.checkAmount(31) },
     66: { type: 'flex', element: () => document.getElementsByClassName('A-rarity'), req: () => FORTUNE_SINGLE_UPGRADES.checkAmount(12) },
     67: { type: 'flex', element: () => document.getElementsByClassName('S-rarity'), req: () => FORTUNE_SINGLE_UPGRADES.checkAmount(21) },

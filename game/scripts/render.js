@@ -90,6 +90,7 @@ function init() {
         document.body.prepend(header);
     }
 
+    clampShopPermanentUpgrades()
     TabManager.init();
     convertToDecimals()
     checkNaNs();

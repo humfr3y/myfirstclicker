@@ -86,7 +86,7 @@ const SHOP_SPECIAL_UPGRADES = new ShopSpecialManager('shop', 'special', [
     { id: 3, elementId: 'shopSingleU3', basePrice: 1500 },
     { id: 4, elementId: 'shopSingleU4', basePrice: 1000 },
     { id: 5, elementId: 'shopSingleU5', basePrice: 3000 },
-    { id: 6, elementId: 'shopSingleU6', basePrice: 100 },
+    { id: 6, elementId: 'shopSingleU6', basePrice: 0 },
     { id: 7, elementId: 'shopSingleU7', basePrice: 10000 },
     { id: 8, elementId: 'shopSingleU8', basePrice: 50000 },
 ])
@@ -200,4 +200,14 @@ function deleteShopUnlockables() {
         })
         delete player.shop.unlockables
     }
+}
+
+function clampShopPermanentUpgrades() {
+    SHOP_PERMANENT_UPGRADES._keys.forEach(id => {
+        const max = SHOP_PERMANENT_UPGRADES[id].maxAmount;
+        const val = player.shop.permanentUpgrades[id] || 0;
+        if (val > max) {
+            player.shop.permanentUpgrades[id] = max;
+        }
+    });
 }

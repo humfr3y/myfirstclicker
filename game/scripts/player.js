@@ -101,7 +101,7 @@ let player = {
     challenge: { completed: [], activated: 0, time: getChallengeTime() },
     tabs: { main: [], settings_sub: [], clicker_sub: [], info_sub: [], prestige_sub: [], multi_breakdown_sub: [] },
     settings: {
-        currentLanguage: null, auto_save: true, mutedAudio: false, shake: true, shop_bulkbuy: 1, minerals_bulkbuy: 1,
+        currentLanguage: 'en', auto_save: true, mutedAudio: false, shake: true, shop_bulkbuy: 1, minerals_bulkbuy: 1,
         notation: 'option1',
         buy_max_activate: false, shard_buy_max_activate: false, breakprestige_buy_max_activate: false, balance_buy_max_activate: false, 
         modernization_activated: false, hypercharge_activated: false,
@@ -114,7 +114,7 @@ let player = {
         confirmations: {
             reflash: true
         },
-        version: 1200,
+        version: 1201,
     },
     automation: {
         checkbox: { single: false, buyable: false, umultiplier: false, upower: false, prestige: false },
