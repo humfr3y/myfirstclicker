@@ -35,8 +35,8 @@
   height: 100%;
   aspect-ratio: 1 / 1;
   border: 0px white solid;
-  border-right-width: 1px;
-  border-bottom-width: 1px;
+  border-right-width: 3px;
+  border-bottom-width: 3px;
 }
 
 #treasureDetailsText {

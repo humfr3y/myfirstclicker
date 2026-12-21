@@ -7,13 +7,16 @@ const GAIN_BALANCE_NEUTRAL = {
         const mults = [
             [true, virusBoost(6)], // Аналогичный фикс
             [true, SHOP_BUYABLE_UPGRADES[14].effect()],
-            [true, ALGORITHM_TREE.effect(7)]
+            [true, ALGORITHM_TREE.effect(33)],
+            [true, DIGITAL_BUYABLE_UPGRADES[4].effect()],
+            [true, ACHS.effect.neutral()]
         ];
         mults.forEach(([cond, val]) => { if (cond) effect *= val; });
 
+        effect = Math.pow(effect, ALGORITHM_TREE.effect(111))
         return effect;
     },
-    offline(y = calculateOfflineTime()) {
+    offline(y = calculateOfflineTime().gameTime) {
         let x = this.effect()
         return x * y
     }
@@ -24,10 +27,11 @@ const GAIN_BALANCE_SCALES = {
         if (!BALANCE_SINGLE_UPGRADES.checkAmount(23)) return 0;
         let effect = BALANCE.scales_of_balance() / 15000
         if (ACHS.has(70)) effect *= 1.1
-
+        effect *= SHOP_BUYABLE_UPGRADES[14].hyper_effect()
+        effect *= DIGITAL_BUYABLE_UPGRADES[4].effect()
         return effect
     },
-    offline(y = calculateOfflineTime()) {
+    offline(y = calculateOfflineTime().gameTime) {
         let x = this.effect()
         return BALANCE_SINGLE_UPGRADES.checkAmount(23) ? x * y : 0;
     }
@@ -40,10 +44,6 @@ const BALANCE_BUYABLE_UPGRADES = new BalanceBuyablesManager('balance', [
             let logCost = Math.log10(this.basePrice) + x * Math.log10(this.power);
             let finalCost = Math.pow(10, logCost);
 
-            if (ALGORITHM_TREE.checkAmount(62)) {
-                finalCost = Math.pow(finalCost, ALGORITHM_TREE.effect(15));
-            }
-
             return finalCost
         },
         effect: function(x = player.balance.upgrades.buyables[1]) { return x == 0 ? 1 : 1 + x / 250; } },
@@ -52,10 +52,6 @@ const BALANCE_BUYABLE_UPGRADES = new BalanceBuyablesManager('balance', [
             let logCost = Math.log10(this.basePrice) + x * Math.log10(this.power);
             let finalCost = Math.pow(10, logCost);
 
-            if (ALGORITHM_TREE.checkAmount(62)) {
-                finalCost = Math.pow(finalCost, ALGORITHM_TREE.effect(15));
-            }
-
             return finalCost
         },
         effect: function(x = player.balance.upgrades.buyables[2]) { return x == 0 ? 1 : Math.min(1 + x / 400, 2); } },
@@ -63,10 +59,6 @@ const BALANCE_BUYABLE_UPGRADES = new BalanceBuyablesManager('balance', [
         cost: function(x = player.balance.upgrades.buyables[3]) {
             let logCost = Math.log10(this.basePrice) + x * Math.log10(this.power);
             let finalCost = Math.pow(10, logCost);
-
-            if (ALGORITHM_TREE.checkAmount(62)) {
-                finalCost = Math.pow(finalCost, ALGORITHM_TREE.effect(15));
-            }
 
             return finalCost
         },
@@ -110,30 +102,30 @@ const BALANCE_EFFECTS = {
             currency: () => { return player.balance.coins.plus },
             coinBuff() {
                 if (checkChallenge_Specific(null, [8])) return 1
-                return Math.pow(1000, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect())
+                return Math.pow(1000, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123))
             },
             coinGainSoftcapPusher() {
                 if (!BALANCE_SINGLE_UPGRADES.checkAmount(11) || checkChallenge_Specific(null, [8])) return 1
-                return Math.pow(200, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect())
+                return Math.pow(200, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123))
             },
             upgradePriceDivisor() {
                 if (!BALANCE_SINGLE_UPGRADES.checkAmount(21) || checkChallenge_Specific(null, [8])) return 1
-                return Math.pow(3, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect())
+                return Math.pow(3, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123))
             },
             chanceBuffer() {
-                if (!BALANCE_SINGLE_UPGRADES.checkAmount(31) || checkChallenge_Specific(null, [8])) return 0
-                1 + this.currency() / 200 * BALANCE_BUYABLE_UPGRADES[1].effect()
+                if (!BALANCE_SINGLE_UPGRADES.checkAmount(31) || checkChallenge_Specific(null, [8])) return 1
+                return 1 + this.currency() / 200 * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123)
             }
         },
         nerf: {
             currency: () => { return player.balance.coins.plus },
             crystalGainNerf() {
                 if (checkChallenge_Specific(null, [8])) return 1
-                Math.pow(2.5, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
+                return Math.pow(2.2, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
             },
             crystalSoftcapHarsher() {
                 if (!BALANCE_SINGLE_UPGRADES.checkAmount(11) || checkChallenge_Specific(null, [8])) return 0
-                return subtractPercentage(this.currency() / 300, BALANCE_BUYABLE_UPGRADES[2].effect())
+                return subtractPercentage(this.currency() / 500, BALANCE_BUYABLE_UPGRADES[2].effect())
             },
             utilsCostIncreaser() {
                 if (!BALANCE_SINGLE_UPGRADES.checkAmount(21) || checkChallenge_Specific(null, [8])) return 1
@@ -146,34 +138,34 @@ const BALANCE_EFFECTS = {
             currency: () => { return player.balance.coins.minus },
             crystalGainBuff() {
                 if (checkChallenge_Specific(null, [8])) return 1
-                return Math.pow(2.5, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect())
+                return Math.pow(2.2, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123))
             },
             crystalSoftcapSofter() {
                 if (!BALANCE_SINGLE_UPGRADES.checkAmount(11) || checkChallenge_Specific(null, [8])) return 0
-                return this.currency() / 300 * BALANCE_BUYABLE_UPGRADES[1].effect()
+                return this.currency() / 500 * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123)
             },
             utilsCostReducer() {
                 if (!BALANCE_SINGLE_UPGRADES.checkAmount(21) || checkChallenge_Specific(null, [8])) return 1
-                return 1 + this.currency() / 30 * BALANCE_BUYABLE_UPGRADES[1].effect()
+                return 1 + this.currency() / 30 * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123)
             },
             crystalSoftcapPusher() {
                 if (!BALANCE_SINGLE_UPGRADES.checkAmount(31) || checkChallenge_Specific(null, [8])) return 0
-                return this.currency() != 0 ? 33 * Math.pow(3, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect()) : 1
+                return this.currency() != 0 ? 33 * Math.pow(3, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123)) : 1
             }
         },
         nerf: {
-            currency: () => { return player.balance.coins.plus },
+            currency: () => { return player.balance.coins.minus },
             coinNerf() {
                 if (checkChallenge_Specific(null, [8])) return 1
-                Math.pow(1000, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
+                return Math.pow(1000, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
             },
             coinGainSoftcapPuller() {
                 if (!BALANCE_SINGLE_UPGRADES.checkAmount(11) || checkChallenge_Specific(null, [8])) return 1
-                Math.pow(200, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
+                return Math.pow(200, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
             },
             upgradePriceMultiplier() {
                 if (!BALANCE_SINGLE_UPGRADES.checkAmount(21) || checkChallenge_Specific(null, [8])) return 1
-                Math.pow(3, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
+                return Math.pow(3, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
             },
         }
     }

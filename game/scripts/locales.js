@@ -5,7 +5,6 @@ async function initLocalization() {
         await import('../../node_modules/i18next/i18next.min.js');
     }
 
-    // Грузим оба JSON одновременно, а не по очереди
     const [resEn, resRu] = await Promise.all([
         fetch('./locales/en.json'),
         fetch('./locales/ru.json')
@@ -15,6 +14,16 @@ async function initLocalization() {
         resEn.json(),
         resRu.json()
     ]);
+
+    // Если язык ещё не задан в сохранении — определяем по браузеру
+    if (!player.settings.currentLanguage) {
+        const langs = navigator.languages && navigator.languages.length
+            ? navigator.languages
+            : [navigator.language || navigator.userLanguage || 'en'];
+
+        const hasRussian = langs.some(lang => lang.toLowerCase().startsWith('ru'));
+        player.settings.currentLanguage = hasRussian ? 'ru' : 'en';
+    }
 
     await i18next.init({
         lng: player.settings.currentLanguage,
@@ -40,7 +49,6 @@ window.initLocalization = initLocalization;
 
 // ОСНОВНОЙ ИНТЕРВАЛ ОБНОВЛЕНИЯ ПЕРЕВОДОВ
 const TRANSLATION_MAP = {
-    // Переводы главных вкладок (если подвкладка не задана)
     mainTab: () => loadTranslationsCoins(),
     shopTab: () => loadTranslationsShop(),
     challengeTab: () => loadTranslationsChallenges(),
@@ -51,8 +59,8 @@ const TRANSLATION_MAP = {
         loadTranslationsCode();
     },
     reflashTab: () => loadTranslationsReflash(),
+    eventTab: () => loadTranslationsEvent(),
 
-    // Точечные переводы подвкладок престижа
     subTabs: {
         upgradesTab: () => loadTranslationsPrestige(),
         shardsTab: () => loadTranslationsShards(),
@@ -79,6 +87,7 @@ window.applyTranslations = applyTranslations;
 
 // 1. Слушаем событие смены вкладки
 window.addEventListener('game:tab-change', (e) => {
+    changeText()
     const { mainTab, subTab } = e.detail;
     applyTranslations(mainTab, subTab);
 });
@@ -107,39 +116,57 @@ function loadTranslationsAlways() {
     if (topBits) topBits.textContent = formatNumber(player.reflash.currency, 'boost', 2, true)
     document.getElementById('bitsCount_currency').textContent = i18next.t(getBitOrByteKey(player.reflash.currency))
 
-    document.getElementById('top_supercoins_val').textContent = formatNumber(player.supercoin.currency);
     // Обновляем таймер в подвале (footer)
     const autoTimer = document.getElementById('autoTimer');
     if (autoTimer) autoTimer.textContent = i18next.t('autoSave', {autoSaverTimer: auto_save_timer.toFixed(2)});
 
     // Текст текущего мира/испытания
     const worldText = document.getElementById('youAreInXWorld');
-    if (player.challenge.activated === 0 && player.prestige.challenge.activated === 0) {
-        worldText.textContent = i18next.t('challengeDeactivated');
-    } else if (player.prestige.challenge.activated !== 0) {
-        worldText.textContent = i18next.t('challengePActivated', {x: player.prestige.challenge.activated});
-    } else {
-        worldText.textContent = i18next.t('challengeActivated', {x: player.challenge.activated});
+    switch (true) {
+        case checkChallenge_SeparateType() && checkChallenge_SeparateType('prestige'):
+            worldText.innerHTML = i18next.t('challengeCombinedActivated', {x: player.prestige.challenge.activated, y: player.challenge.activated});
+            break;
+        case checkChallenge_SeparateType('prestige'):
+            worldText.textContent = i18next.t('challengePActivated', {x: player.prestige.challenge.activated});
+            break;
+        case checkChallenge_SeparateType():
+            worldText.textContent = i18next.t('challengeActivated', {x: player.challenge.activated});
+            break;
+        default:
+            worldText.textContent = i18next.t('challengeDeactivated');
+            break;
     }
 
+    getID('exitChallenge').textContent = getID('restartChallenge').checked ? i18next.t('restartChallenge') : i18next.t('exitChallenge')
+    getID('exitPChallenge').textContent = getID('restartPChallenge').checked ? i18next.t('restartPChallenge') : i18next.t('exitPChallenge')
     // Кнопка Престижа
     const btnPrestige = document.getElementById('doPrestige');
-    if (player.coin.currency >= 1e15 && player.prestige.challenge.activated === 0) {
-        let pGain = GAIN_PRESTIGE_RESETS.effect();
-        let cGain = GAIN_PRESTIGE_CRYSTALS.effect();
-        let extra = MILESTONES.has(15) && player.prestige.total_currency < 1e15? i18next.t('prestigeCountMultiplierText', {prestigeCountMultiplier: formatNumber(pGain)}) : '';
-        btnPrestige.textContent = player.prestige.total_currency >= 1e15 ? 
-        i18next.t('prestigeEnabledAdvanced', {crystalsTemp: formatNumber(cGain), crystalsPerMin: formatNumber(cGain * 60 / player.time.real.prestige.timer), ...globals }) :
-        i18next.t('prestigeEnabled', {crystalsTemp: formatNumber(cGain), prestigeCountMultiplierText: extra, ...globals});
-    } else if (player.prestige.challenge.activated !== 0) {
-        let goal = formatNumber(PRESTIGE_CHALLENGE.goals[player.prestige.challenge.activated]);
-        if (player.coin.currency >= PRESTIGE_CHALLENGE.goals[player.prestige.challenge.activated]) {
-            btnPrestige.textContent = i18next.t('prestigeInChallengeCompleted', {coins: goal});
-        } else {
-            btnPrestige.textContent = i18next.t('prestigeInChallenge', {coins: goal});
-        }
-    } else {
-        btnPrestige.textContent = i18next.t('prestigeDisabled', globals);
+    const pGain = GAIN_PRESTIGE_RESETS.effect();
+    const cGain = GAIN_PRESTIGE_CRYSTALS.effect();
+    const extra = MILESTONES.has(15) && player.prestige.total_currency.lt(1e15) ? i18next.t('prestigeCountMultiplierText', {prestigeCountMultiplier: formatNumber(pGain)}) : '';
+    const goal = formatNumber(PRESTIGE_CHALLENGE.goals[player.prestige.challenge.activated])
+    switch (true) {
+        case !checkChallenge_AtAll() && player.coin.currency.gte(1e15) && player.prestige.total_currency.gte(1e15):
+            btnPrestige.textContent = i18next.t('prestigeEnabledAdvanced', {crystalsTemp: formatNumber(cGain), crystalsPerMin: formatNumber(cGain.mul(60).div(player.time.real.prestige.timer+0.05)), ...globals })
+            break;
+        case !checkChallenge_AtAll() && player.coin.currency.gte(1e15):
+            btnPrestige.textContent = i18next.t('prestigeEnabled', {crystalsTemp: formatNumber(cGain), prestigeCountMultiplierText: extra, ...globals});
+            break;
+        case checkChallenge_SeparateType('prestige') && player.coin.currency.gte(PRESTIGE_CHALLENGE.goals[player.prestige.challenge.activated]):
+            btnPrestige.textContent = i18next.t('prestigeInPChallengeCompleted', {coins: goal});
+            break;
+        case checkChallenge_SeparateType('prestige'):
+            btnPrestige.textContent = i18next.t('prestigeInPChallenge', {coins: goal});
+            break
+        case checkChallenge_SeparateType() && player.coin.currency.gte(1e15):
+            btnPrestige.textContent = i18next.t('prestigeInChallengeCompleted', {coins: formatNumber(1e15)});
+            break;
+        case checkChallenge_SeparateType():
+            btnPrestige.textContent = i18next.t('prestigeInChallenge', {coins: formatNumber(1e15)});
+            break
+        default:
+            btnPrestige.textContent = i18next.t('prestigeDisabled', globals);
+            break;
     }
 
     // Кнопки "Купить один/макс"
@@ -150,7 +177,7 @@ function loadTranslationsAlways() {
 
     let bGain = GAIN_REFLASH_BITS.effect();
     const btnReflash = document.getElementById('doReflash');
-    if ((player.coin.currency >= 1.79e308 || player.coin.currency == Infinity) && comPch(8)) {
+    if ((player.coin.currency.gte("1.79e308") || player.coin.currency == Infinity) && comPch(8)) {
         switch (true) {
             case bGain >= 1 && bGain == COMPUTER[4].effect():
                 btnReflash.innerHTML = i18next.t('reflashEnabled_3', {reflashesTemp: formatNumber(bGain, 'boost', 2, true), ref_cur: i18next.t(getBitOrByteKey(bGain))})
@@ -279,10 +306,10 @@ function loadTranslationsCoins() {
             document.getElementById(`singleU${i}_effect`).textContent = formatNumber(COIN_SINGLE_UPGRADES[upg_id].effect(), effFormat);
             
             let sPrefix = (i === 5) ? '+' : (i === 8 || i === 9) ? '^' : 'x';
-            let sFormat = (i === 5 || i === 7 || i === 10) ? 'number' : (i === 8 || i === 9) ? 'power' : 'boost';
+            let sFormat = (i === 5 || i === 10) ? 'number' : (i === 8 || i === 9) ? 'power' : 'boost';
             
             if (isSuperBought) {
-                if (i !== 3 && i !== 7 && i !== 9 && i !== 10) {
+                if (i !== 3 && i !== 9 && i !== 10) {
                     document.getElementById(`singleU${i}_super`).innerHTML = ` | <super>⧋ ${sPrefix}${formatNumber(COIN_SINGLE_UPGRADES[upg_id].effect_super(), sFormat)}</super>`;
                 }
             } else {
@@ -293,10 +320,7 @@ function loadTranslationsCoins() {
             if (!isBought) document.getElementById(`singleU${i}_cost`).textContent = formatNumber(COIN_SINGLE_UPGRADES[upg_id].cost());
 
             // Capped-текст для 7 и 9
-            if (i === 7) { 
-                let isCapped = !PRESTIGE_SINGLE_UPGRADES[23].unl() && COIN_SINGLE_UPGRADES[22].effect() == 100 && !COIN_SINGLE_UPGRADES[22].unl_super();
-                document.getElementById(`singleU${i}_cap_text`).textContent = i18next.t(isCapped ? 'word_capped' : 'word_currently');
-            } else if (i === 9) {
+            if (i === 9) {
                 let isCapped = COIN_SINGLE_UPGRADES[24].effect() == 1.25 * COIN_SINGLE_UPGRADES[24].effect_super();
                 document.getElementById(`singleU${i}_cap_text`).textContent = i18next.t(isCapped ? 'word_capped' : 'word_currently');
             }
@@ -305,7 +329,7 @@ function loadTranslationsCoins() {
             if (!isSuperBought) document.getElementById(`singleU${i}_scost`).textContent = COIN_SINGLE_UPGRADES[upg_id].cost_super();
         }
 
-        if (i !== 3 && i !== 7 && i !== 9 && i !== 10) {
+        if (i !== 3 && i !== 9 && i !== 10) {
             let ttFormat = (i === 5) ? 'number' : (i === 8 || i === 9) ? 'power' : 'boost';
             document.getElementById(`singleU${i}_tt`).textContent = formatNumber(COIN_SINGLE_UPGRADES[upg_id].effect_super(), ttFormat);
         }
@@ -353,14 +377,14 @@ function loadTranslationsCoins() {
     // 4. ТЕКСТ УСЛОВИЯ ИСПЫТАНИЯ
     const ccEl = document.getElementById('challengeCondition');
     ccEl.textContent = '';
-    if (player.challenge.activated == 7) {
+    if (checkChallenge_Specific([7])) {
         let val = ((COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()) / 50 * 100) <= 100 ? formatNumber((COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()) / 50 * 100, 'boost') : 100;
         ccEl.textContent = i18next.t('challengeCondition7', {x: val});
     }
-    if (player.challenge.activated == 8 || player.prestige.challenge.activated == 2 || player.prestige.challenge.activated == 7) {
+    if (checkChallenge_Specific([8], [2, 7])) {
         ccEl.textContent = i18next.t('challengeCondition8', {x: formatNumber(CHALLENGE.virusCoins_gen())});
     }
-    if (player.challenge.activated == 10 || player.prestige.challenge.activated == 2 || player.prestige.challenge.activated == 7) {
+    if (checkChallenge_Specific([10], [2, 7])) {
         ccEl.textContent = i18next.t('challengeCondition10', {x: 25 - (COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount())});
     }
 }
@@ -484,44 +508,60 @@ function loadTranslationsAutomation() {
 }
 
 // ============================================================
-// Функция для SHOP и TOOLTIPS (магазин и подсказки)
-// ============================================================
-// ============================================================
 // Функция для SUPERSHOP (суперлавка) — 100% ОПТИМИЗИРОВАНА
 // ============================================================
+
+const hypershopBar = getID('hypershop-progress-bar__fill')
 function loadTranslationsShop() {
     // Верхний счетчик
-    document.getElementById('top_shop_sc_val').textContent = formatNumber(player.supercoin.currency, 'boost');;
+    document.getElementById('top_shop_sc_val').textContent = formatNumber(player.supercoin.currency, 'boost')
     document.getElementById('top_scoins_gain_val').textContent = formatNumber(SUPERCOIN_GAIN_SECOND.effect(), 'power', 3);
 
-    // 1. Покупаемые улучшения (Buyables 1-11)
-    for (let i = 1; i <= 19; i++) {
-        let max = SHOP_BUYABLE_UPGRADES[i].maxAmount;
-        let amt = player.shop.upgrades[i];
-        
-        document.getElementById(`sb${i}_amount`).textContent = formatNumber(amt);
-        document.getElementById(`sb${i}_max`).textContent = max;
-        document.getElementById(`sb${i}_bulk`).textContent = formatNumber(SHOP_BUYABLE_UPGRADES[i].bulk());
-        if (i != 12 && i != 17) {
-            document.getElementById(`sb${i}_effect`).textContent = formatNumber(SHOP_BUYABLE_UPGRADES[i].effect(), 'percent');
-            document.getElementById(`sb${i}_neff`).textContent = formatNumber(SHOP_BUYABLE_UPGRADES[i].next_effect(), 'percent');
+    document.getElementById('top_shop_hc_val').textContent = formatNumber(player.hypercoin.currency, 'boost')
+    document.getElementById('top_shop_dc_val').textContent = formatNumber(player.digital.currency, 'boost')
+
+    document.getElementById('shop_hc_tot_val').textContent = formatNumber(player.hypercoin.total_currency, 'boost')
+    document.getElementById('hypershop-progress-bar__percent').textContent = formatNumber(player.hypercoin.total_currency, 'boost') + '%'
+
+    hypershopBar.style.width = `${player.hypercoin.total_currency}%`;
+
+    SHOP_BUYABLE_UPGRADES._keys.forEach(i => {
+        const upg = SHOP_BUYABLE_UPGRADES[i];
+        const dom = SHOP_BUYABLE_DOM[i];
+        const max = upg.maxAmount;
+        const amt = player.shop.upgrades[i];
+        const isMax = amt >= max;
+        const isHyperMax = player.shop.hypercharges[i] >= 3;
+        const fmtAmt = formatNumber(amt);
+
+        dom.amount.textContent = fmtAmt;
+        dom.max.textContent = max;
+        dom.bulk.textContent = formatNumber(upg.bulk());
+        dom.effect.textContent = formatBoost(upg.effect(), dom.mode, dom.prefix, dom.suffix);
+        dom.neff.textContent = formatBoost(upg.next_effect(), dom.mode, dom.prefix, dom.suffix);
+
+        // Обновление гиперэффекта, если гиперзаряд куплен (>= 1)
+        if (player.shop.hypercharges[i] >= 1) {
+            if (!dom.heff) {
+                dom.heff = document.getElementById(`sb${i}_hypereffect`);
+                dom.nheff = document.getElementById(`sb${i}_nheff`);
+                dom.nextHCont = document.getElementById(`sb${i}_next_hcont`);
+            }
+            if (dom.heff) {
+                dom.heff.textContent = formatBoost(upg.hyper_effect(), dom.hmode, dom.hprefix, dom.hsuffix);
+                dom.nheff.textContent = formatBoost(upg.next_hyper_effect(), dom.hmode, dom.hprefix, dom.hsuffix);
+                dom.nextHCont.style.display = isMax ? 'none' : 'inline';
+            }
         }
-        else if (i == 17) {
-            document.getElementById(`sb${i}_effect`).textContent = formatNumber(SHOP_BUYABLE_UPGRADES[i].effect(), 'boost');
-            document.getElementById(`sb${i}_neff`).textContent = formatNumber(SHOP_BUYABLE_UPGRADES[i].next_effect(), 'boost');
+
+        dom.nextCont.style.display = isMax ? 'none' : 'inline';
+        dom.costCont.style.display = isMax ? 'none' : 'inline';
+        if (!isMax) {
+            dom.cost.textContent = formatNumber(SHOP_BUYABLE_UPGRADES.bulk_cost(i), 'boost');
         }
-        else {
-            document.getElementById(`sb${i}_effect`).textContent = formatNumber(SHOP_BUYABLE_UPGRADES[i].effect());
-            document.getElementById(`sb${i}_neff`).textContent = formatNumber(SHOP_BUYABLE_UPGRADES[i].next_effect());
-        }
-        
-        // Скрываем "=>" и цену, если макс. уровень
-        document.getElementById(`sb${i}_next_cont`).style.display = (amt === max) ? 'none' : 'inline';
-        document.getElementById(`sb${i}_cost_cont`).style.display = (amt === max) ? 'none' : 'inline';
-        if (amt !== max) document.getElementById(`sb${i}_cost`).textContent = formatNumber(SHOP_BUYABLE_UPGRADES.bulk_cost(i), 'boost');
-        
-        document.getElementById(`shopBuyableU${i}Req`).textContent = `${formatNumber(amt)}/${max}`;
-    }
+
+        dom.req.textContent = `${fmtAmt}/${max}`;
+    });
 
     // Правильное форматирование для Постоянных улучшений
     const fmtMap = {
@@ -576,6 +616,28 @@ function loadTranslationsShop() {
         
         document.getElementById(`shopItem${i}Req`).textContent = `${formatNumber(amt)}/${max}`;
     }
+
+    // 5. Цифровая лавка
+    for (let i = 1; i <= 6; i++) {
+        let max = DIGITAL_BUYABLE_UPGRADES[i].maxAmount;
+        let amt = player.digital.upgrades[i];
+        
+        document.getElementById(`dsb${i}_amount`).textContent = formatNumber(amt);
+        document.getElementById(`dsb${i}_max`).textContent = max;
+        
+        document.getElementById(`dsb${i}_effect`).textContent = formatNumber(DIGITAL_BUYABLE_UPGRADES[i].effect(), 'percent');
+        document.getElementById(`dsb${i}_neff`).textContent = formatNumber(DIGITAL_BUYABLE_UPGRADES[i].next_effect(), 'percent');
+        
+        // Скрываем "=>" и цену, если макс. уровень
+
+        document.getElementById(`dsb${i}_next_cont`).style.display = (amt === max) ? 'none' : 'inline';
+        document.getElementById(`dsb${i}_cost_cont`).style.display = (amt === max) ? 'none' : 'inline';
+        if (amt !== max) document.getElementById(`dsb${i}_cost`).textContent = formatNumber(DIGITAL_BUYABLE_UPGRADES[i].cost());
+        
+        document.getElementById(`digitalShopBuyableU${i}Req`).textContent = `${formatNumber(amt)}/${max}`;
+    }
+
+    csth.textContent = i18next.t('convertSupercoinToHypercoin', { x: formatNumber(HYPERCOIN_CONVERT.cost()) })
 }
 
 // ============================================================
@@ -600,7 +662,7 @@ function loadTranslationsSuperCrystal() {
     document.getElementById('sc_poured_val').textContent = formatNumber(player.supercrystal.consumedShards);
     document.getElementById('sc_req_val').textContent = formatNumber(SUPERCRYSTAL_BAR.cost());
     document.getElementById('sc_count_val').textContent = formatNumber(player.supercrystal.currency);
-    document.getElementById('superCrystalPour').textContent = SUPERCRYSTAL_BAR.percent() + '%';
+    document.getElementById('superCrystalPour').textContent = formatNumber(SUPERCRYSTAL_BAR.percent(), 'boost') + '%';
 }
 
 // ============================================================
@@ -697,9 +759,9 @@ function loadTranslationsInfo() {
     document.getElementById('stat_clicks_crit').textContent = formatNumber(player.clicks.critical);
 
     let offText = '';
-    if (ACHS.has(22) || MILESTONES.has(16)) {
+    if (PRESTIGE_SINGLE_UPGRADES.checkAmount(34) || MILESTONES.has(16)) {
         let presStr = MILESTONES.has(16) ? i18next.t('offlinePrestige', {prestiges: formatNumber(GAIN_PRESTIGE_RESETS.offline(60), 'boost')}) : '';
-        let crysStr = ACHS.has(22) ? i18next.t('offlineCrystal', {crystals: formatNumber(GAIN_PRESTIGE_CRYSTALS.offline(undefined, 60), 'boost')}) : '';
+        let crysStr = PRESTIGE_SINGLE_UPGRADES.checkAmount(34) ? i18next.t('offlineCrystal', {crystals: formatNumber(GAIN_PRESTIGE_CRYSTALS.offline(60), 'boost')}) : ''
         offText = i18next.t('offlinePrestigesStats', {prestiges: presStr, crystals: crysStr});
     }
     document.getElementById('stat_offline_pres_farm').textContent = offText;
@@ -722,7 +784,6 @@ function loadTranslationsInfo() {
         } else el.textContent = i18next.t('challengePNotCompletedYet', {n: i});
     }
 
-    // 3. Таблица Недавних Престижей
     // 3. Таблица Недавних Престижей
     for (let i = 0; i < 10; i++) {
         document.getElementById(`rp_run_${i}`).textContent = i === 0 ? i18next.t('prestigesAgoZero') : i18next.t('prestigesAgo', {i});
@@ -777,7 +838,6 @@ function loadTranslationsInfo() {
 
 
     for (let i = 0; i < 10; i++) {
-
         document.getElementById(`rr_run_${i}`).textContent = i === 0 ? i18next.t('reflashesAgoZero') : i18next.t('reflashesAgo', {i});
         let rt = player.reflash.resetTable[i];
         let currencyName = i18next.t(getBitOrByteKey(rt.currency));
@@ -805,14 +865,14 @@ function loadTranslationsInfo() {
         }
         
         document.getElementById(`rr_rpm_${i}`).textContent = rt.resets !== '' && rt.time.real.timer > 0 
-            ? i18next.t('reflashResetPerMinCountTable', { x: formatNumber(rt.resets * 60 / rt.time.real.timer) }) : '';
+            ? i18next.t('reflashResetPerMinCountTable', { x: formatNumber(rt.resets * 60 / rt.time.real.timer, 'boost') }) : '';
             
         document.getElementById(`rr_bpm_${i}`).textContent = rt.currency !== '' && rt.time.real.timer > 0 
-            ? i18next.t('reflashCurrencyPerMinCountTable', { x: formatNumber(rt.currency * 60 / rt.time.real.timer), ref_cur: currencyName }) : '';
+            ? i18next.t('reflashCurrencyPerMinCountTable', { x: formatNumber(rt.currency * 60 / rt.time.real.timer, 'boost'), ref_cur: currencyName }) : '';
     }
     
     document.getElementById(`rr_avg_res`).textContent = i18next.t('reflashResetCountTable', { x: formatNumber(LAST_10_AVERAGE.reflash.resets(), 'boost') });
-    document.getElementById(`rr_avg_bits`).textContent = i18next.t('reflashCurrencyCountTable', { x: formatNumber(LAST_10_AVERAGE.reflash.currency(), 'boost') });
+    document.getElementById(`rr_avg_bits`).textContent = i18next.t('reflashCurrencyCountTable', { x: formatNumber(LAST_10_AVERAGE.reflash.currency(), 'boost', 3, true), ref_cur: i18next.t(getBitOrByteKey(LAST_10_AVERAGE.reflash.currency())) });
     // Средние значения (Averages)
 
     let avg_gt_ref = convert_time_temp(LAST_10_AVERAGE.reflash.game_time());
@@ -826,22 +886,19 @@ function loadTranslationsInfo() {
         : i18next.t('realTimeTableMs', { ms: formatNumber(avg_rt_ref.timer * 1000) });
         
     document.getElementById(`rr_avg_rpm`).textContent = i18next.t('reflashResetPerMinCountTable', { x: formatNumber(LAST_10_AVERAGE.reflash.resets_per_min(), 'boost') });
-    document.getElementById(`rr_avg_bpm`).textContent = i18next.t('reflashCurrencyPerMinCountTable', { x: formatNumber(LAST_10_AVERAGE.reflash.currency_per_min(), 'boost') });
-
-
+    document.getElementById(`rr_avg_bpm`).textContent = i18next.t('reflashCurrencyPerMinCountTable', { x: formatNumber(LAST_10_AVERAGE.reflash.currency_per_min(), 'boost', 3, true), ref_cur: i18next.t(getBitOrByteKey(LAST_10_AVERAGE.reflash.currency_per_min())) });
 
     // 4. Ослабления (Softcaps)
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 4; i++) {
         let id = i - 1;
         document.getElementById(`sc_name_${i}`).textContent = i18next.t(`softcaps.${id}.codename`);
         document.getElementById(`sc_desc_${i}`).textContent = i18next.t(`softcaps.${id}.desc`);
         let start = 0, power = 1;
         switch (i) {
-            case 1: start = COIN_SINGLE_UPGRADES[22].softcap_start(); power = 0.5; break;
-            case 2: start = GAIN_COIN_SECOND.softcap_start(); power = GAIN_COIN_SECOND.softcap_power(); break;
-            case 3: start = GAIN_COIN_CLICK.softcap_start(); power = GAIN_COIN_CLICK.softcap_power(); break;
-            case 4: start = GAIN_PRESTIGE_CRYSTALS.softcap_start(); power = GAIN_PRESTIGE_CRYSTALS.softcap_power(); break;
-            case 5: start = SHARD_EFFECT.softcap_start(); power = SHARD_EFFECT.softcap_power(); break;
+            case 1: start = GAIN_COIN_SECOND.softcap_start(); power = GAIN_COIN_SECOND.softcap_power(); break;
+            case 2: start = GAIN_COIN_CLICK.softcap_start(); power = GAIN_COIN_CLICK.softcap_power(); break;
+            case 3: start = GAIN_PRESTIGE_CRYSTALS.softcap_start(); power = GAIN_PRESTIGE_CRYSTALS.softcap_power(); break;
+            case 4: start = SHARD_EFFECT.softcap_start(); power = SHARD_EFFECT.softcap_power(); break;
         }
         document.getElementById(`sc_start_${i}`).textContent = formatNumber(start);
         document.getElementById(`sc_effect_${i}`).textContent = formatNumber(power, 'boost');
@@ -1032,7 +1089,7 @@ function loadTranslationsChallenges() {
 
 function loadTranslationsMinerals() {
     // 1. Верхние счетчики и Руны
-    document.getElementById('runes_count_val').textContent = formatNumber(player.rune.currency);
+    document.getElementById('runes_count_val').textContent = formatNumber(player.rune.currency, 'boost');
     document.getElementById('shards_for_minerals_val').textContent = formatNumber(player.shard.currency);
     document.getElementById('rune_cost_val').textContent = formatNumber(RUNES.cost());
     
@@ -1044,7 +1101,7 @@ function loadTranslationsMinerals() {
     for (let i = 1; i <= 4; i++) {
         // Тултипы
         let bulkData = MINERALS[i].bulk();
-        document.getElementById(`min${i}_tt_runes`).textContent = formatNumber(bulkData.bulk1);
+        document.getElementById(`min${i}_tt_runes`).textContent = formatNumber(bulkData.bulk1, 'boost');
         document.getElementById(`min${i}_tt_shards`).textContent = formatNumber(bulkData.bulk2);
 
         // Количество минералов
@@ -1062,11 +1119,18 @@ function loadTranslationsAchievements() {
     document.getElementById('ach_coin_effect').textContent = formatNumber(ACHS.effect.coin(), 'boost');
     
     let hasSuper25 = COIN_SINGLE_UPGRADES[25].unl_super();
+    let hasNode132 = ALGORITHM_TREE.effect(132)
     document.getElementById('ach_cryst_cont').style.display = hasSuper25 ? 'inline' : 'none';
     if (hasSuper25) document.getElementById('ach_cryst_effect').textContent = formatNumber(ACHS.effect.crystal(), 'boost');
     
     document.getElementById('ach_shard_cont').style.display = hasSuper25 ? 'inline' : 'none';
     if (hasSuper25) document.getElementById('ach_shard_effect').textContent = formatNumber(ACHS.effect.shard(), 'boost');
+
+    document.getElementById('ach_prest_cont').style.display = hasNode132 ? 'inline' : 'none';
+    if (hasNode132) document.getElementById('ach_prest_effect').textContent = formatNumber(ACHS.effect.prestige(), 'boost');
+
+    document.getElementById('ach_neutr_cont').style.display = hasNode132 ? 'inline' : 'none';
+    if (hasNode132) document.getElementById('ach_neutr_effect').textContent = formatNumber(ACHS.effect.neutral(), 'boost');
 
     // 2. Прогресс-бары Ачивок Осколков (10 штук)
     for (let i = 1; i <= 10; i++) {
@@ -1093,6 +1157,7 @@ function loadTranslationsSettings() {
     // Используем textContent для мгновенного обновления текста на переключателях
     document.getElementById('autoSavingGame').textContent = i18next.t('autosaveGame', {autoSave: player.settings.auto_save});
     document.getElementById('muteAudio').textContent = i18next.t('mutingAudio', {status: player.settings.mutedAudio});
+    document.getElementById('disableShake').textContent = i18next.t('disableShake', {status: player.settings.shake});
     document.getElementById('toggleConfirmation').textContent = i18next.t('toggleConfirmation', {status: player.settings.confirmations.reflash});
     document.getElementById('toggleOffline').textContent = i18next.t('offlineGainToggle', {offline: player.settings.offline});
     
@@ -1127,7 +1192,7 @@ function loadTranslationsReflash() {
 
     // 2. Единичные (Single) улучшения перепрошивания
     const rSingleUpgIds = [11, 12, 13, 21, 22, 23];
-    for (let i = 1; i <= 3; i++) {
+    for (let i = 1; i <= 4; i++) {
         let upg_id = rSingleUpgIds[i - 1];
         let isBought = player.reflash.singleUpgrades.includes(upg_id);
         
@@ -1137,9 +1202,7 @@ function loadTranslationsReflash() {
             document.getElementById(`rSingleU${i}_cost`).textContent = formatNumber(REFLASH_SINGLES_UPGRADES[upg_id].cost(), 'boost', 2, true);
             document.getElementById(`rSingleU${i}_currency`).textContent = i18next.t(getBitOrByteKey(REFLASH_SINGLES_UPGRADES[upg_id].cost()))
         }
-        if (i == 1 || i == 2) {
-        document.getElementById(`rSingleU${i}_effect`).textContent = formatNumber(REFLASH_SINGLES_UPGRADES[upg_id].effect(), 'boost');
-        }
+            document.getElementById(`rSingleU${i}_effect`).textContent = formatNumber(REFLASH_SINGLES_UPGRADES[upg_id].effect(), 'boost');
     }
     // 3. Акселератор
     for (let i = 1; i <= 5; i++) {
@@ -1205,6 +1268,7 @@ function loadTranslationsReflash() {
                 document.getElementById('computerComponentEffect4_currency_2').textContent = i18next.t(getBitOrByteKey(COMPUTER[4].next_effect()))
                 document.getElementsByClassName('computerComponentEffect_next')[i].textContent = formatNumber(COMPUTER[i+1].next_effect(), 'boost', 2, true);
             }
+            document.getElementsByClassName('computerMaxLevel')[i].textContent = player.reflash.computer[i+1] >= COMPUTER[i+1].maxAmount ? i18next.t('computerMaxLevel') : ''
         }
 
         document.getElementById('cur_watt_val').textContent = formatNumber(sumWatt())
@@ -1234,89 +1298,108 @@ function loadTranslationsReflash() {
 }
 
 function loadTranslationsEvent() {
-    if (player.event.digitalization.activated) {
-        document.getElementById('digitalizationEventTimer').textContent = 
-        DIGITALIZATION.time_left().timer >= 86400 ? i18next.t('digitalization.eventEnds_1', { d: Math.floor(DIGITALIZATION.time_left().days), h: Math.floor(DIGITALIZATION.time_left().hours) }) :
-        DIGITALIZATION.time_left().timer >= 3600 ? i18next.t('digitalization.eventEnds_2', { h: Math.floor(DIGITALIZATION.time_left().hours), m: Math.floor(DIGITALIZATION.time_left().minutes) }) :
-        i18next.t('digitalization.eventEnds_3', { m: Math.floor(DIGITALIZATION.time_left().minutes), s: Math.floor(DIGITALIZATION.time_left().seconds) });
+    // if (player.event.digitalization.activated) {
+    //     document.getElementById('digitalizationEventTimer').textContent = 
+    //     DIGITALIZATION.time_left().timer >= 86400 ? i18next.t('digitalization.eventEnds_1', { d: Math.floor(DIGITALIZATION.time_left().days), h: Math.floor(DIGITALIZATION.time_left().hours) }) :
+    //     DIGITALIZATION.time_left().timer >= 3600 ? i18next.t('digitalization.eventEnds_2', { h: Math.floor(DIGITALIZATION.time_left().hours), m: Math.floor(DIGITALIZATION.time_left().minutes) }) :
+    //     i18next.t('digitalization.eventEnds_3', { m: Math.floor(DIGITALIZATION.time_left().minutes), s: Math.floor(DIGITALIZATION.time_left().seconds) });
 
-        for (let i = 0; i < 4; i++) {
-            document.getElementsByClassName('digitalizationDailyQuestTitle')[i].textContent = i18next.t(`digitalization.dailyQuests.${i+1}.name`, { 
-                x: formatNumber(
-                    Math.min(
-                        findRatioLinear(player.event.digitalization.quests.daily.progress[i], DIGITALIZATION.quests.daily[i+1].requirement())
-                        , 100)
-                    , 'boost')
-                })
-            document.getElementsByClassName('digitalizationDailyQuestReward')[i].textContent = i18next.t(`digitalization.dailyQuests.${i+1}.reward`)
-            if (i != 1)
-            document.getElementsByClassName('digitalizationDailyQuestDesc')[i].textContent = i18next.t(`digitalization.dailyQuests.${i+1}.desc`, { x: Math.floor(player.event.digitalization.quests.daily.progress[i]) })
-            else
-            document.getElementsByClassName('digitalizationDailyQuestDesc')[i].textContent = i18next.t(`digitalization.dailyQuests.${i+1}.desc`, { x: Math.floor(convert_time_temp(player.event.digitalization.quests.daily.progress[i]).minutes) })
-        } 
-        for (let i = 0; i < 5; i++) {
-            document.getElementsByClassName('digitalizationWeeklyQuestTitle')[i].textContent = i18next.t(`digitalization.weeklyQuests.${i+1}.name`, { 
-                x: formatNumber(
-                    Math.min(
-                        findRatioLinear(player.event.digitalization.quests.weekly.progress[i], DIGITALIZATION.quests.weekly[i+1].requirement())
-                        , 100)
-                    , 'boost')
-                })
-            document.getElementsByClassName('digitalizationWeeklyQuestReward')[i].textContent = i18next.t(`digitalization.weeklyQuests.${i+1}.reward`)
-            if (i != 1)
-            document.getElementsByClassName('digitalizationWeeklyQuestDesc')[i].textContent = i18next.t(`digitalization.weeklyQuests.${i+1}.desc`, { x: Math.floor(player.event.digitalization.quests.weekly.progress[i]) })
-            else 
-            document.getElementsByClassName('digitalizationWeeklyQuestDesc')[i].textContent = i18next.t(`digitalization.weeklyQuests.${i+1}.desc`, { x: Math.floor(convert_time_temp(player.event.digitalization.quests.weekly.progress[i]).hours) })
-        } 
+    //     for (let i = 0; i < 4; i++) {
+    //         document.getElementsByClassName('digitalizationDailyQuestTitle')[i].textContent = i18next.t(`digitalization.dailyQuests.${i+1}.name`, { 
+    //             x: formatNumber(
+    //                 Math.min(
+    //                     findRatioLinear(player.event.digitalization.quests.daily.progress[i], DIGITALIZATION.quests.daily[i+1].requirement())
+    //                     , 100)
+    //                 , 'boost')
+    //             })
+    //         document.getElementsByClassName('digitalizationDailyQuestReward')[i].textContent = i18next.t(`digitalization.dailyQuests.${i+1}.reward`)
+    //         if (i != 1)
+    //         document.getElementsByClassName('digitalizationDailyQuestDesc')[i].textContent = i18next.t(`digitalization.dailyQuests.${i+1}.desc`, { x: Math.floor(player.event.digitalization.quests.daily.progress[i]) })
+    //         else
+    //         document.getElementsByClassName('digitalizationDailyQuestDesc')[i].textContent = i18next.t(`digitalization.dailyQuests.${i+1}.desc`, { x: Math.floor(convert_time_temp(player.event.digitalization.quests.daily.progress[i]).minutes) })
+    //     } 
+    //     for (let i = 0; i < 5; i++) {
+    //         document.getElementsByClassName('digitalizationWeeklyQuestTitle')[i].textContent = i18next.t(`digitalization.weeklyQuests.${i+1}.name`, { 
+    //             x: formatNumber(
+    //                 Math.min(
+    //                     findRatioLinear(player.event.digitalization.quests.weekly.progress[i], DIGITALIZATION.quests.weekly[i+1].requirement())
+    //                     , 100)
+    //                 , 'boost')
+    //             })
+    //         document.getElementsByClassName('digitalizationWeeklyQuestReward')[i].textContent = i18next.t(`digitalization.weeklyQuests.${i+1}.reward`)
+    //         if (i != 1)
+    //         document.getElementsByClassName('digitalizationWeeklyQuestDesc')[i].textContent = i18next.t(`digitalization.weeklyQuests.${i+1}.desc`, { x: Math.floor(player.event.digitalization.quests.weekly.progress[i]) })
+    //         else 
+    //         document.getElementsByClassName('digitalizationWeeklyQuestDesc')[i].textContent = i18next.t(`digitalization.weeklyQuests.${i+1}.desc`, { x: Math.floor(convert_time_temp(player.event.digitalization.quests.weekly.progress[i]).hours) })
+    //     } 
 
-        document.getElementById('digitalizationQuestTimerDaily').textContent = 
-        DIGITALIZATION.quests.daily.left().timer >= 3600 ? i18next.t('digitalization.questReset_2', { 
-            h: Math.floor(DIGITALIZATION.quests.daily.left().hours), 
-            m: Math.floor(DIGITALIZATION.quests.daily.left().minutes),
-            s: Math.floor(DIGITALIZATION.quests.daily.left().seconds) 
-        }) :
-        i18next.t('digitalization.questReset_3', { 
-            m: Math.floor(DIGITALIZATION.quests.daily.left().minutes), 
-            s: Math.floor(DIGITALIZATION.quests.daily.left().seconds) 
-        });
+    //     document.getElementById('digitalizationQuestTimerDaily').textContent = 
+    //     DIGITALIZATION.quests.daily.left().timer >= 3600 ? i18next.t('digitalization.questReset_2', { 
+    //         h: Math.floor(DIGITALIZATION.quests.daily.left().hours), 
+    //         m: Math.floor(DIGITALIZATION.quests.daily.left().minutes),
+    //         s: Math.floor(DIGITALIZATION.quests.daily.left().seconds) 
+    //     }) :
+    //     i18next.t('digitalization.questReset_3', { 
+    //         m: Math.floor(DIGITALIZATION.quests.daily.left().minutes), 
+    //         s: Math.floor(DIGITALIZATION.quests.daily.left().seconds) 
+    //     });
 
-        document.getElementById('digitalizationQuestTimerWeekly').textContent = 
-        DIGITALIZATION.quests.weekly.left().timer >= 86400 ? i18next.t('digitalization.questReset_1', { 
-            d: Math.floor(DIGITALIZATION.quests.weekly.left().days), 
-            h: Math.floor(DIGITALIZATION.quests.weekly.left().hours),
-            m: Math.floor(DIGITALIZATION.quests.weekly.left().minutes) 
-        }) :
-        DIGITALIZATION.quests.weekly.left().timer >= 3600 ? i18next.t('digitalization.questReset_2', { 
-            h: Math.floor(DIGITALIZATION.quests.weekly.left().hours), 
-            m: Math.floor(DIGITALIZATION.quests.weekly.left().minutes),
-            s: Math.floor(DIGITALIZATION.quests.weekly.left().seconds) 
-        }) :
-        i18next.t('digitalization.questReset_3', { 
-            m: Math.floor(DIGITALIZATION.quests.weekly.left().minutes), 
-            s: Math.floor(DIGITALIZATION.quests.weekly.left().seconds) 
-        });
+    //     document.getElementById('digitalizationQuestTimerWeekly').textContent = 
+    //     DIGITALIZATION.quests.weekly.left().timer >= 86400 ? i18next.t('digitalization.questReset_1', { 
+    //         d: Math.floor(DIGITALIZATION.quests.weekly.left().days), 
+    //         h: Math.floor(DIGITALIZATION.quests.weekly.left().hours),
+    //         m: Math.floor(DIGITALIZATION.quests.weekly.left().minutes) 
+    //     }) :
+    //     DIGITALIZATION.quests.weekly.left().timer >= 3600 ? i18next.t('digitalization.questReset_2', { 
+    //         h: Math.floor(DIGITALIZATION.quests.weekly.left().hours), 
+    //         m: Math.floor(DIGITALIZATION.quests.weekly.left().minutes),
+    //         s: Math.floor(DIGITALIZATION.quests.weekly.left().seconds) 
+    //     }) :
+    //     i18next.t('digitalization.questReset_3', { 
+    //         m: Math.floor(DIGITALIZATION.quests.weekly.left().minutes), 
+    //         s: Math.floor(DIGITALIZATION.quests.weekly.left().seconds) 
+    //     });
 
-        document.getElementById ('digitalizationPassPoints').textContent = i18next.t(`digitalization.points`, { 
-            x: formatNumber(player.event.digitalization.pass_points),
-            y: formatNumber(DIGITALIZATION.pass.requirement()) 
-        })
+    //     document.getElementById ('digitalizationPassPoints').textContent = i18next.t(`digitalization.points`, { 
+    //         x: formatNumber(player.event.digitalization.pass_points),
+    //         y: formatNumber(DIGITALIZATION.pass.requirement()) 
+    //     })
 
-        document.getElementById('digitalizationPassLevel').textContent = player.event.digitalization.pass_level
-        document.getElementById('digitalization-pass-percent').textContent = formatNumber(
-                    Math.min(
-                        findRatioLinear(player.event.digitalization.pass_points, DIGITALIZATION.pass.requirement())
-                        , 100)
-                    )
+    //     document.getElementById('digitalizationPassLevel').textContent = player.event.digitalization.pass_level
+    //     document.getElementById('digitalization-pass-percent').textContent = formatNumber(
+    //                 Math.min(
+    //                     findRatioLinear(player.event.digitalization.pass_points, DIGITALIZATION.pass.requirement())
+    //                     , 100)
+    //                 )
                 
         
 
 
-    }
-    else {
-        document.getElementById('digitalizationEventTimer2').textContent = 
-        DIGITALIZATION.time_left_to_start().timer >= 86400 ? i18next.t('digitalization.eventStarts_1', { d: Math.floor(DIGITALIZATION.time_left_to_start().days), h: Math.floor(DIGITALIZATION.time_left_to_start().hours) }) :
-        DIGITALIZATION.time_left_to_start().timer >= 3600 ? i18next.t('digitalization.eventStarts_2', { h: Math.floor(DIGITALIZATION.time_left_to_start().hours), m: Math.floor(DIGITALIZATION.time_left_to_start().minutes) }) :
-        i18next.t('digitalization.eventStarts_3', { m: Math.floor(DIGITALIZATION.time_left_to_start().minutes), s: Math.floor(DIGITALIZATION.time_left_to_start().seconds) });
+    // }
+    // else {
+    //     document.getElementById('digitalizationEventTimer2').textContent = 
+    //     DIGITALIZATION.time_left_to_start().timer >= 86400 ? i18next.t('digitalization.eventStarts_1', { d: Math.floor(DIGITALIZATION.time_left_to_start().days), h: Math.floor(DIGITALIZATION.time_left_to_start().hours) }) :
+    //     DIGITALIZATION.time_left_to_start().timer >= 3600 ? i18next.t('digitalization.eventStarts_2', { h: Math.floor(DIGITALIZATION.time_left_to_start().hours), m: Math.floor(DIGITALIZATION.time_left_to_start().minutes) }) :
+    //     i18next.t('digitalization.eventStarts_3', { m: Math.floor(DIGITALIZATION.time_left_to_start().minutes), s: Math.floor(DIGITALIZATION.time_left_to_start().seconds) });
+    // }
+    if (player.event.remembrance.activated) {
+        const left = REMEMBRANCE.time_left();
+        const timerEl = document.getElementById('remembranceEventTimer');
+        if (timerEl) {
+            timerEl.textContent =
+                left.timer >= 86400 ? i18next.t('remembrance.eventEnds_1', { d: Math.floor(left.days), h: Math.floor(left.hours) }) :
+                left.timer >= 3600  ? i18next.t('remembrance.eventEnds_2', { h: Math.floor(left.hours), m: Math.floor(left.minutes) }) :
+                i18next.t('remembrance.eventEnds_3', { m: Math.floor(left.minutes), s: Math.floor(left.seconds) });
+        }
+    } else {
+        const left = REMEMBRANCE.time_left_to_start();
+        const timerEl2 = document.getElementById('noEvent');
+        if (timerEl2) {
+            timerEl2.textContent =
+                left.timer >= 86400 ? i18next.t('remembrance.eventStarts_1', { d: Math.floor(left.days), h: Math.floor(left.hours) }) :
+                left.timer >= 3600  ? i18next.t('remembrance.eventStarts_2', { h: Math.floor(left.hours), m: Math.floor(left.minutes) }) :
+                i18next.t('remembrance.eventStarts_3', { m: Math.floor(left.minutes), s: Math.floor(left.seconds) });
+        }
     }
 }
 
@@ -1346,35 +1429,35 @@ function loadTranslationsCode() {
         });
 }
 
-// --- НОВЫЙ ДВИЖОК СТАТИЧНЫХ ПЕРЕВОДОВ ---
-// --- УЛЬТИМАТИВНЫЙ ДВИЖОК СТАТИЧНЫХ ПЕРЕВОДОВ ---
 function updateStaticTranslations() {
-    const globals = getGlobalNumbers(); // Вызываем словарь
+    const globals = getGlobalNumbers();
 
-    // 1. Быстрый перевод всего статического HTML
     document.querySelectorAll('[data-i18n]').forEach(el => {
-    const rawKey = el.getAttribute('data-i18n');
-    if (!rawKey) return;
+        const rawKey = el.getAttribute('data-i18n');
+        if (!rawKey) return;
 
-    // Проверяем, есть ли в ключе инструкция для атрибута вроде [placeholder]
-    const placeholderMatch = rawKey.match(/^\[placeholder\](.+)$/);
-
-    if (placeholderMatch) {
-        const key = placeholderMatch[1];
-        const translated = i18next.t(key, globals);
-        if (translated && translated !== key) {
-            el.placeholder = translated; // Записываем в placeholder инпута!
+        const placeholderMatch = rawKey.match(/^\[placeholder\](.+)$/);
+        if (placeholderMatch) {
+            const key = placeholderMatch[1];
+            const translated = i18next.t(key, globals);
+            if (translated && translated !== key) {
+                el.placeholder = translated;
+            }
+        } else {
+            const translated = i18next.t(rawKey, globals);
+            if (translated && translated !== rawKey && el.innerHTML !== translated) {
+                el.innerHTML = translated;
+            }
         }
-    } else {
-        // Обычный перевод для текста (элементы типа span, div и т.д.)
-        const translated = i18next.t(rawKey, globals);
-        if (translated && translated !== rawKey) {
-            el.innerHTML = translated;
-        }
-    }
-});
+    });
 
-    // 2. Инициализация массивов для Лора
+    document.querySelectorAll('.hypercharge_text').forEach(el => {
+        const txt = el.textContent;
+        if (el.getAttribute('data-text') !== txt) {
+            el.setAttribute('data-text', txt);
+        }
+    });
+
     for (let i = 1; i <= 23; i++) {
         text.chapter[i] = i18next.t(`chapter${i}`, globals); 
         text.chapterTitle[i] = i18next.t(`chapter${i}Name`, globals);
@@ -1382,8 +1465,7 @@ function updateStaticTranslations() {
         if (tab) tab.textContent = i18next.t(`chapter${i}Name`, globals);
     }
 
-    // 3. Инициализация массивов для Помощи
-    for (let i = 1; i <= 27; i++) {
+    for (let i = 1; i <= 29; i++) {
         text.helpTitle[i] = i18next.t(`help${i}Name`, globals);
         if (i !== 13) {
             text.help[i] = i18next.t(`help${i}`, globals);
@@ -1399,7 +1481,6 @@ function updateStaticTranslations() {
         if (tab) tab.textContent = i18next.t(`help${i}Name`, globals);
     }
 
-    // 4. Тексты окон, уведомлений и массивы прогресса (внутри JS)
     text.window.hard = i18next.t('resetConfirm');
     text.window.NaN = i18next.t('oopsNaNed');
     
@@ -1436,7 +1517,7 @@ function updateStaticTranslations() {
     text.chapter.start = i18next.t('startLoreDescription');
     text.help.start = i18next.t('startHelpDescription');
 
-    const versions = ['0.0', '0.1', '0.2', '0.3', '0.4', '0.5', '0.5.1', '0.6', '0.7', '0.7.1', '0.8', '0.8.0.1', '0.9', '0.9.1', '0.9.2', '0.10', '0.10.1', '0.11', '0.12', '0.12.1', '0.13', '0.14', '0.15', '0.15.x', '1.0', '1.0.x', '1.1'];
+    const versions = ['0.0', '0.1', '0.2', '0.3', '0.4', '0.5', '0.5.1', '0.6', '0.7', '0.7.1', '0.8', '0.8.0.1', '0.9', '0.9.1', '0.9.2', '0.10', '0.10.1', '0.11', '0.12', '0.12.1', '0.13', '0.14', '0.15', '0.15.x', '1.0', '1.0.x', '1.1', '1.2'];
     versions.forEach(v => {
         let key = 'version' + v.replace(/\./g, '');
         text.changelog[v] = i18next.t(key);
@@ -1445,25 +1526,10 @@ function updateStaticTranslations() {
     for (let i = 0; i < text.code.rewards.length; i++) text.code.rewards[i] = i18next.t(`codeReward${i+1}`);
     for (let i = 0; i < text.itemNames.length; i++) {
         text.itemNames[i] = i18next.t(`shop_i${i+1}_name`);
-        // HTML мы не трогаем, data-i18n переведет всё сам!
     }
     
     document.querySelectorAll('.useButton').forEach(btn => btn.innerHTML = i18next.t('useTitle'));
 
-    PROGRESS.name = [
-        i18next.t('pbtitle1'), i18next.t('pbtitle2'), i18next.t('pbtitle3'), 
-        i18next.t('pbtitle4'), i18next.t('pbtitle5'), i18next.t('pbtitle6'), 
-        i18next.t('pbtitle7'), i18next.t('pbtitle8'), i18next.t('pbtitle9'), 
-        'Infinity?', i18next.t('pbtitle10'), i18next.t('pbtitle11')
-    ];
-    PROGRESS.currency = [
-        i18next.t('pbcurrency1'), i18next.t('pbcurrency1'), i18next.t('pbcurrency1'), 
-        i18next.t('pbcurrency2'), i18next.t('pbcurrency3'), i18next.t('pbcurrency4'), 
-        i18next.t('pbcurrency4'), i18next.t('pbcurrency3'), i18next.t('pbcurrency5'), 
-        i18next.t('pbcurrency1'), i18next.t('pbcurrency6'), i18next.t('pbcurrency7')
-    ];
-
-    // 5. Инициализация 50 Обычных Ачивок
     for (let i = 0; i < 70; i++) {
         const achNaming = window["achName" + (i + 11)];
         if (achNaming) {
@@ -1478,22 +1544,25 @@ function updateStaticTranslations() {
         }
     }
 
-    // 6. Безопасное обновление Мультипликаторов (графики из clicker.js)
     for (let i = 0; i < 12; i++) text.multiBreakdown[i] = i18next.t(`mbTitles.${i}`);
 
-    text.talk[1].name = i18next.t(`talk.1.name`, { returnObjects: true });
-    for (let i = 1; i <= 5; i++) {
-        let array = i18next.t(`talk.1.${i}`, { returnObjects: true });
-        text.talk[1].stages[i].replies = []
-        for (let j = 0; j < array.length; j++) {
-            text.talk[1].stages[i].replies.push(i18next.t(`talk.1.${i}`, { returnObjects: true })[j])
+    for (let k = 1; k <= Object.keys(text.talk).length; k++) {
+        const name = i18next.t(`talk.${k}.name`, { returnObjects: true });
+        text.talk[k].name = name;
+
+        const stages = text.talk[k].stages;
+        for (let i = 1; i <= Object.keys(stages).length; i++) {
+            const replies = i18next.t(`talk.${k}.${i}`, { returnObjects: true });
+            stages[i].replies = Array.isArray(replies) ? replies.slice() : [];
         }
     }
+    
 }
 
 window.updateStaticTranslations = updateStaticTranslations
 
 function getGlobalNumbers() {
+    let refcur = i18next.t('currency_bits.' + updateBitToByteUI())
     return {
         n1000: formatNumber(1000),
         n2500: formatNumber(2500),
@@ -1512,7 +1581,7 @@ function getGlobalNumbers() {
         n1e100: formatNumber(1e100),
         nInf: formatNumber(1.79e308),
 
-        ref_cur: i18next.t('currency_bits.' + updateBitToByteUI())
+        ref_cur: refcur.charAt(0).toUpperCase() + refcur.slice(1)
     };
 }
 
@@ -1595,46 +1664,36 @@ function checkCode(id=999) {
 }
 
 function readCode() {
-    if (player.code.name.includes(codeInput.value)) {
-        let id = player.code.name.indexOf(codeInput.value)
-        text.code.name_of_code = codeInput.value
-        if (player.code.activated.includes(codeInput.value)) {
-            whichCode.innerHTML = text.code.used_code
-            
-        }
-        else {
-            let number = checkCode(id)
-            if (number == 1) {
-                whichCode.innerHTML = text.code.wrong_code
-            }
-            else {
-                text.code.reward = text.code.rewards[id]
-                loadTranslationsCode()
-                whichCode.innerHTML = text.code.true_code
-                if (!player.code.activated.includes(codeInput.value)) player.code.activated.push(codeInput.value)
-
-            }
-        }
-    }
-    else whichCode.innerHTML = text.code.wrong_code
+    const codeInput = document.getElementById('codeInput')
+    const whichCode = document.getElementById('whichCode')
+    const obj = _X84HTR34U98.codes
+    const code = codeInput.value
     openWindow('code', true)
+    //Код не подошёл
+    if (!obj.values.includes(code)) {
+        whichCode.innerHTML = text.code.wrong_code
+        return 0
+    }
+    //Код подошёл
+    if (obj.values.includes(code)) {
+        // Код подошёл но он уже активирован
+        if (player.secret.activated_codes.includes(code)) {
+            whichCode.innerHTML = text.code.used_code
+            return 0
+        }
+        const id = obj.values.indexOf(code)
+        text.code.reward = text.code.rewards[id]
+        obj.give_reward(code)
+        whichCode.innerHTML = text.code.true_code + " " + text.code.reward
+    }
 }
 
 function changeText() {
     const globals = getGlobalNumbers(); // Добавляем
-    if (document.getElementById('tooltip-ach60').getAttribute('data-show') == '') {
-        if (!ELS.isAch60Opened) {
-            document.getElementsByClassName("tooltipAch")[49].innerHTML = i18next.t(`achievement${60}Desc`, {
-                trick: i18next.t(`achievement60Tricks.${randomNumber(0, 26)}`, globals), // Сюда
-                ...globals // И сюда
-            });
-            ELS.isAch60Opened = true
-        }
-    }
-    else {
-        ELS.isAch60Opened = false
-        document.getElementsByClassName("tooltipAch")[49].innerHTML = ''
-    }
+    document.getElementsByClassName("tooltipAch")[49].innerHTML = i18next.t(`achievement${60}Desc`, {
+        trick: i18next.t(`achievement60Tricks.${randomNumber(0, 26)}`, globals), // Сюда
+        ...globals // И сюда
+    });
 }
 
 

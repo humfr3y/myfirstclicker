@@ -7,7 +7,18 @@
     }
     &.purchased {
         background-color: var(--coin-upgrade);
-        color: black !important;
+        color: black;
+    }
+    &.superPurchasedBuyable {
+        border-color: var(--supercoin) !important;
+        &:hover:enabled {
+            background-color: var(--supercoin);
+            color: black;
+            box-shadow: 0 0 10px var(--supercoin);
+            super { /* вероятно это суперусил с треугольником */
+                color: black !important
+            }
+        }
     }
     &.superPurchased {
         &.singleButton {

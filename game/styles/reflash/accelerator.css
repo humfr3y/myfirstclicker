@@ -87,7 +87,6 @@
 
 #acceleratorCurrentSpeed {
   display: flex;
-  font-size: calc(24px * var(--font-scale));
   color: var(--reflash);
   height: 30%;
   width: 75%;
@@ -117,6 +116,7 @@
 
 .acceleratorUpgrade {
   border: solid 2px var(--reflash);
+  border-radius: 0px;
   height: 90%;
   width: 22.5%;
   color: var(--reflash);
@@ -128,7 +128,7 @@
   justify-content: center;
   align-items: center;
   font-weight: bold;
-  font-size: calc(16px * var(--font-scale));
+  font-size: calc(14px * var(--font-scale));
 }
 
 .acceleratorUpgrade:disabled {
@@ -144,9 +144,8 @@
 }
 
 #acceleratorU5, #acceleratorU5_1 {
-  font-size: calc(18px * var(--font-scale));
-  width: 100%;
-  height: 100%;
+  height: 80px;
+  width: 300px;
   font-weight: 300;
 }
 
@@ -155,7 +154,6 @@
 }
 
 #acceleratorU5 {
-  display: block !important;
   text-align: center;
   white-space: normal;
   padding: 6px 10px;

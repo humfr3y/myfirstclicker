@@ -15,3 +15,5 @@ It was 2.5 years ago BRUH - me at 11:32 11.07.2025
 It was 3 years ago yeeee - me at 22:55 26.04.2026. Hi future me, I hope you released Reflash finally.
 
 That's crazy, it's almost 4 years ago since first release - me at 11:07 20.10.2026. And yes I've released Reflash finally.
+
+THE NEW ERA HAS BEGUN with break_infinity.js - me at 21:53 15.11.2026.

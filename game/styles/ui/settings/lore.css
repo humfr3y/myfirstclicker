@@ -68,12 +68,21 @@
     background-size: cover;
     image-rendering: pixelated;
 }
-.left-arrow  { background: url('/game/assets/images/ui/lore/RightArrow.png') no-repeat; left: 30px; }
-.right-arrow { background: url('/game/assets/images/ui/lore/LeftArrow.png') no-repeat; right: 30px; }
+.left-arrow  { 
+    background-image: url('/game/assets/images/ui/lore/RightArrow.png'); 
+    background-color: transparent;
+    left: 30px; 
+}
+.right-arrow { 
+    background-image: url('/game/assets/images/ui/lore/LeftArrow.png'); 
+    background-color: transparent;
+    right: 30px; 
+}
 
 /* Кнопка закрытия */
 .close-btn { 
-    background: url('/game/assets/images/ui/lore/BackArrow.png') no-repeat; 
+    background-image: url('/game/assets/images/ui/lore/BackArrow.png'); 
+    background-color: transparent;
     position: absolute; 
     top: 50px; 
     right: 10px; 
@@ -123,7 +132,7 @@
 }
 
 #chapterDiv {
-    height: 100%;
+    height: 80%;
     width: 80%;
     display: flex;
     flex-direction: column;

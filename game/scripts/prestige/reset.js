@@ -1,9 +1,8 @@
 const PRESTIGE = { //LAYERS.prestige
-    reset: {
-        doReset() {
+    doReset() {
             const pc_id = player.prestige.challenge.activated, c_id = player.challenge.activated
             const cost = checkChallenge_SeparateType('prestige') ? PRESTIGE_CHALLENGE.goals[pc_id] : 1e15
-            if (player.coin.currency < cost) return 0;
+            if (player.coin.currency.lt(cost)) return 0;
 
             // ПРОВЕРКА УСЛОВИЙ ДЛЯ ДОСТИЖЕНИЙ
             if (!ACHS.has(21)) ACHS.unl(21);
@@ -16,16 +15,17 @@ const PRESTIGE = { //LAYERS.prestige
             }
 
             // ПРИБАВЛЕНИЕ КРИСТАЛЛОВ И ПРЕСТИЖЕЙ К ОБЩЕМУ СЧЁТЧИКУ
-            const crystal_gain = GAIN_PRESTIGE_CRYSTALS.reset()*1;
-            const prestige_gain = GAIN_PRESTIGE_RESETS.reset()
-            player.prestige.currency += crystal_gain
-            player.prestige.total_currency += crystal_gain
-            player.prestige.this_reflash_currency += crystal_gain
+            const crystal_gain = GAIN_PRESTIGE_CRYSTALS.effect();
+            const prestige_gain = GAIN_PRESTIGE_RESETS.effect()
+            player.prestige.currency = player.prestige.currency.add(crystal_gain)
+            player.prestige.total_currency = new Decimal(player.prestige.total_currency).add(crystal_gain);
+            player.prestige.this_reflash_currency = new Decimal(player.prestige.this_reflash_currency).add(crystal_gain);
             player.prestige.resets += prestige_gain
             player.prestige.true_resets++
             // ПРИБАВЛЕНИЕ ОСКОЛКОВ ЕСЛИ ВЫПОЛНЕНО ИСПЫТАНИЕ 2
-            if (PRESTIGE_SINGLE_UPGRADES.checkAmount(34)) {
-                player.shard.currency += (player.challenge.activated === 0 && comCh(2)) ? 1000000 * player.prestige.currency : 10;
+            if (comCh(2)) {
+                const gain = Math.min(new Decimal(player.prestige.currency).mul(1e6).toNumber(), 1e308);
+                player.shard.currency = Math.min(player.shard.currency + (Number.isFinite(gain) ? gain : 1e308), 1e308);
             }
 
             // ПРОВЕРКА ЕСЛИ ВИРУС АКТИВЕН И ЕГО ВЫПОЛНЕНИЕ
@@ -44,8 +44,8 @@ const PRESTIGE = { //LAYERS.prestige
                 Object.assign(player.prestige.prestigeTable[k].time.game, player.prestige.prestigeTable[j].time.game);
                 Object.assign(player.prestige.prestigeTable[k].time.real, player.prestige.prestigeTable[j].time.real);
             }
-            player.prestige.prestigeTable[0].prestiges = GAIN_PRESTIGE_RESETS.reset();
-            player.prestige.prestigeTable[0].crystals = cr_gain;
+            player.prestige.prestigeTable[0].prestiges = prestige_gain;
+            player.prestige.prestigeTable[0].crystals = crystal_gain;
             updateTimeObject(player.prestige.prestigeTable[0].time.game, player.time.game.prestige.timer);
             updateTimeObject(player.prestige.prestigeTable[0].time.real, player.time.real.prestige.timer);
             if (player.prestige.table_resets < 10) player.prestige.table_resets++;
@@ -90,13 +90,13 @@ const PRESTIGE = { //LAYERS.prestige
             }
 
             // ЕСЛИ ПЕРЕЗАПУСК ИСПЫТАНИЯ НЕ ВКЛЮЧЕНО ТО ВЫХОДИМ ИЗ ИСПЫТАНИЯ
-            if (!restartChallenge.checked) player.challenge.activated = 0;
-            if (!restartPChallenge.checked) player.prestige.challenge.activated = 0;
+            if (!getID('restartChallenge').checked) player.challenge.activated = 0;
+            if (!getID('restartPChallenge').checked) player.prestige.challenge.activated = 0;
 
             // РАЗРЯЖАЕТ И ПЕРЕЗАПУСКАЕТ АВТОМАТИЗАЦИЮ ПРЕСТИЖА
             if (AUTOMATION_UPGRADES.prestige.charged) {
                 AUTOMATION_UPGRADES.prestige.charged = false;
-                AUTO.prestige.time = AUTOMATION_UPGRADES.prestige.activateTime();
+                AUTOMATION.prestige.time = AUTOMATION_UPGRADES.prestige.activateTime();
             }
 
             // АВТОМЕХАНИЗМЫ. КАЖЕТСЯ, МЕНЯЮТ ПРЕСЕТ ПОСЛЕ СБРОСА ПРЕСТИЖА
@@ -121,20 +121,25 @@ const PRESTIGE = { //LAYERS.prestige
                 }
                 else player.automation.mechanism_conditions[15].cppxp_diff -= 1
             }
-
+            MILESTONES.checkMilestones()
             layerReset(1)
-        },
     },
-
 }
 
 const GAIN_PRESTIGE_CRYSTALS = {
     base() {
         if (!BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(25)) return 1
-        let coinFormula = ALGORITHM_TREE.checkAmount(82) ? 
-            Math.pow(1.2, Math.log10((Math.max(GAIN_COIN_CLICK.effect(), GAIN_COIN_SECOND.effect()) + 10) / 10) * ALGORITHM_TREE.effect(82) + BREAKPRESTIGE_BUYABLE_UPGRADES[1].effect()) : 
-            Math.pow(1.2, Math.log10((Math.max(GAIN_COIN_CLICK.effect(), GAIN_COIN_SECOND.effect()) + 10) / 1e15) + BREAKPRESTIGE_BUYABLE_UPGRADES[1].effect())
-        return coinFormula
+        const baseLog = Decimal.max(GAIN_COIN_CLICK.effect(), GAIN_COIN_SECOND.effect())
+            .add(10)
+            .div(ALGORITHM_TREE.checkAmount(82) ? 10 : 1e15)
+            .log10();
+
+        const exp = ALGORITHM_TREE.checkAmount(82)
+            ? new Decimal(baseLog).mul(ALGORITHM_TREE.effect(82)).add(BREAKPRESTIGE_BUYABLE_UPGRADES[1].effect())
+            : new Decimal(baseLog).add(BREAKPRESTIGE_BUYABLE_UPGRADES[1].effect());
+
+        let coinFormula = Decimal.pow(1.2, exp);
+        return coinFormula;
     },
     base_effect() {
         let effect = new Decimal("1");
@@ -155,7 +160,8 @@ const GAIN_PRESTIGE_CRYSTALS = {
             [true, BALANCE_EFFECTS.minus.buff.crystalGainBuff()],
             [true, ALGORITHM_TREE.effect(22)],
             [true, ALGORITHM_TREE.effect(81)],
-            [true, PRESTIGE_CHALLENGE[1].effect()]
+            [true, PRESTIGE_CHALLENGE[1].effect()],
+            [true, ALGORITHM_TREE.effect(122)]
         ];
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });
 
@@ -178,7 +184,7 @@ const GAIN_PRESTIGE_CRYSTALS = {
         let logged_gain = Decimal.log10(this.base_effect()) //mogged gain
 
         let calcPower = (1 - ((logged_gain - 75 - Math.log10(pusher)) / 80)) - substract + addition;
-        let minPower = 0.45 - substract + addition;
+        let minPower = 0.4 - substract + addition;
         softcap_power = Math.max(calcPower, minPower);
 
         return softcap_power
@@ -191,6 +197,7 @@ const GAIN_PRESTIGE_CRYSTALS = {
             [true, TREASURES.event.digitalization[4].temporary.effect()],
             [true, TREASURES.event.digitalization[5].permanent.effect()],
             [true, TREASURES.event.digitalization[5].temporary.effect()],
+            [true, DIGITAL_BUYABLE_UPGRADES[2].effect()],
             [true, virusBoost(2)]
         ]
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });
@@ -207,11 +214,11 @@ const GAIN_PRESTIGE_CRYSTALS = {
 
         finalEffect = finalEffect.mul(effect).mul(postEffect)
 
-        return Decimal.min(finalEffect, new Decimal("1.79e308"))
+        return finalEffect
     },
-    offline(y = calculateOfflineTime()) {
-        let base = PRESTIGE_SINGLE_UPGRADES.checkAmount(34) ? PRESTIGE_SINGLE_UPGRADES[34].effect() / 60 : 0
-        let effect = base * y;
+    offline(y = calculateOfflineTime().gameTime) {
+        let base = PRESTIGE_SINGLE_UPGRADES.checkAmount(34) ? new Decimal(PRESTIGE_SINGLE_UPGRADES[34].effect()).div(60) : new Decimal(0)
+        let effect = new Decimal(base).mul(y);
         return effect
     },
 }
@@ -220,28 +227,33 @@ const GAIN_PRESTIGE_RESETS = {
     multipliers() {
         let effect = 1
         const mults = [
-            [ACHS.has(35), 1 + COIN_SINGLE_UPGRADES.totalSuperAmount() / 100], // Я не знаю чекает ли он и супермодернизацию ПОКУПАЕМЫХ улучшений монет
+            [ACHS.has(35), 1 + COIN_SINGLE_UPGRADES.totalSuperAmount() / 100], // Я не знаю чекает ли он и супермодернизацию ПОКУПАЕМЫХ улучшений монет. Да, чекает.
             [true, BREAKPRESTIGE_SINGLE_UPGRADES[13].effect()],
             [true, SHOP_BUYABLE_UPGRADES[6].effect()],
             [player.shard.achievements[7], SHARD_ACHIEVEMENTS[7].effect()],
             [FORTUNE_SINGLE_UPGRADES.checkAmount(22), 2],
+            [true, DIGITAL_BUYABLE_UPGRADES[2].effect()],
             [true, ALGORITHM_TREE.effect(32)],
+            [true, ACHS.effect.prestige()]
         ];
         mults.forEach(([cond, val]) => { if (cond) effect *= val; });
 
         return effect
     },
+    base() {
+        return Math.floor(Decimal.log10(player.coin.currency.add(new Decimal("10"))) - 14)
+    },
     effect() {
-        let effect = MILESTONES.has(15) ? Math.floor(Math.log10(player.coin.currency + 10) - 14) : 1;
+        let formula = this.base()
+        let effect = MILESTONES.has(15) ? formula : 1;
 
         return effect * this.multipliers()
     },
-    offline(y = calculateOfflineTime()) {
+    offline(y = calculateOfflineTime().gameTime) {
         if (!MILESTONES.has(16)) return 0;
-        let effect = y / 60
-        let formula = 60 / player.time.real.fastestPrestige.timer * 2.11
-        // не мало ли тут дают? надо проверить
-        return effect * formula
+        let effect = (y / 60) * (60 / player.time.real.fastestPrestige.timer * 2.11)
+        // не мало ли тут дают? надо проверить. Да, было мало, добавил this.multipliers()
+        return effect * this.multipliers()
     }
 }
 

@@ -2,25 +2,27 @@ class UniversalBuyableUpgrade {
     constructor(config, layerName, arrayName = 'upgrades') {
         this.layer = layerName;
         this.arrayName = arrayName;
-        this._path = arrayName.split('.'); // Разбиваем путь один раз при создании!
+        this._path = arrayName.split('.');
 
         this.id = config.id;
-        this.power = config.power;
+        const powerDesc = Object.getOwnPropertyDescriptor(config, 'power');
+        if (powerDesc) {
+            Object.defineProperty(this, 'power', powerDesc);
+        }
         this.basePrice = config.basePrice;
         this.elementId = config.elementId;
         this.super_id = config.super_id; 
         this._superCost = config.superCost;
 
-        // Привязываем функции из upgrades2.0.js к этому улучшению
         this.customEffect = config.effect ? config.effect.bind(this) : () => 1;
         this.customEffect2 = config.effect2 ? config.effect2.bind(this) : null;
         this.customCost = config.cost ? config.cost.bind(this) : null;
         this.customCostMod = config.customCostMod ? config.customCostMod.bind(this) : () => 1;
         this.customBulk = config.bulk ? config.bulk.bind(this) : null;
         this.customSuperEffect = config.effect_super ? config.effect_super.bind(this) : null;
+        this.customHyperEffect = config.hyper_effect ? config.hyper_effect.bind(this) : () => 1;
     }
 
-    // --- ГЕТТЕРЫ (Умные ссылки) ---
     get state() { return player[this.layer]; }
 
     get targetArray() { 
@@ -30,10 +32,9 @@ class UniversalBuyableUpgrade {
 
     get element() { return document.getElementById(this.elementId); }
 
-    // --- ВСПОМОГАТЕЛЬНЫЙ МЕТОД ДЛЯ ИСПЫТАНИЯ 5 ---
     _getEffectiveLevel(x = this.targetArray[this.id]) {
         if (this.layer === 'coin' && x === this.targetArray[this.id]) {
-            if (player.challenge.activated == 5 || player.prestige.challenge.activated == 1 || player.prestige.challenge.activated == 7) {
+            if (checkChallenge_Specific([5], [1, 7])) {
                 const u = player.coin.upgrades;
                 return u[1] + u[2] + u[3] + u[4] + u[5];
             }
@@ -41,49 +42,92 @@ class UniversalBuyableUpgrade {
         return x;
     }
 
-    // --- РАСЧЕТ ЦЕНЫ ---
+    _isBreakPrestigeBuyable() {
+        return this.layer === 'prestige' && this.arrayName === 'break.buyables';
+    }
+
+    _costLog(x) {
+        x = this._getEffectiveLevel(x);
+        const baseLog = Math.log10(this.basePrice);
+        const stepLog = Math.log10(this.power);
+
+        let logCost = this._isBreakPrestigeBuyable()
+            ? scaledLogCost(baseLog, stepLog, x, {
+                capLog: Math.log10(1.79e308),
+                mode: 'linear',
+                mult: 3,
+                step: 0.15,
+                maxMult: 1e6
+            })
+            : (x === 0 ? baseLog : baseLog + x * stepLog);
+
+        if (this._isBreakPrestigeBuyable() && ALGORITHM_TREE.checkAmount(43)) {
+            logCost *= 0.98;
+        }
+        return logCost;
+    }
+
     cost(x = this.targetArray[this.id]) {
         x = this._getEffectiveLevel(x);
-        if (this.customCost) return this.customCost(x); 
+        if (this.customCost) {
+            const c = this.customCost(x);
+            return (this.state.currency instanceof Decimal) ? ((c instanceof Decimal) ? c : new Decimal(c)) : c;
+        }
 
-        // Базовая формула через логарифмы: log10(basePrice * power^x)
-        let logCost = Math.log10(this.basePrice) + x * Math.log10(this.power);
-        
-        let costMod = this.customCostMod(this.basePrice, x); 
+        const costMod = this.customCostMod(this.basePrice, x);
+        let logCost = this._costLog(x)
         if (costMod > 0 && costMod !== 1) logCost += Math.log10(costMod);
 
-        // Скидки и штрафы для конкретных слоев
+        let hasLayerMod = false;
         if (this.layer === 'coin') {
+            hasLayerMod = true;
             let div1 = MINERALS[4].effect1();
             let div2 = BREAKPRESTIGE_BUYABLE_UPGRADES[4].effect();
             let div3 = BALANCE_EFFECTS.plus.buff.upgradePriceDivisor();
             let mult1 = BALANCE_EFFECTS.minus.nerf.upgradePriceMultiplier();
             logCost = logCost - Math.log10(div1) - Math.log10(div2) - Math.log10(div3) + Math.log10(mult1);
-        } else if (this.layer === 'prestige' && this.arrayName === 'break.buyables' && ALGORITHM_TREE.checkAmount(43)) {
-            logCost *= 0.98; // Вместо Math.pow(finalCost, 0.98) в 5 апгрейдах подряд!
         } else if (this.layer === 'balance' && ALGORITHM_TREE.checkAmount(62)) {
-            logCost *= ALGORITHM_TREE.effect(15); // Вместо кастомного cost в 3 апгрейдах Баланса!
+            hasLayerMod = true;
+            logCost *= ALGORITHM_TREE.effect(62);
         }
 
-        let finalCost = Math.pow(10, logCost);
-        if (this.layer === 'reflash') finalCost = Math.round(finalCost);
+        if ((this.state.currency instanceof Decimal) || logCost >= 308) {
+            let finalCost = (x === 0 && costMod === 1 && !hasLayerMod)
+                ? new Decimal(this.basePrice)
+                : Decimal.pow(10, logCost);
+            if (this.layer === 'reflash' || this.layer === 'digital') finalCost = finalCost.round();
+            return Decimal.max(0, finalCost);
+        }
+
+        let finalCost = (x === 0 && costMod === 1 && !hasLayerMod)
+            ? this.basePrice
+            : Math.pow(10, logCost);
+        if (this.layer === 'reflash' || this.layer === 'digital') finalCost = Math.round(finalCost);
         finalCost = Math.max(0, finalCost);
-        return isFinite(finalCost) ? finalCost : 1.79e308;
+        return isFinite(finalCost) ? finalCost : new Decimal('1.79e308');
     }
 
-    // --- ЭФФЕКТЫ ---
-    // Теперь x по умолчанию равен текущему уровню улучшения!
     effect(x = this.targetArray[this.id], ...args) { return this.customEffect(x, ...args); }
     effect2(x = this.targetArray[this.id], ...args) { return this.customEffect2 ? this.customEffect2(x, ...args) : null; }
 
-    // --- ОПТОВАЯ ПОКУПКА (BULK) ---
+    hyper_effect(x = this.targetArray[this.id], ...args) { return this.customHyperEffect(x, ...args); }
+
     bulk(x = this.state.currency, y = this.targetArray[this.id], forceBulk = false) {
+        if (this.layer !== 'coin' && (this.layer !== 'prestige' && this.arrayName === 'break.buyables')) {
+            if (x instanceof Decimal) {
+                x = Decimal.min(x, "1.79e308");
+            } else if (!Number.isFinite(x) || x > 1.79e308) {
+                x = 1.79e308;
+            }
+        }
+
         y = this._getEffectiveLevel(y);
 
-        let affordable = upgradesPurchasableCustom(y, x, this.cost(), this.power);
+        let affordable = this._isBreakPrestigeBuyable()
+            ? bulkByLogCost((lvl) => this._costLog(lvl), x, y)
+            : upgradesPurchasableCustom(y, x, this.cost(), this.power);
 
-        // Лимит в 25 улучшений для Испытания 10 (и престижных 2, 7)
-        if (this.layer === 'coin' && (player.challenge.activated == 10 || player.prestige.challenge.activated == 2 || player.prestige.challenge.activated == 7)) {
+        if (this.layer === 'coin' && (checkChallenge_Specific([10], [2, 7]))) {
             let upgradesLeft = 25 - (COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount());
             if (upgradesLeft <= 0) return 0;
             affordable = Math.min(affordable, upgradesLeft);
@@ -93,7 +137,6 @@ class UniversalBuyableUpgrade {
             return Math.max(Math.min(this.customBulk(x, y), affordable), 0);
         }
 
-        // Словарь настроек кнопки Max Buy вместо цепочки if
         const maxMap = {
             coin: 'buy_max_activate',
             prestige: 'breakprestige_buy_max_activate',
@@ -109,7 +152,6 @@ class UniversalBuyableUpgrade {
         return Math.max(affordable, 0);
     }
 
-    // --- СУПЕР-МОДЕРНИЗАЦИЯ ---
     unl_super() { return Boolean(this.state.superUpgrades && this.state.superUpgrades.includes(this.super_id)); }
     cost_super() { return this._superCost; }
     effect_super(x = this.unl_super(), y = this.targetArray[this.id]) { 
@@ -133,38 +175,40 @@ class UniversalBuyablesManager {
     get state() { return player[this.layer]; }
     get targetArray() { 
         let keys = this.arrayName.split('.');
-        // Если путь начинается с глобального ключа (например 'fortune...'), ищем от корня player. Иначе - от текущего слоя.
         return player[keys[0]] ? keys.reduce((obj, key) => obj[key], player) : keys.reduce((obj, key) => obj[key], this.state); 
     }
     _forEachBuyable(fn) { this._keys.forEach(x => fn(x)); }
 
     canAfford(x) {
-        let canAffordBase = this.state.currency >= this[x].cost();
+        let canAffordBase = checkAffordable(this.state.currency, this[x].cost());
         if (this.layer === 'coin') {
-            if (player.challenge.activated == 1 || player.challenge.activated == 11 || player.prestige.challenge.activated == 1 || player.prestige.challenge.activated == 2 || player.prestige.challenge.activated == 7) return false;
-            if ((player.challenge.activated == 10 || player.prestige.challenge.activated == 2 || player.prestige.challenge.activated == 7) && (COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()) >= 25) return false;
+            if (checkChallenge_Specific([1, 11], [1, 2, 7])) return false;
+            if ((checkChallenge_Specific([10], [2, 7])) && (COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()) >= 25) return false;
         }
-        if (this[x].cost() >= 1.7e308) return false
         return canAffordBase;
     }
 
-    canAfford_super(x) { return player.supercoin.currency >= this[x].cost_super() && (!this.state.superUpgrades || !this.state.superUpgrades.includes(this[x].super_id)); }
+    canAfford_super(x) { 
+        return checkAffordable(player.supercoin.currency, this[x].cost_super()) && (!this.state.superUpgrades || !this.state.superUpgrades.includes(this[x].super_id)); 
+    }
 
     buy(x) {
         if (this.canAfford(x)) {
-            this.state.currency -= this[x].cost();
+            deductFromState(this.state, 'currency', this[x].cost());
             this.targetArray[x]++;
             if (player.event.digitalization.activated && this.layer === 'coin') {
-                if (!player.event.digitalization.quests.weekly.completed.includes(5)) player.event.digitalization.quests.weekly.progress[4]++
+                if (!player.event.digitalization.quests.weekly.completed.includes(5)) player.event.digitalization.quests.weekly.progress[4]++;
             }
         }
     }
 
     buy_super(x) {
         if (this.canAfford_super(x)) {
-            player.supercoin.currency -= this[x].cost_super();
+            deductFromState(player.supercoin, 'currency', this[x].cost_super());
             if (!this.state.superUpgrades.includes(this[x].super_id)) {
                 this.state.superUpgrades.push(this[x].super_id);
+                const el = this[x].element
+                el.classList.toggle('modernize-bought', true);
             }
         }
     }
@@ -172,10 +216,14 @@ class UniversalBuyablesManager {
     max(x, forceBulk = false) {
         if (this.canAfford(x)) {
             let bulk = this[x].bulk(undefined, undefined, forceBulk);
-            this.state.currency -= totalCost(bulk, this[x].cost(), this[x].power);
+            const isBreak = this.layer === 'prestige' && this.arrayName === 'break.buyables';
+            let cost = isBreak ? 
+                totalLogCost((lvl) => this[x]._costLog(lvl), this.targetArray[x], bulk)
+                : totalCost(bulk, this[x].cost(), this[x].power);
+            deductFromState(this.state, 'currency', cost);
             this.targetArray[x] += bulk;
             if (player.event.digitalization.activated && this.layer === 'coin') {
-                if (!player.event.digitalization.quests.weekly.completed.includes(5)) player.event.digitalization.quests.weekly.progress[4] += bulk
+                if (!player.event.digitalization.quests.weekly.completed.includes(5)) player.event.digitalization.quests.weekly.progress[4] += bulk;
             }
         }
     }
@@ -187,10 +235,14 @@ class UniversalBuyablesManager {
     max_auto(x, forceBulk = false) {
         if (this.canAfford(x)) {
             let bulk = Math.min(this[x].bulk(undefined, undefined, forceBulk), AUTOMATION_UPGRADES.buyable.bulk());
-            this.state.currency -= totalCost(bulk, this[x].cost(), this[x].power);
+            const isBreak = this.layer === 'prestige' && this.arrayName === 'break.buyables';
+            let cost = isBreak ? 
+                totalLogCost((lvl) => this[x]._costLog(lvl), this.targetArray[x], bulk)
+                : totalCost(bulk, this[x].cost(), this[x].power);
+            deductFromState(this.state, 'currency', cost);
             this.targetArray[x] += bulk;
             if (player.event.digitalization.activated && this.layer === 'coin') {
-                if (!player.event.digitalization.quests.weekly.completed.includes(5)) player.event.digitalization.quests.weekly.progress[4] += bulk
+                if (!player.event.digitalization.quests.weekly.completed.includes(5)) player.event.digitalization.quests.weekly.progress[4] += bulk;
             }
         }
     }
@@ -198,7 +250,10 @@ class UniversalBuyablesManager {
     bulk_cost(x) {
         if (this.canAfford(x)) {
             let bulk = this[x].bulk();
-            return totalCost(bulk, this[x].cost(), this[x].power);
+            const isBreak = this.layer === 'prestige' && this.arrayName === 'break.buyables';
+            return isBreak
+                ? totalLogCost((lvl) => this[x]._costLog(lvl), this.targetArray[x], bulk)
+                : totalCost(bulk, this[x].cost(), this[x].power);
         }
         return this[x].cost();
     }
@@ -223,23 +278,19 @@ class UniversalBuyablesManager {
             if (this[y].unl_super && this[y].unl_super()) {
                 if (this[y].element) this[y].element.classList.add('superPurchased');
             }
-            else if (this[y].element) this[y].element.classList.remove('superPurchased')
+            else if (this[y].element) this[y].element.classList.remove('superPurchased');
         }); 
     }
 
-    checkAmount(x) {
-        return this.targetArray[x]
-    }
-    checkSuperAmount(x) {
-        return player.coin.superUpgrades.includes(x)
-    }
+    checkAmount(x) { return this.targetArray[x]; }
+    checkSuperAmount(x) { return player.coin.superUpgrades.includes(x); }
 
     totalAmount() {
-        let amount = 0
+        let amount = 0;
         this._forEachBuyable(x => {
-            amount += this.checkAmount(x)
-        })
-        return amount
+            amount += this.checkAmount(x);
+        });
+        return amount;
     }
 }
 
@@ -266,7 +317,6 @@ class UniversalSingleUpgrade {
     get state() { return player[this.layer]; }
     get targetArray() { 
         let keys = this.arrayName.split('.');
-        // Если путь начинается с глобального ключа (например 'fortune...'), ищем от корня player. Иначе - от текущего слоя.
         return player[keys[0]] ? keys.reduce((obj, key) => obj[key], player) : keys.reduce((obj, key) => obj[key], this.state); 
     }
     get element() { return document.getElementById(this.elementId); }
@@ -274,12 +324,23 @@ class UniversalSingleUpgrade {
     unl() { return this.targetArray && this.targetArray.includes(this.id); }
     
     cost() { 
-        if (this.customCost) return this.customCost();
+        if (this.customCost) {
+            const c = this.customCost();
+            return (this.state.currency instanceof Decimal) ? ((c instanceof Decimal) ? c : new Decimal(c)) : c;
+        }
+
         if (this.basePrice !== undefined && this.layer === 'coin') {
-            let cost = this.basePrice;
-            if (player.challenge.activated == 5 || player.prestige.challenge.activated == 1 || player.prestige.challenge.activated == 7) cost *= Math.pow(10, (COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()));
-            if (player.challenge.activated == 1 || player.prestige.challenge.activated == 1 || player.prestige.challenge.activated == 7) cost /= Math.pow(Math.log10(10 + player.clicks.prestige), Math.log10(10 + player.clicks.prestige * player.clicks.prestige));
-            if (player.prestige.challenge.activated == 4) cost = Math.pow(cost, 2);
+            let cost = new Decimal(this.basePrice);
+            if (checkChallenge_Specific([5], [1, 7])) {
+                cost = cost.mul(Decimal.pow(10, COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()));
+            }
+            if (checkChallenge_Specific([1], [1, 7])) {
+                const logVal = Math.log10(10 + player.clicks.prestige);
+                cost = cost.div(Decimal.pow(logVal, Math.log10(10 + player.clicks.prestige * player.clicks.prestige)));
+            }
+            if (checkChallenge_Specific(null, [4])) {
+                cost = cost.pow(2);
+            }
             return cost;
         }
         return this.basePrice || 0;
@@ -309,19 +370,17 @@ class UniversalSinglesManager {
     get state() { return player[this.layer]; }
     get targetArray() { 
         let keys = this.arrayName.split('.');
-        // Если путь начинается с глобального ключа (например 'fortune...'), ищем от корня player. Иначе - от текущего слоя.
         return player[keys[0]] ? keys.reduce((obj, key) => obj[key], player) : keys.reduce((obj, key) => obj[key], this.state); 
     }
 
     canAfford(x) {
-        if (this[x].req) return player.supercrystal.total_currency >= this[x].req() && !this[x].unl();
-        let bool = this.state.currency >= this[x].cost() && !this[x].unl();
+        if (this[x].req) return checkAffordable(player.supercrystal.total_currency, this[x].req()) && !this[x].unl();
+        let bool = checkAffordable(this.state.currency, this[x].cost()) && !this[x].unl();
         
         if (this.layer === 'coin') {
             if (checkChallenge_Specific([10], [2, 7]) && (COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()) >= 25) bool = false;
             if (checkChallenge_Specific([6, 11], [1, 2, 7])) bool = false;
         } 
-        // ДОБАВИЛИ ПРОВЕРКУ МАССИВА: применяем логику рядов ТОЛЬКО для базовых синглов престижа
         else if (this.layer === 'prestige' && this.arrayName === 'singleUpgrades') {
             if (!this.targetArray.includes(x - 1) && x % 10 !== 1) bool = false;
         }
@@ -329,21 +388,25 @@ class UniversalSinglesManager {
         return bool;
     }
 
-    canAfford_super(x) { return player.supercoin.currency >= this[x].cost_super() && (!this.state.superUpgrades || !this.state.superUpgrades.includes(this[x].super_id)); }
+    canAfford_super(x) { 
+        return checkAffordable(player.supercoin.currency, this[x].cost_super()) && (!this.state.superUpgrades || !this.state.superUpgrades.includes(this[x].super_id)); 
+    }
 
     buy(x) {
         if (this.canAfford(x)) {
-            this.state.currency -= this[x].cost();
-            if (player.virus.activated && player.virus.type == 5 && this.layer === 'supercrystal') player.virus.current++
+            deductFromState(this.state, 'currency', this[x].cost());
+            if (player.virus.activated && player.virus.type == 5 && this.layer === 'supercrystal') player.virus.current++;
             if (!this[x].unl()) this.targetArray.push(x);
         }
     }
 
     buy_super(x) {
         if (this.canAfford_super(x)) {
-            player.supercoin.currency -= this[x].cost_super();
+            deductFromState(player.supercoin, 'currency', this[x].cost_super());
             if (!this.state.superUpgrades.includes(this[x].super_id)) {
                 this.state.superUpgrades.push(this[x].super_id);
+                const el = this[x].element
+                el.classList.toggle('modernize-bought', true);
             }
         }
     }
@@ -354,7 +417,6 @@ class UniversalSinglesManager {
         } else {
             this[x].element.disabled = !(this.canAfford(x) || this[x].unl());
         }
-        
     }
 
     checkDisable() { this._keys.forEach(x => this.disable(x)); }
@@ -380,18 +442,10 @@ class UniversalSinglesManager {
         });
     }
 
-    checkAmount(x) {
-        return this.targetArray.includes(x)
-    }
-    checkSuperAmount(x) {
-        return this.state.superUpgrades.includes(x)
-    }
-    totalAmount() {
-        return this.targetArray.length
-    }
-    totalSuperAmount() {
-        return this.state.superUpgrades.length
-    }
+    checkAmount(x) { return this.targetArray.includes(x); }
+    checkSuperAmount(x) { return this.state.superUpgrades.includes(x); }
+    totalAmount() { return this.targetArray.length; }
+    totalSuperAmount() { return this.state.superUpgrades.length; }
 }
 
 // --- КЛАССЫ ДЛЯ МАГАЗИНА ---
@@ -400,48 +454,99 @@ class UniversalSinglesManager {
 class ShopBuyableUpgrade extends UniversalBuyableUpgrade {
     constructor(config, layerName, arrayName) {
         super(config, layerName, arrayName);
-        this.maxAmount = config.maxAmount;
-        this.customNextEffect = config.next_effect ? config.next_effect.bind(this) : null;
+
+        const maxDesc = Object.getOwnPropertyDescriptor(config, 'maxAmount');
+        if (maxDesc) {
+            Object.defineProperty(this, 'maxAmount', maxDesc);
+        }
+
+        this.customNextEffect = config.next_effect 
+            ? config.next_effect.bind(this) 
+            : (x = this.targetArray[this.id] + this.bulk()) => this.effect(x);
+        this.customNextHyperEffect = config.next_hyper_effect 
+            ? config.next_hyper_effect.bind(this) 
+            : (x = this.targetArray[this.id] + this.bulk()) => this.hyper_effect(x);
     }
 
-    next_effect(...args) { return this.customNextEffect ? this.customNextEffect(...args) : null; }
+    next_effect(...args) { return this.customNextEffect(...args); }
+    next_hyper_effect(...args) { return this.customNextHyperEffect(...args); }
     
-    // Встроенный bulk с учетом поля ввода и лимита
-    bulk(x = player.supercoin.currency, y = this.targetArray[this.id]) {
-        // Сколько мы ВООБЩЕ можем позволить себе купить по деньгам
+    // Встроенный bulk с учетом поля ввода, лимита и валюты конкретного магазина
+    bulk(x = (this.layer === 'shop' ? player.supercoin.currency : this.state.currency), y = this.targetArray[this.id]) {
+        if (x instanceof Decimal) {
+            x = Decimal.min(x, "1.79e308");
+        } else if (!Number.isFinite(x) || x > 1.79e308) {
+            x = 1.79e308;
+        }
+
         let maxAffordable = upgradesPurchasableCustom(y, x, this.cost(), this.power);
         
-        // Сколько мы ХОТИМ купить (из поля ввода)
-        let bulkBuyAmount = parseInt(player.settings.shop_bulkbuy);
+        // В цифровой лавке покупка только по 1 штуке
+        let bulkBuyAmount = this.layer === 'digital' ? 1 : parseInt(player.settings.shop_bulkbuy);
         if (isNaN(bulkBuyAmount) || bulkBuyAmount < 1) bulkBuyAmount = 1;
         
-        // Сколько нам ОСТАЛОСЬ купить до максимума
         let leftToMax = this.maxAmount - y;
-        
-        // Берем самое маленькое из трех: что можем, что хотим, и что осталось
         let finalBulk = Math.min(maxAffordable, bulkBuyAmount, leftToMax);
         
-        // Если ничего купить не можем (уперлись в цену или лимит), возвращаем 0
         return Math.max(finalBulk, 0);
     }
 }
 
-// Менеджер покупаемых улучшений магазина (учитывает spent_currency и respec)
+// Менеджер покупаемых улучшений магазина (поддерживает и supercoin, и digital)
 class ShopBuyablesManager extends UniversalBuyablesManager {
     constructor(layerName, upgradesArray, arrayName = 'upgrades') {
         super(layerName, upgradesArray, arrayName);
         upgradesArray.forEach(upg => { this[upg.id] = new ShopBuyableUpgrade(upg, layerName, arrayName); });
     }
 
-    canAfford(x) { return this.targetArray[x] < this[x].maxAmount && player.supercoin.currency >= this[x].cost(); }
+    get wallet() {
+        return this.layer === 'shop' ? player.supercoin : this.state;
+    }
+
+    canAfford(x) { 
+        return this.targetArray[x] < this[x].maxAmount && checkAffordable(this.wallet.currency, this[x].cost()); 
+    }
+
+    cost_hyper(x) {
+        return 5 + player.shop.hypercharges[x] * 5;
+    }
+
+    canAfford_hyper(x) { 
+        switch (this.checkHyper(x)) {
+            case 3:
+                return false;
+            case 2:
+                if (this.targetArray[x] < (this[x].maxAmount / 2)) return false;
+                return checkAffordable(player.hypercoin.currency, this.cost_hyper(x));
+            case 1:
+                if (this.targetArray[x] !== this[x].maxAmount) return false;
+                return checkAffordable(player.hypercoin.currency, this.cost_hyper(x));
+            default:
+                return checkAffordable(player.hypercoin.currency, this.cost_hyper(x)) && player.shop.hypercharges[x] < 3;
+        }
+    }
 
     buy(x) {
         if (this.canAfford(x)) {
             let cost = this[x].cost();
-            player.supercoin.currency -= cost;
-            player.supercoin.spent_currency += cost;
-            if (player.virus.activated && player.virus.type == 4) player.virus.current += cost
+            deductFromState(this.wallet, 'currency', cost);
+            const costVal = (cost instanceof Decimal ? cost.toNumber() : cost);
+            if (this.wallet.spent_currency !== undefined) this.wallet.spent_currency += costVal;
+            if (this.layer === 'shop' && checkActiveVirus(4)) player.virus.current += costVal;
             this.targetArray[x]++;
+        }
+    }
+
+    buy_hypercharge(x) {
+        if (this.canAfford_hyper(x)) {
+            deductFromState(player.hypercoin, 'currency', this.cost_hyper(x));
+            if (this.checkHyper(x) < 3) {
+                if (this.checkHyper(x) >= 1) player.shop.upgrades[x] = 0;
+                player.hypercoin.spent_currency += this.cost_hyper(x)
+                player.shop.hypercharges[x]++;
+                unlockHyperCharge(x);
+                shakeScreen(100);
+            }
         }
     }
 
@@ -449,27 +554,59 @@ class ShopBuyablesManager extends UniversalBuyablesManager {
         if (this.canAfford(x)) {
             let bulk = this[x].bulk();
             let cost = totalCost(bulk, this[x].cost(), this[x].power);
-            player.supercoin.currency -= cost;
-            player.supercoin.spent_currency += cost;
-            if (player.virus.activated && player.virus.type == 4) player.virus.current += cost
+            deductFromState(this.wallet, 'currency', cost);
+            const costVal = (cost instanceof Decimal ? cost.toNumber() : cost);
+            if (this.wallet.spent_currency !== undefined) this.wallet.spent_currency += costVal;
+            if (this.layer === 'shop' && checkActiveVirus(4)) player.virus.current += costVal;
             this.targetArray[x] += bulk;
         }
     }
 
     reset(x) { if (this.targetArray[x] >= 1) this.targetArray[x] = 0; }
+
+    reset_hyper(x) { if (player.shop.hypercharges[x] >= 1) player.shop.hypercharges[x] = 0; }
     
     respec() {
         this._forEachBuyable(x => this.reset(x));
-        player.supercoin.currency += player.supercoin.spent_currency;
-        player.spentSuperCoins = 0; 
-        player.supercoin.spent_currency = 0; // Для безопасности
+        if (this.wallet.spent_currency !== undefined) {
+            this.wallet.currency += this.wallet.spent_currency;
+            this.wallet.spent_currency = 0;
+        }
+        if (this.layer === 'shop') player.spentSuperCoins = 0;
+        if (player.settings.hypercharge_activated) {
+            this._forEachBuyable(x => this.reset_hyper(x));
+            player.hypercoin.currency += player.hypercoin.spent_currency
+            player.hypercoin.spent_currency = 0
+            for (let i = 1; i <= Object.keys(SHOP_BUYABLE_DOM).length; i++) {
+                unlockHyperCharge(i)
+            }
+        }
     }
 
-    disable(x) { this[x].element.disabled = !(this.canAfford(x) || this.targetArray[x] == this[x].maxAmount); }
+    disable(x) {
+        const upg = this[x];
+        if (!upg) return;
+        const el = upg.element;
+        if (!el) return;
+
+        if (this.layer === 'shop' && player.settings.hypercharge_activated) {
+            el.disabled = !this.canAfford_hyper(x);
+        } else {
+            el.disabled = !(this.canAfford(x) || this.targetArray[x] == this[x].maxAmount);
+        }
+    }
+
+    checkHyper(x) { return player.shop.hypercharges[x]; }
 }
 
 // Менеджер перманентных улучшений (похож на buyables, но без возврата валюты)
 class ShopPermanentManager extends ShopBuyablesManager {
+    constructor(layerName, upgradesArray, arrayName = 'permanentUpgrades') {
+        super(layerName, upgradesArray, arrayName);
+        this._keys.forEach(id => {
+            this[id].customNextEffect = (x = this[id].targetArray[id] + 1) => this[id].effect(x);
+        });
+    }
     buy(x) {
         if (this.canAfford(x)) {
             player.supercoin.currency -= this[x].cost();
@@ -513,8 +650,8 @@ class ShopItemUpgrade {
     effect() { return this.customEffect(); }
     
     canUseItem(x = player.shop.items.amount[this.id], y = player.shop.items.used[this.id]) {
-        if (player.challenge.activated != 0 || player.prestige.challenge.activated != 0) return false
-        if (x == 0 || y == this.maxAmount || SHOP_ITEMS_limit()) return false
+        if (checkChallenge_AtAll()) return false
+        if (x == 0 || y == this.maxAmount || SHOP_ITEMS.items_limit()) return false
         let used_array = []
         for (let i = 1; i <= 6; i++) {
             if (player.shop.items.used[i] >= 1) used_array.push(i)
@@ -522,11 +659,11 @@ class ShopItemUpgrade {
         if (used_array.includes(this.id)) {
             return true
         }
-        else return !SHOP_ITEMS_limit()
+        else return !SHOP_ITEMS.items_limit()
     }
     
     useItem(auto=false) {
-        if (this.canUseItem() && !SHOP_ITEMS_limit()) {
+        if (this.canUseItem() && !SHOP_ITEMS.items_limit()) {
             if (this.id != 3) player.shop.items.timer[this.id] = 60
             player.shop.items.amount[this.id]--;
             player.shop.items.used[this.id]++;
@@ -534,9 +671,9 @@ class ShopItemUpgrade {
             auto ? 0 : notify(text.notification.used_item + text.itemNames[this.id - 1], "limegreen", "550px");
         } else if (player.shop.items.used[this.id] == this.maxAmount) {
             auto ? 0 : notify(text.notification.limit_item + this.maxAmount + " " + text.itemNames[this.id - 1] + text.notification.limit_item_2, "red", "550px");
-        } else if (player.challenge.activated != 0 || player.prestige.challenge.activated != 0) {
+        } else if (checkChallenge_AtAll()) {
             auto ? 0 : notify(text.notification.challenge_item + text.itemNames[this.id - 1] + "!", "red", "550px");
-        } else if (SHOP_ITEMS_limit()) {
+        } else if (SHOP_ITEMS.items_limit()) {
             auto ? 0 : notify(text.notification.total_limit_item + text.itemNames[this.id - 1] + "!", "red", "550px");
         } else {
             auto ? 0 : notify(text.notification.dont_have_item + text.itemNames[this.id - 1] + "!", "red", "550px");
@@ -626,9 +763,10 @@ class MineralUpgrade {
     applyMods(eff) {
         if (BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(23)) eff *= BREAKPRESTIGE_SINGLE_UPGRADES[23].effect();
         if (player.fortune.activatedBoosts[7].activated) eff *= FORTUNE_BOOSTS[7].effect();
+        eff *= DIGITAL_BUYABLE_UPGRADES[3].effect()
         if (player.shard.singleUpgrades.includes(22)) eff = Math.pow(eff, SHARD_SINGLE_UPGRADES[22].effect());
-        if (ALGORITHM_TREE.checkAmount(63)) eff = Math.pow(eff, ALGORITHM_TREE.effect(16));
-        if (player.prestige.challenge.activated == 5) eff = Math.pow(eff, 0.1);
+        if (ALGORITHM_TREE.checkAmount(63)) eff = Math.pow(eff, ALGORITHM_TREE.effect(63));
+        if (checkChallenge_Specific([null], [5])) eff = Math.pow(eff, 0.1);
         return eff;
     }
 
@@ -723,7 +861,7 @@ class MineralManager {
     disable(x) { this[x].element.disabled = !this.canAfford(x); }
     checkDisable() { this._keys.forEach(x => this.disable(x)); }
 
-    checkAmount() { return player.minerals[this.id] }
+    checkAmount(x) { return player.minerals[x]; }
 
     sum_of_minerals() {
         let total = 0
@@ -777,7 +915,7 @@ class FortuneBoostsManager {
     checkActivated(x) { return player.fortune.activatedBoosts[x].activated == true; }
     
     reset(x, forced=false) {
-        if ((player.fortune.activatedBoosts[x].time < 0 || forced == true) && player.fortune.activatedBoosts[x].activated) {
+        if ((player.fortune.activatedBoosts[x].time <= 0 || forced == true) && player.fortune.activatedBoosts[x].activated) {
             player.fortune.activatedBoosts[x].activated = false;
             player.fortune.activatedBoosts[x].time = 0;
             if (player.fortune.spent_tokens > 0) { player.fortune.tokens += 1; player.fortune.spent_tokens -= 1; }
@@ -795,7 +933,7 @@ class FortuneBoostsManager {
         }
     }
     
-    finishedBoost(x) { if (player.fortune.activatedBoosts[x].time < 0) this.reset(x); }
+    finishedBoost(x) { if (player.fortune.activatedBoosts[x].time <= 0) this.reset(x); }
     
     disable(x) {
         if (this.checkActivated(x)) this.finishedBoost(x);
@@ -814,7 +952,11 @@ class FortuneBoostsManager {
         player.fortune.activatedBoosts[x].activated = true;
         player.fortune.activatedBoosts[x].time = 60 * FORTUNE_BUYABLE_UPGRADES[3].effect();
         player.fortune.activatedBoosts[x].effect = this[x].generateNumber();
-        if (player.prestige.challenge.activated == 8) player.fortune.activatedBoosts[x].effect = 1;
+        if (checkChallenge_Specific([null], [8])) player.fortune.activatedBoosts[x].effect = 1;
+        if (x != 10 && x != 12) {
+            const mult = SHOP_BUYABLE_UPGRADES[13].hyper_effect()
+            player.fortune.activatedBoosts[x].effect = (player.fortune.activatedBoosts[x].effect - 1) * mult + 1;
+        }
         if (x == 12) fortuneBoost12Multiplier();
     }
 
@@ -927,7 +1069,7 @@ class FortuneBoostsManager {
                 if (i == 1) {
                     player.fortune.tokens -= 1; 
                     player.fortune.spent_tokens += 1; 
-                    if (player.virus.activated && player.virus.type == 6) player.virus.current++;
+                    if (checkActiveVirus(6)) player.virus.current++;
                 }
                 this.activate(boost);
             }
@@ -998,30 +1140,29 @@ class BalanceBuyablesManager extends UniversalBuyablesManager {
         });
     }
 
-    // Заменяем currency на neutral
-    canAfford(x) { return player.balance.neutral >= this[x].cost(); }
+    canAfford(x) { return checkAffordable(player.balance.neutral, this[x].cost()); }
     
     buy(x) {
         if (this.canAfford(x)) {
-            player.balance.neutral -= this[x].cost();
+            deductFromState(player.balance, 'neutral', this[x].cost());
             this.targetArray[x]++;
         }
     }
 
-    // ФИКС: Добавляем забытый метод оптовой покупки для кнопки "Купить макс"
     max(x) {
         if (this.canAfford(x)) {
             let bulk = this[x].bulk();
-            player.balance.neutral -= totalCost(bulk, this[x].cost(), this[x].power);
+            let cost = totalCost(bulk, this[x].cost(), this[x].power);
+            deductFromState(player.balance, 'neutral', cost);
             this.targetArray[x] += bulk;
         }
     }
 
-    // ФИКС: Добавляем метод оптовой покупки для Автоматизации (если она когда-то будет)
     max_auto(x) {
         if (this.canAfford(x)) {
             let bulk = Math.min(this[x].bulk(), AUTOMATION_UPGRADES.buyable.bulk());
-            player.balance.neutral -= totalCost(bulk, this[x].cost(), this[x].power);
+            let cost = totalCost(bulk, this[x].cost(), this[x].power);
+            deductFromState(player.balance, 'neutral', cost);
             this.targetArray[x] += bulk;
         }
     }
@@ -1146,6 +1287,17 @@ class ComputerBuyableUpgrade extends UniversalBuyableUpgrade {
         this.maxAmount = config.maxAmount;
     }
 
+    cost(x = this.targetArray[this.id]) {
+        let baseCost = super.cost(x);
+        if (ALGORITHM_TREE.checkAmount(142)) {
+            if (baseCost instanceof Decimal) {
+                return baseCost.pow(0.9).round();
+            }
+            return Math.round(Math.pow(baseCost, 0.9));
+        }
+        return baseCost;
+    }
+
     consumation(...args) { return this.customConsumation(...args); }
     next_effect(...args) { return this.customNextEffect(...args); }
     next_consumation(...args) { return this.customNextConsumation(...args); }
@@ -1213,23 +1365,31 @@ class AutomationTask {
 
     charge() {
         if (!this.misc.charged) {
-            if (Date.now() >= this.time) this.misc.charged = true;
+            if (Date.now() >= this.time) {
+                this.misc.charged = true;
+            }
         }
-        if (this.misc.charged) this.activate();
+        if (this.misc.charged) {
+            this.activate();
+        }
     }
 
     activate() {
-        // Если функция вернула true (как в случае с single), она сама обработала таймеры
-        if (this.customActivate()) return; 
-        
-        this.misc.charged = false;
-        this.time = this.misc.activateTime();
+        // Выполняем действие
+        const handledInternally = this.customActivate();
+
+        // Сбрасываем заряд и перезапускаем таймер
+        if (!handledInternally) {
+            this.misc.charged = false;
+            this.time = this.misc.activateTime();
+        }
     }
 
     start() {
-        this.stop(); // На всякий случай очищаем старый интервал
-        this.misc.interval = setInterval(() => this.charge(), 50);
+        this.stop();
+        this.misc.charged = false;
         this.time = this.misc.activateTime();
+        this.misc.interval = setInterval(() => this.charge(), 50);
         player.automation.checkbox[this.type] = true;
     }
 
@@ -1238,11 +1398,13 @@ class AutomationTask {
             clearInterval(this.misc.interval);
             this.misc.interval = '';
         }
+        this.misc.charged = false;
         player.automation.checkbox[this.type] = false;
     }
 
     restart() {
-        // Перезапускаем только если автоматизация сейчас включена (checked)
-        if (this.misc.interval !== '') this.start();
+        if (player.automation.checkbox[this.type]) {
+            this.start();
+        }
     }
 }

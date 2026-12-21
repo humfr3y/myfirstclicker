@@ -30,9 +30,9 @@
 }
 
 #coinClicker { /* #coinGain */
-    background-image: url("/game/assets//images//ui/coin/CoinOff.png");
+    background-image: url("/game/assets/images/ui/coin/CoinOff.png");
     &:hover {
-        background-image: url("/game/assets//images//ui/coin/CoinOn.png");
+        background-image: url("/game/assets/images/ui/coin/CoinOn.png");
     }
 }
 
@@ -46,7 +46,15 @@
     &.criticalText {
         text-shadow: 1px 1px var(--critical), -1px -1px var(--critical), 1px -1px var(--critical), -1px 1px var(--critical);
     }
+    &.supercriticalText {
+        text-shadow: 2px 2px var(--supercritical), -2px -2px var(--supercritical), 2px -2px var(--supercritical), -2px 2px var(--supercritical);
+        font-size: calc(40px * var(--font-scale));
+    }
     &.shardText {
         text-shadow: 1px 1px var(--shard), -1px -1px var(--shard), 1px -1px var(--shard), -1px 1px var(--shard);
+    }
+    &.hypercoinText {
+        filter: drop-shadow(-2px 0 5px rgba(255, 0, 0, 0.5))
+        drop-shadow(2px 0 5px rgba(166, 0, 255, 0.5));
     }
 }

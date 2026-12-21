@@ -16,55 +16,58 @@ const SUPERCRYSTAL_BAR = {
     cachedBar: null,
     cachedText: null,
 
-    // Стоимость следующего кристалла (Decimal)
     cost() {
-        const bonusAlgo = ALGORITHM_TREE.effect(21) || 0;
+        const bonusAlgo = (typeof ALGORITHM_TREE !== 'undefined' && ALGORITHM_TREE.effect) ? (ALGORITHM_TREE.effect(21) || 0) : 0;
         const total = Math.max(0, player.supercrystal.total_currency - bonusAlgo);
         
-        const baseMult = new Decimal("1000").sub(SHOP_PERMANENT_UPGRADES[4].effect());
-        let cost = new Decimal("1e15").mul(baseMult.pow(total));
+        const baseMult = 1000 - SHOP_PERMANENT_UPGRADES[4].effect()
+        let cost = 1e15 * Math.pow(baseMult, total)
         
-        cost = cost.div(MINERALS[3].effect3());
-        cost = cost.div(PRESTIGE_CHALLENGE[6].effect());
+        cost /= MINERALS[3].effect3()
+        cost /= PRESTIGE_CHALLENGE[6].effect()
         return cost;
     },
 
-    // Текущий прогресс от 0 до 100%
     percent() {
-        const costVal = this.cost();
-        if (costVal.lte(0)) return 100;
+        const costVal = Math.log10(this.cost()+1);
         
-        const consumed = new Decimal(player.supercrystal.consumedShards || 0);
-        const ratio = consumed.div(costVal).toNumber() * 100;
+        const consumed = Math.log10(player.supercrystal.consumedShards+1)
+        if (consumed <= 0) return 0;
+
+        const ratio = consumed / costVal * 100;
+
+        if (!Number.isFinite(ratio) || ratio <= 0) return 0;
         return Math.min(100, Math.max(0, ratio));
     },
 
-    // Шаг наполнения за тик
     tickFill() {
         const cost = this.cost();
 
-        if (!cost.isFinite() || cost.toNumber() === Infinity) {
-            this.stop(); // сразу глушим интервал, чтобы не крутился вхолостую
+        if (!cost || cost >= 1e308) {
+            this.stop();
             return false;
         }
-        const consumed = player.supercrystal.consumedShards || 0;
-        const remaining = cost.toNumber() - consumed;
-        if (remaining <= 0) return false;
 
-        const bonusAlgo = ALGORITHM_TREE.checkAmount(21) ? 3 : 0;
-        const total = Math.max(0, player.supercrystal.total_currency - bonusAlgo);
+        const consumed = player.supercrystal.consumedShards
+        const remaining = cost - consumed
 
-        let addAmount = 100 + consumed * Math.pow(1.337, total);
-        addAmount = Math.min(addAmount, player.shard.currency, remaining);
+        const currentShard = player.shard.currency
 
-        if (addAmount <= 0 || player.shard.currency < addAmount) return false;
+        const oomGrowthRate = Math.log(cost) / 20; 
+        let addAmount = 10 + (consumed * oomGrowthRate);
 
-        player.shard.currency -= addAmount;
-        player.supercrystal.consumedShards += addAmount;
+        addAmount = Math.min(addAmount, currentShard, remaining);
 
-        if (player.supercrystal.consumedShards >= cost.toNumber()) {
-            const refund = player.supercrystal.consumedShards - cost.toNumber();
-            if (refund > 0) player.shard.currency += refund;
+        player.shard.currency = Math.max(0, currentShard - addAmount);
+
+        const newConsumed = consumed + addAmount
+        player.supercrystal.consumedShards = newConsumed;
+
+        if (newConsumed >= cost) {
+            const refund = newConsumed - cost
+            if (refund > 0) {
+                player.shard.currency += refund
+            }
 
             player.supercrystal.consumedShards = 0;
             player.supercrystal.currency++;
@@ -74,7 +77,8 @@ const SUPERCRYSTAL_BAR = {
             return true;
         }
 
-        return false;
+        this.update();
+        return true;
     },
 
     start() {
@@ -94,28 +98,42 @@ const SUPERCRYSTAL_BAR = {
 
         if (!this.cachedBar) this.cachedBar = document.getElementById('superCrystalBar');
         if (this.cachedBar) {
-            const insetTop = Math.max(0, 100 - pct / 1.05);
+            const insetTop = Math.max(0, 100 - pct);
             this.cachedBar.style.clipPath = `inset(${insetTop}% 0 0 0)`;
         }
 
-        if (!this.cachedText) this.cachedText = document.getElementById('superCrystalPour');
         if (this.cachedText) {
-            this.cachedText.textContent = `${pct.toFixed(1)}%`;
+            if (pct <= 0) {
+                this.cachedText.textContent = "0.0%";
+            } else if (pct < 0.01) {
+                this.cachedText.textContent = "< 0.01%";
+            } else {
+                this.cachedText.textContent = `${pct.toFixed(2)}%`;
+            }
+        }
+
+        const pouredValEl = document.getElementById('sc_poured_val');
+        const reqValEl = document.getElementById('sc_req_val');
+        if (pouredValEl && reqValEl) {
+            pouredValEl.textContent = formatNumber(player.supercrystal.consumedShards);
+            reqValEl.textContent = formatNumber(this.cost());
         }
     },
 
     init() {
-        bindHoldButton(
-            'superCrystalBarBase',
-            () => this.start(),
-            () => this.stop()
-        );
+        const base = document.getElementById('superCrystalBarBase');
+        if (base) {
+            base.addEventListener('mousedown', () => this.start());
+            base.addEventListener('mouseup', () => this.stop());
+            base.addEventListener('mouseleave', () => this.stop());
+            base.addEventListener('touchstart', (e) => { e.preventDefault(); this.start(); });
+            base.addEventListener('touchend', () => this.stop());
+        }
     }
 };
 
-//Сброс улучшений Суперкристаллов
 function respecSuperCrystalSingles() {
-    player.supercrystal.currency += SUPERCRYSTAL_UPGRADES.totalAmount().length;
-    SUPERCRYSTAL_UPGRADES.checkAmount = [];
+    player.supercrystal.currency += SUPERCRYSTAL_UPGRADES.totalAmount();
+    player.supercrystal.upgrades = [];
     layerReset(1)    
 }

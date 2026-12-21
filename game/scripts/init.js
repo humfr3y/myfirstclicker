@@ -126,7 +126,7 @@ function initAlgoTree() {
         let btn = document.createElement('button');
         let div = document.createElement('div')
         btn.id = 'algoNode_' + node.id;
-        btn.className = 'treeNode';
+        btn.className = 'treeNode text little';
 
         div.id = 'algoNodeGhost_' + node.id;
         div.className = 'treeNodeGhost';
@@ -217,11 +217,22 @@ function changeSaveSlotsText() {
         let amount = bits >= 1 
         ? bits : crystals >= 1 
         ? crystals : coins;
-        
-        document.getElementsByClassName('save_coin_amount')[i].textContent = formatNumber(amount);
-        document.getElementsByClassName('saveCurrency')[i].textContent = bits >= 1 
-        ? i18next.t('pbcurrency8') : crystals >= 1 
-        ? i18next.t('pbcurrency3') : i18next.t('pbcurrency1');
+        let isReflash = false
+        if (amount === bits) isReflash = true
+        document.getElementsByClassName('save_coin_amount')[i].textContent = formatNumber(amount, 'boost', null, isReflash);
+        switch (amount) {
+          case bits:
+            document.getElementsByClassName('saveCurrency')[i].textContent = i18next.t('save_slots.currency.2', {ref_cur: i18next.t(getBitOrByteKey(amount))})
+            break;
+          case crystals:
+            document.getElementsByClassName('saveCurrency')[i].textContent = i18next.t('save_slots.currency.1')
+            break;
+          case coins:
+            document.getElementsByClassName('saveCurrency')[i].textContent = i18next.t('save_slots.currency.0')
+            break;
+          default:
+            break;
+        }
 
         let nameSpan = document.getElementById(`saveName${i+1}`);
         if (nameSpan) {
@@ -236,7 +247,7 @@ function changeSaveSlotsText() {
  * Поэтому они как-бы сжимаются и новые улучшения занимают места старых.
  */
 function convert_permanentUpgrades() {
-    if (player.settings.version == "1.1.1") return;
+    if (player.settings.version >= 111) return;
 
     let temp_object = player.shop.permanentUpgrades
 
@@ -257,7 +268,15 @@ function convert_permanentUpgrades() {
         player.shop.permanentUpgrades[i] = 0
     } 
 
-    player.settings.version = "1.1.1"
+    player.settings.version = 111
+}
+
+function removeProgressBarGoals() {
+  if (player.settings.version >= 1200) return;
+
+  player.progressBarGoals = [0]
+
+  player.settings.version = 1200
 }
 
 let newData = {};
@@ -291,7 +310,7 @@ function convert_save() {
         settings: { currentLanguage: 'en', auto_save: true, mutedAudio: false, shop_bulkbuy: 1, minerals_bulkbuy: 1, font: 'option1', notation: 'option1', buy_max_activate: false, shard_buy_max_activate: false, breakprestige_buy_max_activate: false, modernization_activated: false, loreBoolean: [], event: { spiritual: false, triplePower: false }, whichPrestigeMode: 'time', autosave_interval: 30000, offline: true },
         automation: { checkbox: { single: false, buyable: false, umultiplier: false, upower: false, prestige: false }, setIntervals: {}, upgrades: { single: 0, buyable: 0, umultiplier: 0, upower: 0, prestige: 0, uadder: 0 }, conditions: { umultiplier: 0, upower: { time: 0, x_of_umulti: 0 }, prestige: { time: 3600, coins: 1e15, prestige: 10000, crystals: 1e50 }, uadder: { time: 0, x_of_upower: 0 } } },
         got_daily_reward: false,
-        code: { activated: [], name: [['umultiplier', 'upower', 'timemachine', 'hardmachine', 'sorry']] },
+        code: { activated: [] },
         overdrive: { consumed: { type1: 0, type2: 0 } },
         offline_gain: { time: 0, coin: 0, supercoin: 0, crystal: 0, prestige: 0, shard: 0 }
     };
@@ -377,24 +396,29 @@ function convert_save() {
  */
 function initOfflineGain() {
     // Генерация ежедневной награды и запись для дальнейшего прибавления к супермонетам
-    player.offline_gain.daily = DAILY_REWARDS.daily.multiplier();
+    player.offline_gain.daily = generateDailyReward();
     if (!player.settings.offline) return
     // Оффлайн прогресс. Я так понимаю эти переменные нужны чтобы позже прибавить к ориг значениям 
     // или показать в виде текста
     // GAIN.offline_gain();
-    player.offline_gain.time = calculateOfflineTime();
-    player.offline_gain.coin = GAIN_COIN_SECOND.offline();
-    player.offline_gain.supercoin = GAIN_SUPERCOIN.offline();
-    player.offline_GAIN_PRESTIGE_CRYSTALS = PRESTIGE_SINGLE_UPGRADES.checkAmount(34) ? GAIN_PRESTIGE_CRYSTALS.offline() : 0;
-    player.offline_GAIN_PRESTIGE_RESETS = MILESTONES.has(16) ? GAIN_PRESTIGE_RESETS.offline() : 0;
-    player.offline_gain.shard = SHARD_UNLOCKABLES.checkUnlockable(1) ? GAIN_SHARD_SECOND.offline() : 0;
+    player.offline_gain.time = calculateOfflineTime().realTime;
+    const pgt = calculateOfflineTime().gameTime;
+    player.offline_gain.coin = GAIN_COIN_SECOND.offline(pgt);
+    player.offline_gain.supercoin = GAIN_SUPERCOIN.offline(pgt);
+    player.offline_gain.crystal = PRESTIGE_SINGLE_UPGRADES.checkAmount(34) ? GAIN_PRESTIGE_CRYSTALS.offline(pgt) : 0;
+    player.offline_gain.prestige = MILESTONES.has(16) ? GAIN_PRESTIGE_RESETS.offline(pgt) : 0;
+    player.offline_gain.shard = SHARD_UNLOCKABLES.checkUnlockable(1) ? GAIN_SHARD_SECOND.offline(pgt) : 0;
+    player.offline_gain.neutral = FORTUNE_SINGLE_UPGRADES.checkAmount(31) ? GAIN_BALANCE_NEUTRAL.offline(pgt) : 0;
+    player.offline_gain.sob = BALANCE_SINGLE_UPGRADES.checkAmount(23) && GAIN_BALANCE_SCALES.effect() ? GAIN_BALANCE_SCALES.offline(pgt) : 0;
 }
 /**
  * Инициализация окна оффлайн дохода
  */
 function initOfflineWindow() {
     initOfflineGain()
+    const offlineGainTitle = getID('offlineGainTitle')
     offlineGainTitle.innerHTML = i18next.t('offlineGainTitle');   
+    const offlineShowGain = getID('offlineShowGain')
     player.offline_gain.time == null ? offlineShowGain.innerHTML = '' :
     offlineShowGain.innerHTML = i18next.t('offlineGain', {
         timeDifference: formatOfflineTime(player.offline_gain.time),
@@ -402,14 +426,20 @@ function initOfflineWindow() {
         moneyTemp: formatNumber(player.offline_gain.coin), 
         superCoinsTemp: formatNumber(player.offline_gain.supercoin), 
         crystals: ACHS.has(22) ? i18next.t('offlineCrystalsTempText', {
-            crystals: formatNumber(player.offline_GAIN_PRESTIGE_CRYSTALS, 'floor')
+            crystals: formatNumber(player.offline_gain.crystal, 'floor')
         }) : '', 
         prestiges: MILESTONES.has(16) ? i18next.t('offlinePrestigesTempText', {
-            prestiges: formatNumber(player.offline_GAIN_PRESTIGE_RESETS, 'floor')
+            prestiges: formatNumber(player.offline_gain.prestige, 'floor')
         }) : '',
         shards: SHARD_UNLOCKABLES.checkUnlockable(1) ? i18next.t('offlineShardsTempText', {
             shards: formatNumber(player.offline_gain.shard)
-        }) : ''
+        }) : '',
+        neutral: FORTUNE_SINGLE_UPGRADES.checkAmount(31) ? i18next.t('offlineNeutralTempText', {
+            neutral: formatNumber(player.offline_gain.neutral)
+        }) : '',
+        sob: BALANCE_SINGLE_UPGRADES.checkAmount(23) && GAIN_BALANCE_SCALES.effect() ? i18next.t('offlineSOBTempText', {
+            sob: formatNumber(player.offline_gain.sob, 'power', 4)
+        }) : '',
     });
 
 }
@@ -431,12 +461,11 @@ function initBadges() {
         toggleBadges(['badge-settings', 'badge-save', 'badge-export'], !player.got_export_reward);
     }
 
-    if (player.coin.total_currency === 10) {
-        let userLang = navigator.language || navigator.userLanguage;
-        player.settings.currentLanguage = (userLang.includes('ru')) ? 'ru' : 'en';
-        openWindow('welcome', false);
+    if ((player.coin.total_currency).lte(10)) {
+        // openWindow('welcome', false);
         toggleBadges(['badge-settings-1', 'badge-misc-1', 'badge-h2p'], !player.checked.h2p);
     }
+    else showOfflineGain()
 }
 
 /**
@@ -446,6 +475,18 @@ function initTooltips() {
     const tooltipElements = document.querySelectorAll('.ach, .shopButton, .mineral, .coinUpgradeButton, .acceleratorUpgrade, .eventTreasure, .computerComponentContainer');
     tooltipElements.forEach(el => {
         const tooltip = document.getElementById('tooltip-' + el.id);
+        if (!tooltip) return;
+        const popperInstance = Popper.createPopper(el, tooltip, { modifiers: [{ name: 'offset', options: { offset: [0, 8] } }], placement: 'top' });
+        
+        ['mouseenter', 'focus'].forEach(evt => el.addEventListener(evt, () => { tooltip.setAttribute('data-show', ''); popperInstance.update(); }));
+        ['mouseleave', 'blur'].forEach(evt => el.addEventListener(evt, () => tooltip.removeAttribute('data-show')));
+    });
+}
+
+function initHyperTooltips() {
+    const tooltipElements = document.querySelectorAll('.hyperchargeButton');
+    tooltipElements.forEach(el => {
+        const tooltip = document.getElementById('tooltip-' + el.id + '_hyper');
         if (!tooltip) return;
         const popperInstance = Popper.createPopper(el, tooltip, { modifiers: [{ name: 'offset', options: { offset: [0, 8] } }], placement: 'top' });
         
@@ -501,32 +542,52 @@ function initInputValues() {
     document.getElementById('autoItemsPrestigesInput').value = pamc[15].change_preset_per_x_prestiges;
 }
 
-/**
- * Инициализация автоматизации.
- */
 function initAutomation() {
-    // Режимы Автопрестижа
-    const pModes = { time: 'time', prestige: 'prestige', crystals: 'crystals' };
-    let modeKey = pModes[player.settings.whichPrestigeMode] || 'coins';
-    // Заменяем значение в инпуте на значение активного режима в автопрестиже
-    document.getElementById('autoPrestigeInput').value = player.automation.conditions.prestige[modeKey];
+    const pac = player.automation.conditions;
+    const getPrestigeMode = () => player.settings.whichPrestigeMode || 'coins';
 
-    // Проверка, запуск и расстановка галочек в чекбоксах на автоматизациях
-    const autoKeys = ['single', 'buyable', 'umultiplier', 'upower', 'prestige', 'uadder', 'ureducer'];
-    autoKeys.forEach(type => {
-        if (player.automation.checkbox[type]) {
-            const checkboxId = `auto${type.charAt(0).toUpperCase() + type.slice(1)}${type === 'single' || type === 'buyable' ? 'Upgrade' : ''}Checkbox`;
-            const checkboxEl = document.getElementById(checkboxId);
-            if (checkboxEl) checkboxEl.checked = true;
+    const autoPInput = getID('autoPrestigeInput');
+    if (autoPInput) autoPInput.value = pac.prestige[getPrestigeMode()];
 
-            if (AUTOMATION[type]) AUTOMATION[type].start();
-        }
+    ['single', 'buyable', 'umultiplier', 'upower', 'prestige', 'uadder', 'ureducer'].forEach(type => {
+        const cap = type.charAt(0).toUpperCase() + type.slice(1);
+        const suffix = (type === 'single' || type === 'buyable') ? 'Upgrade' : '';
+        const cb = getID(`auto${cap}${suffix}Checkbox`);
+        if (!cb) return;
+
+        cb.checked = Boolean(player.automation.checkbox[type]);
+        cb.addEventListener('change', e => e.target.checked ? AUTOMATION[type].start() : AUTOMATION[type].stop());
+        if (cb.checked) AUTOMATION[type].start();
     });
-    // Проверка чекбокса на функции "Сбрасывать предметы после Престижа"
-    document.getElementById('respecItemsCheckbox').checked = player.automation.mechanism_conditions[15].respec_after_changing_preset;
 
-    // Запуск всех Автомеханизмов
-    AUTOMECHANISMS.run_all();
+    const inputsConfig = [
+        ['autoPrestigeInput', 'prestige', v => {
+            const mode = getPrestigeMode();
+            pac.prestige[mode] = (mode === 'coins' || mode === 'crystals') ? (Number(v) || 0) : (parseFloat(v) || 0);
+        }],
+        ['autoUmultiInput',    'umultiplier', v => pac.umultiplier = parseFloat(v) || 0],
+        ['autoUpowerInput',    'upower',      v => pac.upower.time = parseFloat(v) || 0],
+        ['autoUpowerInput2',   'upower',      v => pac.upower.x_of_umulti = parseFloat(v) || 0],
+        ['autoUadderInput',    'uadder',      v => pac.uadder.time = parseFloat(v) || 0],
+        ['autoUadderInput2',   'uadder',      v => pac.uadder.x_of_upower = parseFloat(v) || 0],
+        ['autoUreducerInput',  'ureducer',    v => pac.ureducer.time = parseFloat(v) || 0],
+        ['autoUreducerInput2', 'ureducer',    v => pac.ureducer.x_of_uadder = parseFloat(v) || 0]
+    ];
+
+    inputsConfig.forEach(([id, task, save]) => {
+        const el = getID(id);
+        if (!el) return;
+        el.addEventListener('blur', () => {
+            save(el.value);
+            AUTOMATION[task].restart();
+        });
+    });
+
+    const respecCb = getID('respecItemsCheckbox');
+    if (respecCb && player.automation.mechanism_conditions?.[15]) {
+        respecCb.checked = Boolean(player.automation.mechanism_conditions[15].respec_after_changing_preset);
+        respecCb.addEventListener('change', e => player.automation.mechanism_conditions[15].respec_after_changing_preset = e.target.checked);
+    }
 }
 
 /**
@@ -548,7 +609,7 @@ function loadMineralOrder() {
     });
     document.getElementById('mineralPresetName').textContent = player.automation.mechanism_conditions[14].preset
     updateMineralOrderArray();
-
+    
     const orderContainer2 = document.getElementById('itemOrderContainer');
     const poolContainer2 = document.getElementById('itemPoolContainer');
     const allItems2 = Array.from(document.querySelectorAll('.item-item'));
@@ -614,13 +675,13 @@ const text = {
     },
     changelog: {
         start: '', "0.0":'', "0.1":'', "0.2":'', "0.3":'', "0.4":'', "0.5":'', "0.5.1":'', "0.6":'', "0.7":'', "0.7.1":'', "0.8":'',
-        "0.8.0.1":'', "0.9":'', "0.9.1":'', "0.9.2":'', "0.10":'', "0.10.1":'', "0.11":'', "0.11.1":'', "0.12":'', "0.12.1": '', "0.13": '', "0.14": '', "0.15": '', "0.15.x": "", "1.0": "", "1.0.x": "", "1.1": ""
+        "0.8.0.1":'', "0.9":'', "0.9.1":'', "0.9.2":'', "0.10":'', "0.10.1":'', "0.11":'', "0.11.1":'', "0.12":'', "0.12.1": '', "0.13": '', "0.14": '', "0.15": '', "0.15.x": "", "1.0": "", "1.0.x": "", "1.1": "", "1.2": ""
     },
     // Генерируем повторяющиеся тексты с помощью функции
     chapter: generateEmptyObj(23, true),
     chapterTitle: generateEmptyObj(23, true),
-    helpTitle: generateEmptyObj(26, true),
-    help: generateEmptyObj(26, true),
+    helpTitle: generateEmptyObj(28, true),
+    help: generateEmptyObj(28, true),
     empty: '',
     talk: {
         1: { //MrSuper
@@ -651,11 +712,99 @@ const text = {
                     replies: []
                 }
             }
-        }
+        },
+        2: { //player
+            name: '',
+            progress: {
+                1: 0,
+                2: 0
+            },
+            stages: {
+                1: {
+                    condition: () => true,
+                    replies: []
+                },
+                2: {
+                    condition: () => true,
+                    replies: []
+                },
+                3: {
+                    condition: () => true,
+                    replies: []
+                },
+                4: {
+                    condition: () => true,
+                    replies: []
+                },
+                5: {
+                    condition: () => true,
+                    replies: []
+                },
+                6: {
+                    condition: () => true,
+                    replies: []
+                },
+            }
+        },
+        3: { //evil
+          name: '',
+            progress: {
+                1: 0,
+                2: 0
+            },
+            stages: {
+                1: {
+                    condition: () => true,
+                    replies: []
+                },
+            },
+            effectClass: `evil`
+          }
     },
     isLast: false,
     isTyping: false
 };
+
+const _X84HTR34U98 = {
+  codes: {
+    values: ['umultiplier', 'upower', 'timemachine', 'hardmachine', 'sorry'],
+    rewards: {
+      1: () => {
+        player.shop.items.amount[1] += 2
+      },
+      2: () => {
+        player.shop.items.amount[2] += 1
+      },
+      3: () => {
+        player.shop.items.amount[3] += 5
+      },
+      4: () => {
+        player.shop.items.amount[3] += 10
+      },
+      5: () => {
+        player.digital.currency += 25
+        player.digital.total_currency += 25
+      },
+    },
+    give_reward(code) {
+      if (player.secret.activated_codes.includes(code) || !this.values.includes(code)) return 0;
+      let index = this.values.indexOf(code) + 1
+      player.secret.activated_codes.push(code)
+      this.rewards[index]()
+    }
+  },
+  commands: {
+    values: ["root", "administrator", "sudo rm -rf", "windows", "linux", "templeos", "digitalization", "digital god", "supercoins", "hypercoins", "break_eternity.js", "sudo pacman -syu", "player", "ssh player@Digital-World-42"],
+    rewards: [10, 15, 25, 10, 15, 30, 15, 15, 10, 10, 30, 35, 10, 50],
+    give_reward(text) {
+      if (player.secret.activated_commands.includes(text) || !this.values.includes(text)) return 0;
+      let index = this.values.indexOf(text)
+      player.digital.currency += this.rewards[index]
+      player.digital.total_currency += this.rewards[index]
+      player.secret.activated_commands.push(text)
+    }
+  }
+}
 
 /* =========================================================================== \
                             -= SELECTORS GENERATION =-
@@ -684,7 +833,7 @@ function initNotationSelect() {
   }
 }
 
-const SETTINGS_SELECTS_CONFIG = { // прописать условия для ивентовых шняг, хотя они вроде в дисплей чек есть хз
+const SETTINGS_SELECTS_CONFIG = {
   changeFont: {
     className: 'fontSelector',
     options: [
@@ -715,7 +864,13 @@ const SETTINGS_SELECTS_CONFIG = { // прописать условия для и
       'Black-and-white',
       'DIGITALIZATION',
       'Virus',
-      'Arrow'
+      'Arrow',
+      'Progress bar',
+      'Shard',
+      'Triple gradient',
+      'Mystical',
+      'Supercoin',
+      'Cabel'
     ]
   },
   changeTheme: {
@@ -730,7 +885,8 @@ const SETTINGS_SELECTS_CONFIG = { // прописать условия для и
     className: 'coinSelector',
     options: [
       'Alpha-coin',
-      'Pixel coin'
+      'Pixel coin',
+      'Old Coin'
     ]
   }
 };
@@ -747,6 +903,50 @@ function initSettingsSelects() {
   }
 }
 
+const UTILS_TITLES_CONFIG = {
+    umultiplier: {
+        amount: () => player.umultipliers,
+        nameKey: 'layer_umulti_name',
+        s1: () => 20 + BREAKPRESTIGE_SINGLE_UPGRADES[24].effect(),
+        s2: () => 80 + BREAKPRESTIGE_SINGLE_UPGRADES[24].effect()
+    },
+    upower: {
+        amount: () => player.upowers,
+        nameKey: 'layer_upower_name',
+        s1: () => 10,
+        s2: () => 25
+    },
+    uadder: {
+        amount: () => player.uadders,
+        nameKey: 'layer_uadder_name',
+        s1: () => 10,
+        s2: () => 50
+    },
+    ureducer: {
+        amount: () => player.ureducers,
+        nameKey: 'layer_ureducer_name',
+        s1: () => 10,
+        s2: () => 40
+    }
+};
+
+function updateUtilsTitles() {
+    for (const [key, cfg] of Object.entries(UTILS_TITLES_CONFIG)) {
+        const el = elements_utils[key];
+        if (!el) continue;
+
+        const amt = cfg.amount();
+        const baseName = i18next.t(cfg.nameKey);
+
+        if (amt >= cfg.s2()) {
+            el.textContent = `${i18next.t('scaling_words.2')} ${baseName}`;
+        } else if (amt >= cfg.s1()) {
+            el.textContent = `${i18next.t('scaling_words.1')} ${baseName}`;
+        } else {
+            el.textContent = baseName;
+        }
+    }
+}
 
 function renderBuyableUpgradesGrid(cfg) {
     const container = document.getElementById(cfg.containerId);
@@ -851,7 +1051,7 @@ function renderSingleUpgradesGrid(cfg) {
 
     const tooltipHtml = cfg.hasSuper ? `
       <div id="tooltip-${btnId}" class="tooltip tooltipUpgrade" role="tooltip" style="opacity: 0">
-        <span data-i18n="tt_coin_s${num}"></span><span id="${btnId}_tt">0</span>
+        <span data-i18n="tt_coin_s${num}"></span><span id="${btnId}_tt"></span>
         <div class="arrow" data-popper-arrow></div>
       </div>
     ` : '';
@@ -914,7 +1114,6 @@ const UPGRADES_CONFIGS = {
     },
     prestigeSingles: {
         containerId: 'prestigeSingleUpgrades',
-        buyHandler: 'PRESTIGE_SINGLE_UPGRADES.buy',
         btnPrefix: 'pSingleU',
         costPrefix: 'pSingleU',
         btnClass: 'prestigeUpgradeButton',
@@ -935,7 +1134,6 @@ const UPGRADES_CONFIGS = {
     // 4. Осколки: Buyables
     shardBuyables: {
         containerId: 'shardBuyables',
-        buyHandler: 'buyShardUpgrade',
         btnPrefix: 'shBuyableU',
         valPrefix: 'shb',
         btnClass: 'shardUpgradeButton',
@@ -943,9 +1141,10 @@ const UPGRADES_CONFIGS = {
         currencyI18n: 'currency_shards',
         currencyFallback: 'shards',
         upgrades: [
-            { sign: 'x' },
-            { sign: 'x' },
+            { id: 1, sign: 'x' },
+            { id: 2, sign: 'x' },
             { 
+                id: 3,
                 customEffect: `<span data-i18n="word_currently">Currently:</span> x<span id="shb3_eff1">1</span> <span data-i18n="upg_shard_b3_desc2">for min and x</span><span id="shb3_eff2">1</span> <span data-i18n="upg_shard_b3_desc3">for max</span><br>` 
             }
         ]
@@ -954,7 +1153,6 @@ const UPGRADES_CONFIGS = {
     // 5. Осколки: Singles
     shardSingles: {
         containerId: 'shardSingles',
-        buyHandler: 'SHARD_SINGLE_UPGRADES.buy',
         btnPrefix: 'shSingleU',
         costPrefix: 'shs',
         btnClass: 'shardUpgradeButton',
@@ -970,7 +1168,6 @@ const UPGRADES_CONFIGS = {
     // 6. Суперкристаллы: Singles
     superCrystalSingles: {
         containerId: 'superCrystalUpgrades',
-        buyHandler: 'SUPERCRYSTAL_UPGRADES.buy',
         btnPrefix: 'sCSingleU',
         costPrefix: 'scs',
         btnClass: 'supercrystalUpgradeButton',
@@ -984,10 +1181,8 @@ const UPGRADES_CONFIGS = {
         ]
     },
 
-    // 7. Суперпрестиж: Buyables
     breakPrestigeBuyables: {
         containerId: 'breakPBuyables',
-        buyHandler: 'buyBreakPrestigeUpgrade',
         btnPrefix: 'breakPBuyableU',
         valPrefix: 'bpb',
         btnClass: 'breakPrestigeUpgradeButton',
@@ -995,14 +1190,13 @@ const UPGRADES_CONFIGS = {
         currencyI18n: 'currency_crystals',
         currencyFallback: 'crystals',
         upgrades: [
-            { sign: '+' }, { sign: '+', unit: '%' }, { sign: 'x' }, { sign: '/' }, { sign: '+' }
+            { id: 1, sign: '+' }, { id: 2, sign: '+', unit: '%' }, { id: 3, sign: 'x' }, { id: 4, sign: '/' }, { id: 5, sign: '+' }
         ]
     },
 
     // 8. Суперпрестиж: Singles Ряд 1
     breakPrestigeSingles1: {
         containerId: 'breakPSingles1',
-        buyHandler: 'BREAKPRESTIGE_SINGLE_UPGRADES.buy',
         btnPrefix: 'breakPSingleU',
         costPrefix: 'bps',
         btnClass: 'breakPrestigeUpgradeButton',
@@ -1016,10 +1210,9 @@ const UPGRADES_CONFIGS = {
         ]
     },
 
-    // 9. Суперпрестиж: Singles Ряд 2 (нумерация строго с 6!)
+    // 9. Суперпрестиж: Singles Ряд 2
     breakPrestigeSingles2: {
         containerId: 'breakPSingles2',
-        buyHandler: 'BREAKPRESTIGE_SINGLE_UPGRADES.buy',
         btnPrefix: 'breakPSingleU',
         costPrefix: 'bps',
         btnClass: 'breakPrestigeUpgradeButton',
@@ -1035,7 +1228,6 @@ const UPGRADES_CONFIGS = {
     // 10. Фортуна: Buyables
     fortuneBuyables: {
         containerId: 'fortuneBuyables',
-        buyHandler: 'FORTUNE_BUYABLE_UPGRADES.buy',
         btnPrefix: 'fortuneBuyableU',
         valPrefix: 'fbb',
         btnClass: 'fortuneUpgradeButton',
@@ -1043,14 +1235,15 @@ const UPGRADES_CONFIGS = {
         currencyI18n: 'currency_supercrystals',
         currencyFallback: 'supercrystals',
         upgrades: [
-            { sign: '+', unit: '%' }, { sign: '+', unit: '%' }, { sign: 'x' }
+            { id: 1, sign: '+', unit: '%' },
+            { id: 2, sign: '+', unit: '%' },
+            { id: 3, sign: 'x' }
         ]
     },
 
     // 11. Фортуна: Singles
     fortuneSingles: {
         containerId: 'fortuneSingles',
-        buyHandler: 'FORTUNE_SINGLE_UPGRADES.buy',
         btnPrefix: 'fortuneSingleU',
         costPrefix: 'fsb',
         btnClass: 'fortuneUpgradeButton',
@@ -1061,7 +1254,7 @@ const UPGRADES_CONFIGS = {
             { buyArg: 31 }, { buyArg: 32 }, { buyArg: 33 }
         ],
         customCardRender: (u, num) => `
-        <button id="fortuneSingleU${num}" onclick="FORTUNE_SINGLE_UPGRADES.buy(${u.buyArg})" class="upgrade fortuneUpgradeButton">
+        <button id="fortuneSingleU${num}" class="upgrade fortuneUpgradeButton">
             <ut data-i18n="fs_name_${u.buyArg}"></ut><br>
             <span data-i18n="fs_desc_${u.buyArg}"></span>
             <span id="fsb_req_cont_${u.buyArg}"><br>
@@ -1072,30 +1265,30 @@ const UPGRADES_CONFIGS = {
         </button>
         `
     },
+
+    // 12. Баланс: Buyables
     balanceBuyables: {
         containerId: 'balanceBuyables',
-        buyHandler: 'buyBalanceUpgrade',
         btnPrefix: 'balanceBuyableU',
-        valPrefix: 'bb',               // для bb1_amount, bb1_bulk
-        effPrefix: 'bal_b',            // для bal_b_eff_1
-        costPrefix: 'bal_b',           // для bal_b_cost_1
+        valPrefix: 'bb',
+        effPrefix: 'bal_b',
+        costPrefix: 'bal_b',
         btnClass: 'balanceUpgradeButton',
         i18nPrefix: 'bal_buy',
         currencyI18n: 'currency_neutral',
         currencyFallback: 'neutral',
         upgrades: [
-            { sign: '+', unit: '%' },
-            { sign: '-', unit: '%' },
-            { sign: '+', unit: '%' }
+            { id: 1, sign: '+', unit: '%' },
+            { id: 2, sign: '-', unit: '%' },
+            { id: 3, sign: '+', unit: '%' }
         ]
     },
 
-        // Одиночные улучшения Баланса
+    // 13. Баланс: Singles
     balanceSingles: {
         containerId: 'balanceSingles',
-        buyHandler: 'BALANCE_SINGLE_UPGRADES.buy',
         btnPrefix: 'balanceSingleU',
-        costPrefix: 'bal_s',           // для bal_s_cost_11, bal_s_req_cont_11
+        costPrefix: 'bal_s',
         btnClass: 'balanceUpgradeButton',
         i18nPrefix: 'bal_sin',
         currencyI18n: 'currency_neutral',
@@ -1106,7 +1299,7 @@ const UPGRADES_CONFIGS = {
             { buyArg: 31 }, { buyArg: 32 }, { buyArg: 33 }
         ],
         customCardRender: (u, num) => `
-            <button onclick="BALANCE_SINGLE_UPGRADES.buy(${u.buyArg})" id="balanceSingleU${num}" class="upgrade balanceUpgradeButton">
+            <button id="balanceSingleU${num}" class="upgrade balanceUpgradeButton">
             <ut data-i18n="bal_sin_name_${u.buyArg}"></ut><br>
             <span data-i18n="bal_sin_desc_${u.buyArg}"></span>
             <span id="bal_s_req_cont_${u.buyArg}">
@@ -1117,9 +1310,9 @@ const UPGRADES_CONFIGS = {
             </button>
         `
     },
+
     reflashSingles: {
         containerId: 'reflashSingles',
-        buyHandler: 'REFLASH_SINGLES_UPGRADES.buy',
         btnPrefix: 'rSingleU',
         costPrefix: 'rSingleU',
         btnClass: 'reflashUpgradeButton',
@@ -1128,15 +1321,15 @@ const UPGRADES_CONFIGS = {
             { buyArg: 11, sign: 'x' },
             { buyArg: 12, sign: 'x' },
             { buyArg: 13, sign: 'x' },
-            { buyArg: 21, sign: '^' },
+            { buyArg: 21, sign: 'x' },
             { buyArg: 22, sign: '^' },
             { buyArg: 23, sign: '^' }
         ],
         customCardRender: (u, num) => `
-            <button onclick="REFLASH_SINGLES_UPGRADES.buy(${u.buyArg})" id="rSingleU${num}" class="upgrade reflashUpgradeButton">
+            <button id="rSingleU${num}" class="upgrade reflashUpgradeButton">
             <ut data-i18n="upg_ref_s${num}_name"></ut><br>
             <span data-i18n="upg_ref_s${num}_desc"></span><br>
-            <span id="rSingleU${num}_eff_cont" style="display: none;">
+            <span id="rSingleU${num}_eff_cont">
                 <span data-i18n="word_currently">Currently:</span> ${u.sign}<span id="rSingleU${num}_effect">0</span><br>
             </span>
             <span id="rSingleU${num}_cost_cont">
@@ -1149,7 +1342,6 @@ const UPGRADES_CONFIGS = {
     },
     reflashBuyables: {
         containerId: 'reflashBuyables',
-        buyHandler: 'REFLASH_BUYABLE_UPGRADES.buy',
         btnPrefix: 'rBuyableU',
         valPrefix: 'rBuyableU',
         btnClass: 'reflashUpgradeButton',
@@ -1158,7 +1350,7 @@ const UPGRADES_CONFIGS = {
             { id: 1, sign: 'x' }
         ],
         customCardRender: (u, num) => `
-            <button onclick="REFLASH_BUYABLE_UPGRADES.buy(${num})" id="rBuyableU${num}" class="upgrade reflashUpgradeButton">
+            <button id="rBuyableU${num}" class="upgrade reflashUpgradeButton">
             <ut data-i18n="upg_ref_b${num}_name"></ut> 
             (<span id="rBuyableU${num}_amount">0</span>)<br>
             <span data-i18n="upg_ref_b${num}_desc"></span><br>
@@ -1199,13 +1391,312 @@ function initDynamicUpgradesUI() {
     // Обработчики кликов для монет (так как они без инлайнового onclick)
     if (typeof COIN_BUYABLE_UPGRADES !== 'undefined') {
         COIN_BUYABLE_UPGRADES._keys.forEach(id => {
-        document.getElementById(`buyableU${id}`)?.addEventListener('click', () => buyUpgrade(id));
+            const btn = document.getElementById(`buyableU${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => buyUpgrade('coinBuyable', id));
+            }
         });
     }
+
+    // === 2. ЕДИНИЧНЫЕ УЛУЧШЕНИЯ МОНЕТ (singleU1 - singleU10) ===
     if (typeof COIN_SINGLE_UPGRADES !== 'undefined') {
         COIN_SINGLE_UPGRADES._keys.forEach((id, index) => {
-        document.getElementById(`singleU${index + 1}`)?.addEventListener('click', () => buySingleUpgrade(id));
+            const btn = document.getElementById(`singleU${index + 1}`);
+            if (btn) {
+                btn.addEventListener('click', () => buyUpgrade('coinSingle', id));
+            }
         });
+    }
+
+    // === 3. ПОКУПАЕМЫЕ УЛУЧШЕНИЯ ПРЕСТИЖА (pBuyableU1) ===
+    const pBuyableBtn = document.getElementById('pBuyableU1');
+    if (pBuyableBtn) {
+        pBuyableBtn.removeAttribute('onclick'); // Очищаем инлайн onclick из HTML если остался
+        pBuyableBtn.addEventListener('click', () => PRESTIGE_BUYABLE_UPGRADES.buy(1));
+    }
+
+    // === 4. ЕДИНИЧНЫЕ УЛУЧШЕНИЯ ПРЕСТИЖА (pSingleU1 - pSingleU16) ===
+    if (typeof PRESTIGE_SINGLE_UPGRADES !== 'undefined') {
+        PRESTIGE_SINGLE_UPGRADES._keys.forEach((id, index) => {
+            const btn = document.getElementById(`pSingleU${index + 1}`);
+            if (btn) {
+                btn.addEventListener('click', () => PRESTIGE_SINGLE_UPGRADES.buy(id));
+            }
+        });
+    }
+
+    // === 5. ПОКУПАЕМЫЕ УЛУЧШЕНИЯ ОСКОЛКОВ (shBuyableU1 - shBuyableU3) ===
+    if (typeof SHARD_BUYABLE_UPGRADES !== 'undefined') {
+        SHARD_BUYABLE_UPGRADES._keys.forEach(id => {
+            const btn = document.getElementById(`shBuyableU${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => buyUpgrade('shard', id));
+            }
+        });
+    }
+
+    // === 6. ЕДИНИЧНЫЕ УЛУЧШЕНИЯ ОСКОЛКОВ (shSingleU1 - shSingleU6) ===
+    if (typeof SHARD_SINGLE_UPGRADES !== 'undefined') {
+        SHARD_SINGLE_UPGRADES._keys.forEach((id, index) => {
+            const btn = document.getElementById(`shSingleU${index + 1}`);
+            if (btn) {
+                btn.addEventListener('click', () => SHARD_SINGLE_UPGRADES.buy(id));
+            }
+        });
+    }
+
+    // === 7. ЕДИНИЧНЫЕ УЛУЧШЕНИЯ СУПЕРКРИСТАЛЛОВ (sCSingleU1 - sCSingleU9) ===
+    if (typeof SUPERCRYSTAL_UPGRADES !== 'undefined') {
+        SUPERCRYSTAL_UPGRADES._keys.forEach((id, index) => {
+            const btn = document.getElementById(`sCSingleU${index + 1}`);
+            if (btn) {
+                btn.addEventListener('click', () => SUPERCRYSTAL_UPGRADES.buy(id));
+            }
+        });
+    }
+
+    // === 8. КНОПКИ ДЕЙСТВИЙ (Опт осколков, сброс суперкристаллов, окно разбития) ===
+    const maxBuyShardsBtn = document.getElementById('maxBuyShards');
+    if (maxBuyShardsBtn) {
+        maxBuyShardsBtn.removeAttribute('onclick');
+        maxBuyShardsBtn.addEventListener('click', maxBuyAllShards);
+    }
+
+    const respecSCBtn = document.getElementById('respecSuperCrystalSingle');
+    if (respecSCBtn) {
+        respecSCBtn.removeAttribute('onclick');
+        respecSCBtn.addEventListener('click', respecSuperCrystalSingles);
+    }
+
+    const breakCrystalBtn = document.getElementById('doBreakCrystal');
+    if (breakCrystalBtn) {
+        breakCrystalBtn.removeAttribute('onclick');
+        breakCrystalBtn.addEventListener('click', () => openWindow('break', true));
+    }
+
+    // === 9. МИНЕРАЛЫ (СОЗДАНИЕ МИНЕРАЛОВ 1-4) ===
+    if (typeof MINERALS !== 'undefined') {
+        MINERALS._keys.forEach(id => {
+            const btn = document.getElementById(`mineral${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => createMineral(id));
+            }
+        });
+    }
+
+    // Кнопки управления рунами и минералами
+    const genRuneBtn = document.getElementById('generateRunes');
+    if (genRuneBtn) {
+        genRuneBtn.removeAttribute('onclick');
+        genRuneBtn.addEventListener('click', () => generateRune(1));
+    }
+
+    const genRuneMaxBtn = document.getElementById('generateRunesMax');
+    if (genRuneMaxBtn) {
+        genRuneMaxBtn.removeAttribute('onclick');
+        genRuneMaxBtn.addEventListener('click', () => generateRune(999));
+    }
+
+    const respecMineralsBtn = document.getElementById('respecMineralsButton');
+    if (respecMineralsBtn) {
+        respecMineralsBtn.removeAttribute('onclick');
+        respecMineralsBtn.addEventListener('click', respecMinerals);
+    }
+
+    // === 10. РАЗЛОМ ПРЕСТИЖА: ПОКУПАЕМЫЕ УЛУЧШЕНИЯ (breakPBuyableU1 - breakPBuyableU5) ===
+    if (typeof BREAKPRESTIGE_BUYABLE_UPGRADES !== 'undefined') {
+        BREAKPRESTIGE_BUYABLE_UPGRADES._keys.forEach(id => {
+            const btn = document.getElementById(`breakPBuyableU${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => buyUpgrade('breakPrestige', id));
+            }
+        });
+    }
+
+    // === 11. РАЗЛОМ ПРЕСТИЖА: ЕДИНИЧНЫЕ УЛУЧШЕНИЯ (breakPSingleU1 - breakPSingleU9 и Супермолот) ===
+    if (typeof BREAKPRESTIGE_SINGLE_UPGRADES !== 'undefined') {
+        // Первые 9 единичных улучшений
+        const bpSingleIds = [11, 12, 13, 14, 15, 21, 22, 23, 24];
+        bpSingleIds.forEach((id, index) => {
+            const btn = document.getElementById(`breakPSingleU${index + 1}`);
+            if (btn) {
+                btn.addEventListener('click', () => BREAKPRESTIGE_SINGLE_UPGRADES.buy(id));
+            }
+        });
+
+        // 25-й сингл (Супермолот - breakPSingleU10)
+        const hammerBtn = document.getElementById('breakPSingleU10');
+        if (hammerBtn) {
+            hammerBtn.removeAttribute('onclick');
+            hammerBtn.addEventListener('click', () => BREAKPRESTIGE_SINGLE_UPGRADES.buy(25));
+        }
+    }
+
+    // Кнопка «Купить все» Разлома Престижа
+    const maxBuyBreakPrestigeBtn = document.getElementById('maxBuyBreakPrestige');
+    if (maxBuyBreakPrestigeBtn) {
+        maxBuyBreakPrestigeBtn.removeAttribute('onclick');
+        maxBuyBreakPrestigeBtn.addEventListener('click', maxBuyAllBreakPrestige);
+    }
+
+    // === 12. ФОРТУНА: ПОКУПАЕМЫЕ УЛУЧШЕНИЯ (fortuneBuyableU1 - fortuneBuyableU3) ===
+    if (typeof FORTUNE_BUYABLE_UPGRADES !== 'undefined') {
+        FORTUNE_BUYABLE_UPGRADES._keys.forEach(id => {
+            const btn = document.getElementById(`fortuneBuyableU${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => FORTUNE_BUYABLE_UPGRADES.buy(id));
+            }
+        });
+    }
+
+    // === 13. ФОРТУНА: ЕДИНИЧНЫЕ УЛУЧШЕНИЯ (fortuneSingleU1 - fortuneSingleU9) ===
+    if (typeof FORTUNE_SINGLE_UPGRADES !== 'undefined') {
+        const fortuneSingleIds = [11, 12, 13, 21, 22, 23, 31, 32, 33];
+        fortuneSingleIds.forEach((id, index) => {
+            const btn = document.getElementById(`fortuneSingleU${index + 1}`);
+            if (btn) {
+                btn.addEventListener('click', () => FORTUNE_SINGLE_UPGRADES.buy(id));
+            }
+        });
+    }
+
+    // Кнопки действий Фортуны
+    const coinConvertBtn = document.getElementById('coinConvert')?.parentElement;
+    if (coinConvertBtn) {
+        coinConvertBtn.removeAttribute('onclick');
+        coinConvertBtn.addEventListener('click', () => convertToFortuneTokens('coin'));
+    }
+
+    const crystalConvertBtn = document.getElementById('crystalConvert')?.parentElement;
+    if (crystalConvertBtn) {
+        crystalConvertBtn.removeAttribute('onclick');
+        crystalConvertBtn.addEventListener('click', () => convertToFortuneTokens('crystal'));
+    }
+
+    const activateBoostBtn = document.getElementById('activateFortuneBoostBtn');
+    if (activateBoostBtn) {
+        activateBoostBtn.removeAttribute('onclick');
+        activateBoostBtn.addEventListener('click', () => FORTUNE_BOOSTS.activateTheBoost());
+    }
+
+    const respecBoostBtn = document.getElementById('respecFortuneBoostBtn');
+    if (respecBoostBtn) {
+        respecBoostBtn.removeAttribute('onclick');
+        respecBoostBtn.addEventListener('click', () => FORTUNE_BOOSTS.respec());
+    }
+
+    const respecFortuneBuyablesBtn = document.getElementById('respecFortuneBuyables');
+    if (respecFortuneBuyablesBtn) {
+        respecFortuneBuyablesBtn.removeAttribute('onclick');
+        respecFortuneBuyablesBtn.addEventListener('click', () => FORTUNE_BUYABLE_UPGRADES.respec());
+    }
+
+    // === 14. БАЛАНС: ПОКУПАЕМЫЕ УЛУЧШЕНИЯ (balanceBuyableU1 - balanceBuyableU3) ===
+    if (typeof BALANCE_BUYABLE_UPGRADES !== 'undefined') {
+        BALANCE_BUYABLE_UPGRADES._keys.forEach(id => {
+            const btn = document.getElementById(`balanceBuyableU${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => buyUpgrade('balance', id));
+            }
+        });
+    }
+
+    // === 15. БАЛАНС: ЕДИНИЧНЫЕ УЛУЧШЕНИЯ (balanceSingleU1 - balanceSingleU9) ===
+    if (typeof BALANCE_SINGLE_UPGRADES !== 'undefined') {
+        const balanceSingleIds = [11, 12, 13, 21, 22, 23, 31, 32, 33];
+        balanceSingleIds.forEach((id, index) => {
+            const btn = document.getElementById(`balanceSingleU${index + 1}`);
+            if (btn) {
+                btn.addEventListener('click', () => BALANCE_SINGLE_UPGRADES.buy(id));
+            }
+        });
+    }
+
+    // Кнопки действий Баланса
+    const convertPlusBtn = document.getElementById('convertToPlusCoinBtn');
+    if (convertPlusBtn) {
+        convertPlusBtn.removeAttribute('onclick');
+        convertPlusBtn.addEventListener('click', () => exchangeFortuneTokensToBalance('plus'));
+    }
+
+    const convertMinusBtn = document.getElementById('convertToMinusCoinBtn');
+    if (convertMinusBtn) {
+        convertMinusBtn.removeAttribute('onclick');
+        convertMinusBtn.addEventListener('click', () => exchangeFortuneTokensToBalance('minus'));
+    }
+
+    const respecBalanceBtn = document.getElementById('respecBalance');
+    if (respecBalanceBtn) {
+        respecBalanceBtn.removeAttribute('onclick');
+        respecBalanceBtn.addEventListener('click', () => BALANCE.respec());
+    }
+
+    const maxBuyBalanceBtn = document.getElementById('maxBuyBalance');
+    if (maxBuyBalanceBtn) {
+        maxBuyBalanceBtn.removeAttribute('onclick');
+        maxBuyBalanceBtn.addEventListener('click', maxBuyAllBalance);
+    }
+
+    // === 16. ПЕРЕПРОШИВАНИЕ: ПОКУПАЕМЫЕ УЛУЧШЕНИЯ (rBuyableU1) ===
+    if (typeof REFLASH_BUYABLE_UPGRADES !== 'undefined') {
+        REFLASH_BUYABLE_UPGRADES._keys.forEach(id => {
+            const btn = document.getElementById(`rBuyableU${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => REFLASH_BUYABLE_UPGRADES.buy(id));
+            }
+        });
+    }
+
+    // === 17. ПЕРЕПРОШИВАНИЕ: ЕДИНИЧНЫЕ УЛУЧШЕНИЯ (rSingleU1 - rSingleU6) ===
+    if (typeof REFLASH_SINGLES_UPGRADES !== 'undefined') {
+        const reflashSingleIds = [11, 12, 13, 21, 22, 23];
+        reflashSingleIds.forEach((id, index) => {
+            const btn = document.getElementById(`rSingleU${index + 1}`);
+            if (btn) {
+                btn.addEventListener('click', () => REFLASH_SINGLES_UPGRADES.buy(id));
+            }
+        });
+    }
+
+    // === 18. АКСЕЛЕРАТОР: ЦЕНТРАЛЬНЫЕ КНОПКИ (acceleratorU5 и acceleratorU5_1) ===
+    const acc5Btn = document.getElementById('acceleratorU5');
+    if (acc5Btn) {
+        acc5Btn.removeAttribute('onclick');
+        acc5Btn.addEventListener('click', () => ACCELERATOR.buy(5));
+    }
+
+    const acc5AltBtn = document.getElementById('acceleratorU5_1');
+    if (acc5AltBtn) {
+        acc5AltBtn.removeAttribute('onclick');
+        acc5AltBtn.addEventListener('click', () => ACCELERATOR.buy(5));
+    }
+
+    // === 19. АЛГОРИТМИЧЕСКОЕ ДРЕВО (Кнопки управления и пресеты) ===
+    const exportTreeBtn = document.getElementById('exportTreeBtn');
+    if (exportTreeBtn) {
+        exportTreeBtn.removeAttribute('onclick');
+        exportTreeBtn.addEventListener('click', exportTree);
+    }
+
+    const respecTreeBtn = document.getElementById('respecTree');
+    if (respecTreeBtn) {
+        respecTreeBtn.removeAttribute('onclick');
+        respecTreeBtn.addEventListener('click', respecTree);
+    }
+
+    const importTreeBtn = document.getElementById('importTreeBtn');
+    if (importTreeBtn) {
+        importTreeBtn.removeAttribute('onclick');
+        importTreeBtn.addEventListener('click', importTree);
+    }
+
+    // Пресеты древа 1-6
+    for (let p = 1; p <= 6; p++) {
+        const presetBtn = document.getElementById(`presetBtn_${p}`);
+        if (presetBtn) {
+            presetBtn.removeAttribute('onclick');
+            presetBtn.addEventListener('click', () => openWindow('presetEditor', true, p));
+        }
     }
 }
 
@@ -1290,7 +1781,7 @@ function initChallengesUI() {
                 <span class="text little grey" data-i18n="challengeGoal"></span>
                 <button onclick="startChallenge(${id})" class="challengeStart tab text average" id="challenge${id}Start">Start</button>
                 <span class="text little grey">
-                    <span data-i18n="c_rew_${id}"></span><span id="c${id}_effect">1</span>
+                    <span data-i18n="c_rew_${id}"></span><span data-i18n="challengeReward${id}" id="c${id}_effect">1</span>
                 </span>
             </div>
         </div>
@@ -1305,14 +1796,14 @@ function initChallengesUI() {
         const ids = [pairIndex * 2 + 1, pairIndex * 2 + 2];
 
         const cardsHtml = ids.map(id => `
-            <div class="container challenge prestige">
+            <div class="container challenge prestigeChallenge">
                 <p class="text bold big" data-i18n="challengePTitle_${id}">Challenge ${id}</p>
                 <span class="text little grey" data-i18n="challengePConditionText${id}"></span>
                 <div class="challenge-bottom-bar">
-                    <span class="text little grey" data-i18n="cp_goal"></span>
-                    <button onclick="startChallenge(${id})" class="challengeStart tab text average" id="pChallenge${id}Start">Start</button>
+                    <span class="text little grey"><span data-i18n="cp_goal"></span> ${formatNumber(PRESTIGE_CHALLENGE.goals[id])} <span data-i18n="currency_acoins"></span></span>
+                    <button onclick="startPChallenge(${id})" class="challengeStart tab text average" id="pChallenge${id}Start">Start</button>
                     <span class="text little grey">
-                        <span data-i18n="c_rew_${id}"></span><span id="c${id}_effect">1</span>
+                        <span data-i18n="cp_rew_${id}"></span><span id="cp${id}_effect" data-i18n="challengePReward${id}"></span>
                     </span>
                 </div>
             </div>
@@ -1345,7 +1836,7 @@ const AUTOMATION_ROWS = [
       cbSuffix: 'Upgrade',
       extraInterval: ` | <span data-i18n="bulkBuyDesc_prefix">Bulk:</span> x<span id="auto_buyable_bulk">1</span>`,
       extra: `
-        <button onclick="increaseBulkBuy('buyable')" id="increaseBulkBuyButton" class="automationUpgrade2" style="display: none; align-items: center">
+        <button onclick="increaseBulkBuy('buyable')" id="increaseBulkBuyButton" class="automationUpgrade2 text small" style="display: none; align-items: center">
           <span data-i18n="increaseBulk_1">Increase bulk buy by x2</span><br>
           <span data-i18n="word_cost">Cost:</span> <span id="auto_bulk_cost">0</span> <span data-i18n="currency_crystals">crystals</span>
         </button>`
@@ -1353,7 +1844,7 @@ const AUTOMATION_ROWS = [
     { 
       type: 'umultiplier',
       extra: `
-        <div id="umultiIntervalDiv" style="display:none; flex-direction: column; align-items: center">
+        <div id="umultiIntervalDiv" class="text sub" style="display:none; flex-direction: column; align-items: center">
           <span id="autoUmultiInterval" data-i18n="intervalText">Interval in X seconds</span>
           <input type="text" id="autoUmultiInput" class="prestigeInput">
         </div>`
@@ -1361,7 +1852,7 @@ const AUTOMATION_ROWS = [
     { 
       type: 'upower',
       extra: `
-        <div id="upowerIntervalDiv" style="display:none; flex-direction: column; align-items: center">
+        <div id="upowerIntervalDiv" class="text sub" style="display:none; flex-direction: column; align-items: center">
           <span id="autoUpowerInterval" style="margin-bottom: 2px" data-i18n="intervalText">Interval in X seconds</span>
           <input type="text" id="autoUpowerInput" class="prestigeInput">
           <span id="autoUpowerInterval2" style="margin-top: 3px; margin-bottom: 2px" data-i18n="requirementText">Reset at X U-multipliers</span>
@@ -1374,7 +1865,7 @@ const AUTOMATION_ROWS = [
     { 
       type: 'prestige',
       extra: `
-        <div id="prestigeModeDiv" style="display:none; flex-direction: column">
+        <div id="prestigeModeDiv" class="automationMode" style="display:none; flex-direction: column">
           <button onclick="changePrestigeMode()" id="autoPrestigeMode">Mode: time</button>
           <input type="text" id="autoPrestigeInput" class="prestigeInput">
         </div>`
@@ -1383,7 +1874,7 @@ const AUTOMATION_ROWS = [
       type: 'uadder', 
       perc: 33,
       extra: `
-        <div id="uadderIntervalDiv" style="display:none; flex-direction: column; align-items: center">
+        <div id="uadderIntervalDiv" class="text sub" style="display:none; flex-direction: column; align-items: center">
           <span id="autoUadderInterval" style="margin-bottom: 2px" data-i18n="intervalText">Interval in X seconds</span>
           <input type="text" id="autoUadderInput" class="prestigeInput">
           <span id="autoUadderInterval2" style="margin-top: 3px; margin-bottom: 2px" data-i18n="requirementText2">Reset at X U-powers</span>
@@ -1394,7 +1885,7 @@ const AUTOMATION_ROWS = [
       type: 'ureducer', 
       perc: 33,
       extra: `
-        <div id="ureducerIntervalDiv" style="display:none; flex-direction: column; align-items: center">
+        <div id="ureducerIntervalDiv" class="text sub" style="display:none; flex-direction: column; align-items: center">
           <span id="autoUreducerInterval" style="margin-bottom: 2px" data-i18n="intervalText">Interval in X seconds</span>
           <input type="text" id="autoUreducerInput" class="prestigeInput">
           <span id="autoUreducerInterval2" style="margin-top: 3px; margin-bottom: 2px" data-i18n="requirementText3">Reset at X U-powers</span>
@@ -1480,18 +1971,19 @@ function initMineralsUI() {
   const container = document.getElementById('mineralsDiv');
   if (!container) return;
 
+  // 1. Генерируем разметку без инлайнового onclick
   container.innerHTML = MINERALS_CONFIG.map(m => {
     const id = m.id;
     const cIdAttr = m.containerId ? `id="${m.containerId}"` : '';
 
-    const effectsHtml = m.effects.map((eff, idx) => `
+    const effectsHtml = m.effects.map(eff => `
       ${eff.sign}<span id="min${id}_e${eff.valId}">1</span> 
       <span data-i18n="${eff.descKey}"></span><br>
     `).join('');
 
     return `
       <div class="text mineralContainer" ${cIdAttr}>
-        <button onclick="createMineral(${id})" id="mineral${id}" class="mineral icon"></button>
+        <button id="mineral${id}" class="mineral icon"></button>
         
         <div id="tooltip-mineral${id}" class="tooltip" role="tooltip">
           <span class="tooltipShop">
@@ -1511,6 +2003,14 @@ function initMineralsUI() {
       </div>
     `;
   }).join('');
+
+  // 2. Сразу после вставки в DOM привязываем клики через addEventListener
+  for (let id = 1; id <= 4; id++) {
+    const btn = document.getElementById(`mineral${id}`);
+    if (btn) {
+      btn.addEventListener('click', () => createMineral(id));
+    }
+  }
 }
 
 const FORTUNE_BOOSTS_CONFIG = [
@@ -1568,7 +2068,7 @@ function initAcceleratorUI() {
   if (!container) return;
 
   container.innerHTML = ACCELERATOR_UPGRADES_CONFIG.map(u => `
-    <button id="acceleratorU${u.id}" class="acceleratorUpgrade" onclick="ACCELERATOR.buy(${u.id})">
+    <button id="acceleratorU${u.id}" class="acceleratorUpgrade">
       <img src="assets/images/icons/svg/accelerator/${u.icon}" alt="">
       <span data-i18n="upg_ref_acc${u.id}_name"></span>
     </button>
@@ -1584,6 +2084,14 @@ function initAcceleratorUI() {
       <div class="arrow" data-popper-arrow></div>
     </div>
   `).join('');
+
+  // Навешиваем слушатели сразу после генерации
+  for (let id = 1; id <= 4; id++) {
+    const btn = document.getElementById(`acceleratorU${id}`);
+    if (btn) {
+      btn.addEventListener('click', () => ACCELERATOR.buy(id));
+    }
+  }
 }
 
 const COMPUTER_COMPONENTS_CONFIG = [
@@ -1600,20 +2108,17 @@ function initComputerUI() {
 
   container.innerHTML = COMPUTER_COMPONENTS_CONFIG.map(c => {
     const id = c.id;
-
-    // Спец-спаны валюты эффекта для 4 и 5 компонентов
     const cur1 = c.hasCurrencySpans ? `<span id="computerComponentEffect${id}_currency_1"></span>` : '';
     const cur2 = c.hasCurrencySpans ? `<span id="computerComponentEffect${id}_currency_2"></span>` : '';
 
-    // Блок потребления ватт
     const usageHtml = `
       <span data-i18n="wattUsage">Currently:</span> 
       <span class="computerComponentUsage">0</span> <span data-i18n="wattUsage2">W</span> => 
       <span class="computerComponentUsage_next">0</span> <span data-i18n="wattUsage2">W</span><br>
-      `
+    `
 
     return `
-      <div class="computerComponentContainer" id="computerComponent${id}" onclick="COMPUTER.buy(${id})">
+      <div class="computerComponentContainer" id="computerComponent${id}">
         <div class="computerComponentImage icon">
           <img src="assets/images/icons/computer/${c.folder}/1.png" alt="">
         </div>
@@ -1639,10 +2144,19 @@ function initComputerUI() {
         <span class="computerComponentEffect">0</span> ${cur1} => 
         <span class="computerComponentEffect_next">0</span> ${cur2}<br>
         ${usageHtml}
+        <span data-i18n="computerMaxLevel" class="computerMaxLevel">0</span>
         <div class="arrow" data-popper-arrow></div>
       </div>
     `;
   }).join('');
+
+  // Слушатели для компонентов Компьютера (1-5)
+  for (let id = 1; id <= 5; id++) {
+    const card = document.getElementById(`computerComponent${id}`);
+    if (card) {
+      card.addEventListener('click', () => COMPUTER.buy(id));
+    }
+  }
 }
 
 const AUTOMECHANISMS_CONFIG_1 = Array.from({ length: 10 }, (_, i) => ({
@@ -1723,6 +2237,151 @@ function renderAutoMechanismsList(containerId, list) {
 function initAutoMechanismsUI() {
   renderAutoMechanismsList('autoMechanisms1', AUTOMECHANISMS_CONFIG_1);
   renderAutoMechanismsList('autoMechanisms2', AUTOMECHANISMS_CONFIG_2);
+
+  document.querySelectorAll('.automechanismCheckbox').forEach((checkbox, index) => {
+    checkbox.addEventListener('change', function() {
+        let clickedIndex = index+1; 
+        AUTOMECHANISMS.run(clickedIndex);
+    });
+  });
+
+  const mech = player.automation.mechanism_conditions;
+
+  bindBlur('autoBPCInput', val => {
+      mech[12].presets[mech[12].preset][0] = val;
+  });
+  bindBlur('autoBMCInput', val => {
+      mech[12].presets[mech[12].preset][1] = val;
+  });
+
+  bindBlur('autoFortuneBoostsInput', val => {
+      mech[13].tokens = val;
+  });
+
+  const prestigeCounters = [
+      { id: 'autoBCPrestigesInput', mechId: 12 },
+      { id: 'autoMineralsPrestigesInput', mechId: 14 },
+      { id: 'autoItemsPrestigesInput', mechId: 15 }
+  ];
+
+  prestigeCounters.forEach(({ id, mechId }) => {
+      bindBlur(id, val => {
+          mech[mechId].change_preset_per_x_prestiges = val;
+          mech[mechId].cppxp_diff = val;
+      });
+  });
+
+  for (let i = 1; i <= 4; i++) {
+      bindBlur(`mineralInput${i}`, val => {
+          mech[14].presets[mech[14].preset].amount_to_buy[i] = val;
+      });
+  }
+
+  for (let i = 1; i <= 6; i++) {
+      bindBlur(`itemInput${i}`, val => {
+          mech[15].presets[mech[15].preset].amount_to_buy[i] = val;
+      });
+  }
+
+  const respecCheckbox = document.getElementById('respecItemsCheckbox');
+  if (respecCheckbox) {
+      respecCheckbox.addEventListener('change', function() {
+          mech[15].respec_after_changing_preset = this.checked;
+      });
+  }
+
+  const baseSortableConfig = {
+      animation: 150,
+      delay: 100,
+      delayOnTouchOnly: true,
+      touchStartThreshold: 5
+  };
+
+  const mineralSortableConfig = {
+      ...baseSortableConfig,
+      group: 'mineralsGroup',
+      onEnd: () => updateMineralOrderArray()
+  };
+
+  const itemSortableConfig = {
+      ...baseSortableConfig,
+      group: 'itemsGroup',
+      onEnd: () => updateItemOrderArray()
+  };
+
+  const orderCont = document.getElementById('orderContainer');
+  const poolCont = document.getElementById('poolContainer');
+  if (orderCont && poolCont) {
+      new Sortable(orderCont, mineralSortableConfig);
+      new Sortable(poolCont, mineralSortableConfig);
+  }
+
+  const itemOrderCont = document.getElementById('itemOrderContainer');
+  const itemPoolCont = document.getElementById('itemPoolContainer');
+  if (itemOrderCont && itemPoolCont) {
+      new Sortable(itemOrderCont, itemSortableConfig);
+      new Sortable(itemPoolCont, itemSortableConfig);
+  }
+}
+
+function bindBlur(id, handler) {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener("blur", () => handler(parseFloat(el.value) || 0));
+    }
+}
+
+function updateMineralOrderArray() {
+    const orderContainer = document.getElementById('orderContainer');
+    const items = orderContainer.querySelectorAll('.mineral-item');
+    
+    // Превращаем элементы в массив чисел по их data-id
+    const mineralOrderArray = Array.from(items).map(item => {
+        return parseInt(item.getAttribute('data-id'));
+    });
+
+    let preset = player.automation.mechanism_conditions[14].preset
+    player.automation.mechanism_conditions[14].presets[preset].order = mineralOrderArray 
+}
+function updateItemOrderArray() {
+    const orderContainer = document.getElementById('itemOrderContainer');
+    const items = orderContainer.querySelectorAll('.item-item');
+    
+    // Превращаем элементы в массив чисел по их data-id
+    const itemOrderArray = Array.from(items).map(item => {
+        return parseInt(item.getAttribute('data-item-id'));
+    });
+
+    let preset = player.automation.mechanism_conditions[15].preset
+    player.automation.mechanism_conditions[15].presets[preset].order = itemOrderArray 
+}
+
+function initDoubleTapTransfer() {
+    const orderContainer = document.getElementById('orderContainer');
+    const poolContainer = document.getElementById('poolContainer');
+    const orderContainer2 = document.getElementById('itemOrderContainer');
+    const poolContainer2 = document.getElementById('itemPoolContainer');
+
+    document.addEventListener('dblclick', (e) => {
+        const mineral = e.target.closest('.mineral-item');
+        if (mineral && orderContainer && poolContainer) {
+            const target = mineral.parentElement === poolContainer ? orderContainer : poolContainer;
+            target.appendChild(mineral);
+            updateMineralOrderArray();
+            return;
+        }
+
+        const item = e.target.closest('.item-item');
+        if (item && orderContainer2 && poolContainer2) {
+            const target = item.parentElement === poolContainer2 ? orderContainer2 : poolContainer2;
+            target.appendChild(item);
+            updateItemOrderArray();
+        }
+    });
+      // Запуск всех автомеханизмов
+    if (typeof AUTOMECHANISMS !== 'undefined' && AUTOMECHANISMS.run_all) {
+        AUTOMECHANISMS.run_all();
+    }
 }
 
 function makeConsoleDraggable() {
@@ -1844,7 +2503,7 @@ function initShardAchievementsUI() {
           <span data-i18n="word_cost">Cost:</span> 1 <span data-i18n="currency_supercrystals">supercrystal</span>
         </button>
 
-        <div id="shardAchBarDiv${gid}" class="shardAchBarRow row" style="display: none; width: 100%; justify-content: center; gap: 15px;">
+        <div id="shardAchBarDiv${gid}" class="shardAchBarRow" style="display: none; width: 100%; justify-content: center; gap: 15px;">
           ${barsHtml}
         </div>
       </div>
@@ -1853,75 +2512,139 @@ function initShardAchievementsUI() {
 }
 
 const SUPERSHOP_ITEMS_CONFIG = {
-    // 1. BUYABLES
+    // 1. ПОКУПАЕМЫЕ (BUYABLES)
     buyables: {
         type: 'buyable',
         top: [
-        // Page 1
+            // Страница 1 (Верх)
             [
-                { id: 1, max: 100, page: 1 },
-                { id: 2, max: 100, page: 1 },
-                { id: 3, max: 100, page: 1 },
-                { id: 4, max: 100, page: 1, unlock: 'shop_unlock_post_prestige' },
-                { id: 16, max: 100, page: 1, unlock: 'shop_unlock_post_prestige' },
-                { id: 5, max: 50, page: 1, unlock: 'shop_unlock_post_shards' }
+                { 
+                  id: 1, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', 
+                  hprefix: 'x', hsuffix: '', hmode: 'boost' },
+                { 
+                  id: 2, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', 
+                  hprefix: 'x', hsuffix: '', hmode: 'boost' },
+                { 
+                  id: 3, max() {  return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', 
+                  hprefix: 'x', hsuffix: '', hmode: 'boost' },
+                { 
+                  id: 4, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_prestige', 
+                  hprefix: '+', hsuffix: '%', hmode: 'percent' },
+                { 
+                  id: 16, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_prestige', 
+                  hprefix: '-', hsuffix: '%', hmode: 'power' },
+                { 
+                  id: 5, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_shards', 
+                  hprefix: '-', hsuffix: '', hmode: 'boost' }
             ],
-        // Page 2
+            // Страница 2 (Верх)
             [
-                { id: 10, max: 100, page: 2, unlock: 'shop_unlock_post_reflash' },
-                { id: 11, max: 100, page: 2, unlock: 'shop_unlock_post_reflash' },
-                { id: 12, max: 100, page: 2, sign: '', unlock: 'shop_unlock_post_computer' },
-                { id: 13, max: 25, page: 2, unlock: 'shop_unlock_post_computer' },
-                { id: 14, max: 50, page: 2, unlock: 'shop_unlock_post_computer' },
-                { id: 15, max: 10, page: 2, unlock: 'shop_unlock_post_computer' }
+                { 
+                  id: 10, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_reflash', 
+                  hprefix: '+', hsuffix: '', hmode: 'number' },
+                { 
+                  id: 11, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_reflash', 
+                  hprefix: '+', hsuffix: '%', hmode: 'power' },
+                { 
+                  id: 12, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '-', suffix: '', mode: 'boost', sign: '', unlock: 'shop_unlock_post_computer', 
+                  hprefix: '/', hsuffix: '', hmode: 'boost' },
+                { 
+                  id: 13, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_computer', 
+                  hprefix: '+', hsuffix: '%', hmode: 'percent' },
+                { 
+                  id: 14, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_computer', 
+                  hprefix: '+', hsuffix: '%', hmode: 'percent' },
+                { 
+                  id: 15, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_computer', 
+                  hprefix: '+', hsuffix: '%', hmode: 'percent' }
             ]
         ],
         bottom: [
-        // Page 1
+            // Страница 1 (Низ)
             [
-                { id: 6, max: 100, page: 1, unlock: 'shop_unlock_post_ach33' },
-                { id: 7, max: 20, page: 1, unlock: 'shop_unlock_post_challenge11' },
-                { id: 17, max: 20, page: 1, unlock: 'shop_unlock_post_supercrystal' },
-                { id: 18, max: 20, page: 1, unlock: 'shop_unlock_post_supercrystal' },
-                { id: 8, max: 100, page: 1, unlock: 'shop_unlock_post_reflash' },
-                { id: 9, max: 100, page: 1, unlock: 'shop_unlock_post_reflash' }
+                { 
+                  id: 6, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_ach33', 
+                  hprefix: '+', hsuffix: '', hmode: 'boost' },
+                { 
+                  id: 7, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_challenge11', 
+                  hprefix: '+', hsuffix: '%', hmode: 'number' },
+                { 
+                  id: 17, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'boost', unlock: 'shop_unlock_post_supercrystal', 
+                  hprefix: '+', hsuffix: '%', hmode: 'power' },
+                { 
+                  id: 18, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_supercrystal', 
+                  hprefix: 'x', hsuffix: '', hmode: 'number' },
+                { 
+                  id: 8, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_reflash', 
+                  hprefix: '-', hsuffix: '', hmode: 'power' },
+                { 
+                  id: 9, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent', unlock: 'shop_unlock_post_reflash', 
+                  hprefix: '-', hsuffix: '', hmode: 'power' }
             ],
-        // Page 2
+            // Страница 2 (Низ)
             [
-                { id: 19, max: 10, page: 2, sign: 'x', unit: '', unlock: 'shop_unlock_post_computer' }
+                { 
+                  id: 19, max() { return SHOP_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: 'x', suffix: '', mode: 'number', unlock: 'shop_unlock_post_computer', 
+                  hprefix: '-', hsuffix: '', hmode: 'power' }
             ]
         ]
     },
 
-    // 2. PERMANENT
+    // 2. ПОСТОЯННЫЕ (PERMANENT)
     permanent: {
         type: 'permanent',
         top: [
+            // Страница 1 (Верх)
             [
-                { id: 1, max: 25, unlock: 'shop_unlock_post_prestige' },
-                { id: 2, max: 5, sign: '+', unit: '', unlock: 'shop_unlock_post_challenge11' },
-                { id: 3, max: 100, sign: '^', unit: '', unlock: 'shop_unlock_post_challenge11' },
-                { id: 4, max: 100, sign: '-', unit: '', unlock: 'shop_unlock_post_breakprestige' },
-                { id: 5, max: 3, sign: '+', unit: '', unlock: 'shop_unlock_post_fortune' },
-                { id: 6, max: 5, unlock: 'shop_unlock_post_reflash' }
-            ]
+                { id: 1, max: 5, unlock: 'shop_unlock_post_prestige' },
+                { id: 2, max: 3, sign: '+', unit: '', unlock: 'shop_unlock_post_challenge11' },
+                { id: 3, max: 5, sign: '^', unit: '', unlock: 'shop_unlock_post_challenge11' },
+                { id: 4, max: 5, sign: '-', unit: '', unlock: 'shop_unlock_post_breakprestige' },
+                { id: 5, max: 5, sign: '+', unit: '', unlock: 'shop_unlock_post_fortune' },
+                { id: 6, max: 10, unlock: 'shop_unlock_post_reflash' }
+            ],
+            // Страница 2 (Верх)
+            []
         ],
         bottom: [
+            // Страница 1 (Низ)
             [
-                { id: 7, max: 5, sign: '', unlock: 'shop_unlock_post_reflash' },
-                { id: 8, max: 5, sign: 'x', unit: '', unlock: 'shop_unlock_post_reflash' },
+                { id: 7, max: 10, sign: '', unlock: 'shop_unlock_post_reflash' },
+                { id: 8, max: 20, sign: 'x', unit: '', unlock: 'shop_unlock_post_reflash' },
                 { id: 9, max: 10, unlock: 'shop_hidden' },
                 { id: 10, max: 10, unlock: 'shop_hidden' },
                 { id: 11, max: 10, sign: 'x', unit: '', unlock: 'shop_hidden' },
                 { id: 12, max: 20, sign: 'x', unit: '', unlock: 'shop_hidden' }
-            ]
+            ],
+            // Страница 2 (Низ)
+            []
         ]
     },
 
-    // 3. SPECIAL
+    // 3. ОСОБЫЕ (SPECIAL)
     special: {
         type: 'special',
         top: [
+            // Страница 1 (Верх)
             [
                 { id: 6, unlock: 'shop_unlock_post_prestige' },
                 { id: 1, unlock: 'shop_unlock_post_ach32' },
@@ -1929,42 +2652,55 @@ const SUPERSHOP_ITEMS_CONFIG = {
                 { id: 3, unlock: 'shop_unlock_post_challenge11' },
                 { id: 4, unlock: 'shop_unlock_post_breakprestige' },
                 { id: 5, unlock: 'shop_unlock_post_fortune' }
-            ]
+            ],
+            // Страница 2 (Верх)
+            []
         ],
         bottom: [
+            // Страница 1 (Низ)
             [
                 { id: 7, unlock: 'shop_unlock_post_computer' },
                 { id: 8, unlock: 'shop_unlock_post_computer' }
-            ]
+            ],
+            // Страница 2 (Низ)
+            []
         ]
     },
 
-    // 4. ITEMS
+    // 4. ПРЕДМЕТЫ (ITEMS)
     items: {
         type: 'items',
         top: [
+            // Страница 1 (Верх)
             [
                 { id: 1, max: 5, unlock: 'shop_unlock_post_challenge11' },
                 { id: 2, max: 3, unlock: 'shop_unlock_post_challenge11' },
                 { id: 3, max: 10, unlock: 'shop_unlock_post_challenge11' },
-                { id: 4, max: 3, unlock: 'shop_unlock_post_computer' },
+                { id: 4, max: 1, unlock: 'shop_unlock_post_computer' },
                 { id: 5, max: 1, unlock: 'shop_unlock_post_computer' },
-                { id: 6, max: 3, unlock: 'shop_unlock_post_computer' }
-            ]
-          ],
-        bottom: []
+                { id: 6, max: 2, unlock: 'shop_unlock_post_computer' }
+            ],
+            // Страница 2 (Верх)
+            []
+        ],
+        bottom: [
+            // Страница 1 (Низ)
+            [],
+            // Страница 2 (Низ)
+            []
+        ]
     }
 };
 
-function renderShopRow(categoryKey, shelfType, rowItems, isFirstTab = false) {
-  if (!rowItems || rowItems.length === 0) {
-    return `<div class="shopShelfRow ${shelfType === 'top' ? 'shopShelfRowTop' : 'shopShelfRowBottom'} shop${capitalize(categoryKey)}Row" style="display: none"></div>`;
-  }
-
+function renderShopRow(categoryKey, shelfType, rowItems, isFirstTabAndFirstPage = false) {
   const category = SUPERSHOP_ITEMS_CONFIG[categoryKey];
   const type = category.type;
-  const isShown = isFirstTab ? '' : 'display: none';
+  const isShown = isFirstTabAndFirstPage ? 'display: flex;' : 'display: none;';
   const rowClass = shelfType === 'top' ? 'shopShelfRowTop' : 'shopShelfRowBottom';
+
+  if (!rowItems || rowItems.length === 0) {
+    return `<div class="shopShelfRow ${rowClass} shop${capitalize(categoryKey)}Row" style="${isShown}"></div>`;
+  }
 
   const cardsHtml = rowItems.map(item => {
     const id = item.id;
@@ -1972,32 +2708,41 @@ function renderShopRow(categoryKey, shelfType, rowItems, isFirstTab = false) {
     const unlockStyle = (item.unlock || item.unlock === 'shop_hidden') ? 'style="display: none"' : '';
 
     if (type === 'buyable') {
-      const sign = item.sign ?? '+';
-      const unit = item.unit ?? '%';
-      return `
-        <div class="shopContainer ${unlockClass}" ${unlockStyle}>
-          <button id="shopBuyableU${id}" class="shopButton item icon"></button>
-          <div id="tooltip-shopBuyableU${id}" class="tooltip" role="tooltip">
-            <span class="tooltipShop">
-              <ut><span data-i18n="shop_b${id}_name"></span> (<span id="sb${id}_amount">0</span>/<span id="sb${id}_max">${item.max}</span>) [+<span id="sb${id}_bulk">1</span>]</ut><br>
-              <span data-i18n="shop_b${id}_desc"></span><br>
-              <span data-i18n="word_currently">Currently:</span> ${sign}<span id="sb${id}_effect">0</span>${unit} <span id="sb${id}_next_cont">=> ${sign}<span id="sb${id}_neff">0</span>${unit}</span><br>
-              <span id="sb${id}_cost_cont"><span data-i18n="word_cost">Cost:</span> <span id="sb${id}_cost">0</span> <span data-i18n="currency_supercoins">supercoins</span></span>
-            </span>
-            <div class="arrow" data-popper-arrow></div>
-          </div>
-          <span id="shopBuyableU${id}Title" data-i18n="shop_b${id}_name"></span>
-          <span id="shopBuyableU${id}Req">0/${item.max}</span>
+    return `
+      <div class="shopContainer ${unlockClass}" ${unlockStyle}>
+        <button id="shopBuyableU${id}" class="shopButton item icon supercoin">
+        <img>
+        </button>
+
+        <div id="tooltip-shopBuyableU${id}" class="tooltip" role="tooltip">
+          <span class="tooltipShop">
+            <div id="shop_hypercharge_title_b${id}"></div>
+            <ut><span data-i18n="shop_b${id}_name"></span> (<span id="sb${id}_amount">0</span>/<span id="sb${id}_max">100</span>) [+<span id="sb${id}_bulk">1</span>]</ut><br>
+            <span data-i18n="shop_b${id}_desc"></span><br>
+            <span data-i18n="word_currently">Currently:</span> <span id="sb${id}_effect">0</span> 
+            <span id="sb${id}_next_cont">=> <span id="sb${id}_neff">0</span></span><br>
+            <div id="shop_hypercharge_b${id}"></div>
+            <span id="sb${id}_cost_cont"><span data-i18n="word_cost">Cost:</span> <span id="sb${id}_cost">0</span> <span data-i18n="currency_supercoins">supercoins</span></span>
+          </span>
+          <div class="arrow" data-popper-arrow></div>
         </div>
-      `;
-    }
+
+        <div id="tooltip-shopBuyableU${id}_hyper" class="tooltip hypercoin_border" role="tooltip" style="opacity: 0">
+          <div class="arrow hypercoin_arrow" data-popper-arrow></div>
+        </div>
+
+        <span id="shopBuyableU${id}Title" data-i18n="shop_b${id}_name"></span>
+        <span id="shopBuyableU${id}Req">0/100</span>
+      </div>
+    `;
+  }
 
     if (type === 'permanent') {
       const sign = item.sign ?? '+';
       const unit = item.unit ?? '%';
       return `
         <div class="shopContainer ${unlockClass}" ${unlockStyle}>
-          <button id="shopPermanentU${id}" class="shopButton item icon" onclick="SHOP_PERMANENT_UPGRADES.buy(${id})"></button>
+          <button id="shopPermanentU${id}" class="shopButton item icon supercoin"></button>
           <div id="tooltip-shopPermanentU${id}" class="tooltip" role="tooltip">
             <span class="tooltipShop">
               <ut><span data-i18n="shop_p${id}_name"></span> (<span id="sp${id}_amount">0</span>/<span id="sp${id}_max">${item.max}</span>)</ut><br>
@@ -2016,7 +2761,7 @@ function renderShopRow(categoryKey, shelfType, rowItems, isFirstTab = false) {
     if (type === 'special') {
       return `
         <div class="shopContainer ${unlockClass}" ${unlockStyle}>
-          <button id="shopSingleU${id}" class="shopButton item icon" onclick="SHOP_SPECIAL_UPGRADES.buy(${id})"></button>
+          <button id="shopSingleU${id}" class="shopButton item icon supercoin"></button>
           <div id="tooltip-shopSingleU${id}" class="tooltip" role="tooltip">
             <span class="tooltipShop">
               <ut data-i18n="shop_u${id}_name"></ut><br>
@@ -2034,8 +2779,8 @@ function renderShopRow(categoryKey, shelfType, rowItems, isFirstTab = false) {
     if (type === 'items') {
       return `
         <div class="shopContainer ${unlockClass}" ${unlockStyle}>
-          <button id="shopItem${id}" class="shopButton shopItemButton item" onclick="SHOP_ITEMS.buy(${id})"></button>
-          <button id="useShopItem${id}" class="useButton" onclick="SHOP_ITEMS[${id}].useItem()" data-i18n="useTitle">Use</button>
+          <button id="shopItem${id}" class="shopButton shopItemButton item icon supercoin"></button>
+          <button id="useShopItem${id}" class="useButton supercoin" data-i18n="useTitle">Use</button>
           <div id="tooltip-shopItem${id}" class="tooltip" role="tooltip">
             <span class="tooltipShop">
               <ut><span data-i18n="shop_i${id}_name"></span> (<span id="si${id}_amount">0</span>/<span id="si${id}_max">${item.max}</span>)</ut><br>
@@ -2054,6 +2799,8 @@ function renderShopRow(categoryKey, shelfType, rowItems, isFirstTab = false) {
   return `<div class="shopShelfRow ${rowClass} shop${capitalize(categoryKey)}Row" style="${isShown}">${cardsHtml}</div>`;
 }
 
+const SHOP_BUYABLE_DOM = {};
+
 function initSuperShopUI() {
     const topShelf = document.getElementById('shopShelfTop');
     const bottomShelf = document.getElementById('shopShelfBottom');
@@ -2065,30 +2812,394 @@ function initSuperShopUI() {
     let bottomHtml = '';
 
     categories.forEach((catKey, index) => {
-      const isFirst = index === 0
-      const cat = SUPERSHOP_ITEMS_CONFIG[catKey]
-
-      // Полки могут иметь страницы (для Buyables)
+      const isFirst = index === 0;
+      const cat = SUPERSHOP_ITEMS_CONFIG[catKey];
       cat.top.forEach((pageItems, pIdx) => {
-        topHtml += renderShopRow(catKey, 'top', pageItems, isFirst && pIdx === 0)
-      })
+        topHtml += renderShopRow(catKey, 'top', pageItems, isFirst && pIdx === 0);
+      });
 
       cat.bottom.forEach((pageItems, pIdx) => {
-        bottomHtml += renderShopRow(catKey, 'bottom', pageItems, isFirst && pIdx === 0)
-      })
-    })
+        bottomHtml += renderShopRow(catKey, 'bottom', pageItems, isFirst && pIdx === 0);
+      });
+    });
 
-    topShelf.innerHTML = topHtml
-    bottomShelf.innerHTML = bottomHtml
+    topShelf.innerHTML = topHtml;
+    bottomShelf.innerHTML = bottomHtml;
+
+    // === ПРИВЯЗКА СЛУШАТЕЛЕЙ СУПЕРЛАВКИ ===
+
+    // 1. Покупаемые (Buyables 1-19) через менеджер магазина
+    if (typeof SHOP_BUYABLE_UPGRADES !== 'undefined') {
+        SHOP_BUYABLE_UPGRADES._keys.forEach(id => {
+            const btn = document.getElementById(`shopBuyableU${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => buyUpgrade('shop', id));
+            }
+        });
+    }
+
+    // 2. Постоянные (Permanent 1-12)
+    if (typeof SHOP_PERMANENT_UPGRADES !== 'undefined') {
+        SHOP_PERMANENT_UPGRADES._keys.forEach(id => {
+            const btn = document.getElementById(`shopPermanentU${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => SHOP_PERMANENT_UPGRADES.buy(id));
+            }
+        });
+    }
+
+    // 3. Особые (Special 1-8)
+    if (typeof SHOP_SPECIAL_UPGRADES !== 'undefined') {
+        SHOP_SPECIAL_UPGRADES._keys.forEach(id => {
+            const btn = document.getElementById(`shopSingleU${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => SHOP_SPECIAL_UPGRADES.buy(id));
+            }
+        });
+    }
+
+    // 4. Предметы: покупка и использование (Items 1-6)
+    if (typeof SHOP_ITEMS !== 'undefined') {
+        SHOP_ITEMS._keys.forEach(id => {
+            const buyBtn = document.getElementById(`shopItem${id}`);
+            if (buyBtn) {
+                buyBtn.addEventListener('click', () => SHOP_ITEMS.buy(id));
+            }
+
+            const useBtn = document.getElementById(`useShopItem${id}`);
+            if (useBtn) {
+                useBtn.addEventListener('click', () => SHOP_ITEMS[id].useItem());
+            }
+        });
+    }
+
+    // 5. Кнопка сброса Суперлавки
+    const respecShopBtn = document.getElementById('respecShop');
+    if (respecShopBtn) {
+        respecShopBtn.removeAttribute('onclick');
+        respecShopBtn.addEventListener('click', () => SHOP_BUYABLE_UPGRADES.respec());
+    }
+
+    const hyperChargeShop = document.getElementById('hyperChargeShop');
+    if (hyperChargeShop) {
+        hyperChargeShop.removeAttribute('onclick');
+        hyperChargeShop.addEventListener('click', hyperize);
+    }
+    
+    
 }
 
-function capitalize(s) {
-    return s.charAt(0).toUpperCase() + s.slice(1)
+function fillShopUpgsDom() {
+    const cfgMap = {};
+    [...SUPERSHOP_ITEMS_CONFIG.buyables.top.flat(), ...SUPERSHOP_ITEMS_CONFIG.buyables.bottom.flat()]
+        .forEach(item => cfgMap[item.id] = item);
+
+    SHOP_BUYABLE_UPGRADES._keys.forEach(i => {
+        const cfg = cfgMap[i] || {};
+        SHOP_BUYABLE_DOM[i] = {
+            amount: document.getElementById(`sb${i}_amount`),
+            max: document.getElementById(`sb${i}_max`),
+            bulk: document.getElementById(`sb${i}_bulk`),
+            effect: document.getElementById(`sb${i}_effect`),
+            neff: document.getElementById(`sb${i}_neff`),
+            nextCont: document.getElementById(`sb${i}_next_cont`),
+            costCont: document.getElementById(`sb${i}_cost_cont`),
+            cost: document.getElementById(`sb${i}_cost`),
+            req: document.getElementById(`shopBuyableU${i}Req`),
+            prefix: cfg.prefix ?? '+',
+            suffix: cfg.suffix ?? '%',
+            mode: cfg.mode ?? 'boost',
+            hprefix: cfg.hprefix ?? '+',
+            hsuffix: cfg.hsuffix ?? '%',
+            hmode: cfg.hmode ?? 'boost',
+            heff: null,
+            nheff: null,
+            nextHCont: null,
+            hcost: document.getElementById(`sb${i}_hcost`)
+        };
+    });
 }
 
-function convertToDecimals() {
-    player.coin.currency = toDecimal(player.coin.currency)
-    player.coin.total_currency = toDecimal(player.coin.total_currency)
-    player.coin.this_reflash_currency = toDecimal(player.coin.this_reflash_currency)
+const DIGITALSHOP_ITEMS_CONFIG = {
+    // 1. ПОКУПАЕМЫЕ (BUYABLES)
+    buyables: {
+        type: 'buyable',
+        top: [
+            // Страница 1 (Верх)
+            [
+                { 
+                  id: 1, max() { return DIGITAL_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent'
+                },
+                { 
+                  id: 2, max() { return DIGITAL_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent'
+                },
+                { 
+                  id: 3, max() { return DIGITAL_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent'
+                },
+                { 
+                  id: 4, max() { return DIGITAL_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent'
+                },
+                { 
+                  id: 5, max() { return DIGITAL_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent'
+                },
+                { 
+                  id: 6, max() { return DIGITAL_BUYABLE_UPGRADES[this.id].maxAmount }, 
+                  prefix: '+', suffix: '%', mode: 'percent'
+                },
+            ],
+        ]
+    }
+}
+
+function renderDigitalShopRow(categoryKey, shelfType, rowItems, isFirstTabAndFirstPage = false) {
+  const category = DIGITALSHOP_ITEMS_CONFIG[categoryKey];
+  const type = category.type;
+  const isShown = isFirstTabAndFirstPage ? 'display: flex;' : 'display: none;';
+  const rowClass = shelfType === 'top' ? 'digitalShopShelfRowTop' : 'digitalShopShelfRowBottom';
+
+  if (!rowItems || rowItems.length === 0) {
+    return `<div class="digitalShopShelfRow ${rowClass} digitalShop${capitalize(categoryKey)}Row" style="${isShown}"></div>`;
+  }
+
+  const cardsHtml = rowItems.map(item => {
+    const id = item.id;
+    const unlockClass = item.unlock ? item.unlock : '';
+    const unlockStyle = (item.unlock || item.unlock === 'shop_hidden') ? 'style="display: none"' : '';
+
+    if (type === 'buyable') {
+      return `
+        <div id="digitalContainer${id}" class="shopContainer ${unlockClass}" ${unlockStyle}>
+          <button id="digitalBuyableU${id}" class="shopButton item icon digitalcoin">
+            <img>
+          </button>
+          <div id="tooltip-digitalBuyableU${id}" class="tooltip" role="tooltip">
+            <span class="tooltipShop">
+              <ut><span data-i18n="dig_shop_b${id}_name"></span> (<span id="dsb${id}_amount">0</span>/<span id="dsb${id}_max">100</span>)</ut><br>
+              <span data-i18n="dig_shop_b${id}_desc"></span><br>
+              <span data-i18n="word_currently">Currently:</span> +<span id="dsb${id}_effect">0</span>%
+              <span id="dsb${id}_next_cont">=> +<span id="dsb${id}_neff">0</span>%</span><br>
+              <span id="dsb${id}_cost_cont"><span data-i18n="word_cost">Cost:</span> <span id="dsb${id}_cost">0</span> <span data-i18n="shop_digitalcoins_cost_2">digital coins</span></span>
+            </span>
+            <div class="arrow" data-popper-arrow></div>
+          </div>
+
+          <span id="digitalShopBuyableU${id}Title" data-i18n="dig_shop_b${id}_name"></span>
+          <span id="digitalShopBuyableU${id}Req">0/100</span>
+        </div>
+      `;
+    }
+    return '';
+  }).join('');
+
+  return `<div class="digitalShopShelfRow ${rowClass} digitalShop${capitalize(categoryKey)}Row" style="${isShown}">${cardsHtml}</div>`;
+}
+
+function initDigitalShopUI() {
+    const topShelf = document.getElementById('digitalshopShelfTop');
+    const bottomShelf = document.getElementById('digitalshopShelfBottom');
+    if (!topShelf || !bottomShelf) return;
+
+    const categories = ['buyables'];
+
+    let topHtml = '';
+    let bottomHtml = '';
+
+    categories.forEach((catKey, index) => {
+      const isFirst = index === 0;
+      const cat = DIGITALSHOP_ITEMS_CONFIG[catKey];
+      cat.top.forEach((pageItems, pIdx) => {
+        topHtml += renderDigitalShopRow(catKey, 'top', pageItems, isFirst && pIdx === 0);
+      });
+
+      // cat.bottom.forEach((pageItems, pIdx) => {
+      //   bottomHtml += renderDigitalShopRow(catKey, 'bottom', pageItems, isFirst && pIdx === 0);
+      // });
+    });
+
+    topShelf.innerHTML = topHtml;
+    bottomShelf.innerHTML = bottomHtml;
+
+    // === ПРИВЯЗКА СЛУШАТЕЛЕЙ СУПЕРЛАВКИ ===
+
+    // 1. Покупаемые (Buyables 1-19) через менеджер магазина
+    if (typeof DIGITAL_BUYABLE_UPGRADES !== 'undefined') {
+        DIGITAL_BUYABLE_UPGRADES._keys.forEach(id => {
+            const btn = document.getElementById(`digitalBuyableU${id}`);
+            if (btn) {
+                btn.addEventListener('click', () => buyUpgrade('digital', id));
+            }
+        });
+    }
+
+    const respecDigitalShopBtn = document.getElementById('respecDigitalShop');
+    if (respecDigitalShopBtn) {
+        respecDigitalShopBtn.addEventListener('click', () => DIGITAL_BUYABLE_UPGRADES.respec());
+    }
+}
+
+/**
+ * Конфигурация доступных версий ченджлога, сгруппированная по мажорным релизам.
+ */
+const CHANGELOG_VERSIONS = {
+  0: [
+    "0.0", "0.1", "0.2", "0.3", "0.4", "0.5", "0.5.1", "0.6",
+    "0.7", "0.7.1", "0.8", "0.8.0.1", "0.9", "0.9.1", "0.9.2",
+    "0.10", "0.10.1", "0.11", "0.12", "0.12.1", "0.13", "0.14",
+    "0.15", "0.15.x"
+  ],
+  1: [
+    "1.0", "1.0.x", "1.1", "1.2"
+  ]
+};
+
+/**
+ * Динамическая генерация кнопок версий и вкладок мажорных версий.
+ */
+function initChangelogUI() {
+  const majorContainer = document.getElementById('majorVersionSelection');
+  const chooserContainer = document.getElementById('versionChooser');
+  if (!majorContainer || !chooserContainer) return;
+
+  const majorKeys = Object.keys(CHANGELOG_VERSIONS);
+
+  majorContainer.innerHTML = majorKeys.map((major, idx) => `
+    <button onclick="switchVersion(${major})" class="narrowHeight narrowWidth ${idx === 0 ? 'active' : ''}">${major}.x</button>
+  `).join('');
+
+  chooserContainer.innerHTML = majorKeys.map((major, idx) => {
+    const list = CHANGELOG_VERSIONS[major] || [];
+    const buttonsHtml = list.map(ver => `
+      <button onclick="displayChangelogVersion('${ver}')" class="version text medium">${ver}</button>
+    `).join('');
+
+    return `
+      <div id="majorVersionGroup_${major}" class="versionButtons" style="${idx === 0 ? '' : 'display: none;'}">
+        ${buttonsHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+/**
+ * Переключение активной группы мажорной версии (0.x, 1.x...).
+ */
+function switchVersion(majorIndex) {
+  const allGroups = document.querySelectorAll('#versionChooser .versionButtons');
+  allGroups.forEach(g => { g.style.display = 'none'; });
+
+  const targetGroup = document.getElementById(`majorVersionGroup_${majorIndex}`);
+  if (targetGroup) targetGroup.style.display = 'flex';
+
+  const majorButtons = document.querySelectorAll('#majorVersionSelection button');
+  majorButtons.forEach((btn, idx) => {
+    btn.classList.toggle('active', idx === Number(majorIndex));
+  });
+}
+
+/**
+ * Отображение описания конкретной версии.
+ */
+function displayChangelogVersion(versionKey) {
+  const desc = text?.changelog?.[versionKey] || text?.changelog?.start || 'No data';
+  showChangelog(desc);
+}
+
+/**
+ * Вывод текста в окно описания с подсветкой активной кнопки.
+ */
+function showChangelog(content) {
+  const descEl = document.getElementById('versionDescription');
+  if (descEl) descEl.innerHTML = content;
 }
    
+/**
+ * Конфигурация страниц раздела "Как играть", сгруппированная по категориям и условиям открытия.
+ */
+const HELP_SECTIONS_CONFIG = [
+  {
+    id: 'baseHelpGroup',
+    unlocked: () => true,
+    pages: [1, 2, 3, 4, 5, 6, 7, 13]
+  },
+  {
+    id: 'prestigeHelpGroup',
+    unlocked: () => (player.prestige?.resets >= 1) || (player.reflash?.resets >= 1),
+    pages: [8, 9, 10, 14, 15, 16, 17, 18, 19, 20]
+  },
+  {
+    id: 'challengeHelpGroup',
+    unlocked: () => (player.challenge?.completed?.length >= 1) || (player.prestige?.resets >= 1) || (player.reflash?.resets >= 1),
+    pages: [11, 12]
+  },
+  {
+    id: 'reflashHelpGroup',
+    unlocked: () => (player.reflash?.resets >= 1),
+    pages: [21, 22, 23, 24, 25, 26, 27, 28, 29]
+  }
+];
+
+/**
+ * Динамическая сборка DOM-кнопок меню помощи с привязкой data-i18n.
+ */
+function initHelpUI() {
+  const container = document.getElementById('helpPageChooser');
+  if (!container) return;
+
+  container.innerHTML = HELP_SECTIONS_CONFIG.map(sec => {
+    const buttonsHtml = sec.pages.map(id => `
+      <button onclick="selectHelpPage(${id})" id="helpTab${id}" class="version vertical text medium" data-i18n="help${id}Name">
+        ${i18next?.t ? i18next.t(`help${id}Name`) : `Help ${id}`}
+      </button>
+    `).join('');
+
+    return `
+      <div id="${sec.id}" class="helpGroupSection" style="display: flex; flex-direction: column; width: 100%;">
+        ${buttonsHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+/**
+ * Проверка видимости групп по текущему прогрессу игрока.
+ */
+function updateHelpVisibility() {
+  HELP_SECTIONS_CONFIG.forEach(sec => {
+    const el = document.getElementById(sec.id);
+    if (el) {
+      el.style.display = sec.unlocked() ? 'flex' : 'none';
+    }
+  });
+}
+
+/**
+ * Выбор и отображение конкретной страницы помощи.
+ */
+function selectHelpPage(id) {
+  // Подсветка активной кнопки
+  document.querySelectorAll('#helpPageChooser button').forEach(btn => btn.classList.remove('active'));
+  const activeBtn = document.getElementById(`helpTab${id}`);
+  if (activeBtn) activeBtn.classList.add('active');
+
+  // Берём заголовок и контент из i18next или объекта text
+  const title = i18next?.t ? i18next.t(`help${id}Name`) : (text?.helpTitle?.[id] || `Help ${id}`);
+  const content = i18next?.t ? i18next.t(`help${id}`) : (text?.help?.[id] || '');
+
+  showHelpPage(content, title);
+}
+
+/**
+ * Рендер текста и заголовка в правый блок.
+ */
+function showHelpPage(content, title) {
+  const titleEl = document.getElementById('helpPageTitle');
+  const descEl = document.getElementById('helpDescription');
+
+  if (titleEl) titleEl.textContent = title;
+  if (descEl) descEl.innerHTML = content;
+}

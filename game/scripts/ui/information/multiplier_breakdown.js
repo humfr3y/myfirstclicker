@@ -176,7 +176,7 @@ function statsPerClickUpdate() {
         
         { effectValue: () => (comCh(6) ? CHALLENGE[6].effect() : 1), effectPrefix: '^', effectMode: 'power', effectId: 'challenge6StatsEffect', pieceId: 'challenge6Piece', piecePercentId: 'challenge6PiecePercent', summary: () => superSummary, graphicValue: () => gainWithoutPower },
         // Новые источники (пост-софткап множители):
-        { effectValue: () => ALGORITHM_TREE.checkAmount(11) ? ALGORITHM_TREE.effect(0) : new Decimal(1), effectPrefix: 'x', effectMode: 'boost', effectId: 'reflashAlgo11StatsEffect', pieceId: 'reflashAlgo11Piece', piecePercentId: 'reflashAlgo11PiecePercent', summary: () => superSummary },
+        { effectValue: () => ALGORITHM_TREE.checkAmount(11) ? ALGORITHM_TREE.effect(11) : new Decimal(1), effectPrefix: 'x', effectMode: 'boost', effectId: 'reflashAlgo11StatsEffect', pieceId: 'reflashAlgo11Piece', piecePercentId: 'reflashAlgo11PiecePercent', summary: () => superSummary },
         { effectValue: () => TREASURES.event.digitalization[1].permanent.effect(), effectPrefix: 'x', effectMode: 'boost', effectId: 'digiPerm1StatsEffect', pieceId: 'digiPerm1Piece', piecePercentId: 'digiPerm1PiecePercent', summary: () => superSummary },
         { effectValue: () => TREASURES.event.digitalization[1].temporary.effect(), effectPrefix: 'x', effectMode: 'boost', effectId: 'digiTemp1StatsEffect', pieceId: 'digiTemp1Piece', piecePercentId: 'digiTemp1PiecePercent', summary: () => superSummary },
         { effectValue: () => TREASURES.event.digitalization[2].permanent.effect(), effectPrefix: 'x', effectMode: 'boost', effectId: 'digiPerm2StatsEffect', pieceId: 'digiPerm2Piece', piecePercentId: 'digiPerm2PiecePercent', summary: () => superSummary },
@@ -241,7 +241,7 @@ function statsPerSecondUpdate() {
         { effectValue: () => (comCh(3) ? CHALLENGE[3].effect() : 1), effectPrefix: 'x', effectMode: 'boost', effectId: 'challenge3StatsEffect', pieceId: 'challenge3Piece', piecePercentId: 'challenge3PiecePercent', summary: () => superSummary },
         { effectValue: () => SHOP_BUYABLE_UPGRADES[9].effect(), effectPrefix: 'x', effectMode: 'boost', effectId: 'goldenClock2StatsEffect', pieceId: 'goldenClock2Piece', piecePercentId: 'goldenClock2PiecePercent', summary: () => superSummary },
         { effectValue: () => GAIN_COIN.effect(), effectPrefix: 'x', effectMode: 'boost', effectId: 'gainSecondStatsEffect', pieceId: 'gainSecondPiece', piecePercentId: 'gainSecondPiecePercent', summary: () => superSummary },
-        { effectValue: () => ALGORITHM_TREE.checkAmount(11) ? ALGORITHM_TREE.effect(0) : new Decimal(1), effectPrefix: 'x', effectMode: 'boost', effectId: 'secReflashAlgo11StatsEffect', pieceId: 'secReflashAlgo11Piece', piecePercentId: 'secReflashAlgo11PiecePercent', summary: () => superSummary },
+        { effectValue: () => ALGORITHM_TREE.checkAmount(11) ? ALGORITHM_TREE.effect(11) : new Decimal(1), effectPrefix: 'x', effectMode: 'boost', effectId: 'secReflashAlgo11StatsEffect', pieceId: 'secReflashAlgo11Piece', piecePercentId: 'secReflashAlgo11PiecePercent', summary: () => superSummary },
         { effectValue: () => TREASURES.event.digitalization[1].permanent.effect(), effectPrefix: 'x', effectMode: 'boost', effectId: 'secDigiPerm1StatsEffect', pieceId: 'secDigiPerm1Piece', piecePercentId: 'secDigiPerm1PiecePercent', summary: () => superSummary },
         { effectValue: () => TREASURES.event.digitalization[1].temporary.effect(), effectPrefix: 'x', effectMode: 'boost', effectId: 'secDigiTemp1StatsEffect', pieceId: 'secDigiTemp1Piece', piecePercentId: 'secDigiTemp1PiecePercent', summary: () => superSummary },
         { effectValue: () => TREASURES.event.digitalization[2].permanent.effect(), effectPrefix: 'x', effectMode: 'boost', effectId: 'secDigiPerm2StatsEffect', pieceId: 'secDigiPerm2Piece', piecePercentId: 'secDigiPerm2PiecePercent', summary: () => superSummary },
@@ -285,13 +285,7 @@ function createGainWholeUI() {
         { id: 'node71', title: 'Рефлеш (Алт. 11)', i18nKey: 'node71Name', colorStyle: 'background-image: radial-gradient(#26a826, black 210%)' }
     ];
 
-    const softcapHTML = `
-    <div id="postE15SoftcapGain" class="multiplierString" style="display: flex;">
-        <span id="postE15SoftcapGainStats" class="text" style="margin-left: 30px" data-i18n="postE15CoinSoftcap">Пост-е15 Софткап</span>
-        <span id="postE15SoftcapGainStatsEffect" class="text" style="margin-right: 30px">^0.5</span>
-    </div>`;
-
-    buildStatsUI('wholeGainStats', 'wholeGainGraphic', descriptors, 'Общий множитель', 'summaryGainStatsEffect', softcapHTML);
+    buildStatsUI('wholeGainStats', 'wholeGainGraphic', descriptors, 'Общий множитель', 'summaryGainStatsEffect');
 }
 createGainWholeUI();
 function statsGainUpdate() {
@@ -324,7 +318,7 @@ function statsGainUpdate() {
         
         // Добавляем новый источник рефлеша в массив sources:
         { effectValue: () => REFLASH_SINGLES_UPGRADES[11].unl() ? REFLASH_SINGLES_UPGRADES[11].effect() : new Decimal(1), effectPrefix: 'x', effectMode: 'boost', effectId: 'gainReflash11StatsEffect', pieceId: 'gainReflash11Piece', piecePercentId: 'gainReflash11PiecePercent', summary: () => GAIN_COIN.base_effect() },
-        { effectValue: () => ALGORITHM_TREE.checkAmount(71) ? ALGORITHM_TREE.effect(17) : new Decimal(1), effectPrefix: 'x', effectMode: 'boost', effectId: 'node71StatsEffect', pieceId: 'node71Piece', piecePercentId: 'node71PiecePercent', summary: () => GAIN_COIN.base_effect() }
+        { effectValue: () => ALGORITHM_TREE.checkAmount(71) ? ALGORITHM_TREE.effect(71) : new Decimal(1), effectPrefix: 'x', effectMode: 'boost', effectId: 'node71StatsEffect', pieceId: 'node71Piece', piecePercentId: 'node71PiecePercent', summary: () => GAIN_COIN.base_effect() }
 
         
     ];
@@ -465,11 +459,11 @@ function statsCrystalsUpdate() {
             }
             return 1;
         }, effectPrefix: 'x', effectMode: 'boost', effectId: 'crystalVirusBuff2StatsEffect', pieceId: 'crystalVirusBuff2Piece', piecePercentId: 'crystalVirusBuff2PiecePercent', summary: () => superSummary },
-        { effectValue: () => ALGORITHM_TREE.effect(2), effectPrefix: 'x', effectMode: 'boost', effectId: 'crystalReflashAlgo22StatsEffect', pieceId: 'crystalReflashAlgo22Piece', piecePercentId: 'crystalReflashAlgo22PiecePercent', summary: () => superSummary },
-        { effectValue: () => ALGORITHM_TREE.checkAmount(81) ? ALGORITHM_TREE.effect(18) : new Decimal(1), effectPrefix: 'x', effectMode: 'boost', effectId: 'node81StatsEffect', pieceId: 'node81Piece', piecePercentId: 'node81PiecePercent', summary: () => superSummary},
+        { effectValue: () => ALGORITHM_TREE.effect(22), effectPrefix: 'x', effectMode: 'boost', effectId: 'crystalReflashAlgo22StatsEffect', pieceId: 'crystalReflashAlgo22Piece', piecePercentId: 'crystalReflashAlgo22PiecePercent', summary: () => superSummary },
+        { effectValue: () => ALGORITHM_TREE.checkAmount(81) ? ALGORITHM_TREE.effect(81) : new Decimal(1), effectPrefix: 'x', effectMode: 'boost', effectId: 'node81StatsEffect', pieceId: 'node81Piece', piecePercentId: 'node81PiecePercent', summary: () => superSummary},
         { effectValue: () => REFLASH_SINGLES_UPGRADES[12].unl() ? REFLASH_SINGLES_UPGRADES[12].effect() : 1, effectPrefix: 'x', effectMode: 'boost', effectId: 'crystalReflashSingle12StatsEffect', pieceId: 'crystalReflashSingle12Piece', piecePercentId: 'crystalReflashSingle12PiecePercent', summary: () => superSummary },
 
-        { effectValue: () => GAIN_PRESTIGE_CRYSTALS.softcap_power(), effectPrefix: '^', effectMode: 'power', effectId: 'CRYSTAL_GAIN_SC_001StatsEffect' }
+        { effectValue: () => GAIN_PRESTIGE_CRYSTALS.softcap_power() >= 1 ? 1 : GAIN_PRESTIGE_CRYSTALS.softcap_power(), effectPrefix: '^', effectMode: 'power', effectId: 'CRYSTAL_GAIN_SC_001StatsEffect' }
     ];
 
     applyStatsUpdate(sources, 'summaryCrystalStatsEffect', GAIN_PRESTIGE_CRYSTALS.effect());
@@ -541,13 +535,13 @@ function statsShardsPerClickUpdate() {
             }
             return 1;
         }, effectPrefix: 'x', effectMode: 'boost', effectId: 'shardClickVirus3StatsEffect', pieceId: 'shardClickVirus3Piece', piecePercentId: 'shardClickVirus3PiecePercent', summary: () => totalClick },
-        { effectValue: () => ALGORITHM_TREE.effect(10), effectPrefix: 'x', effectMode: 'boost', effectId: 'shardClickReflashAlgo42StatsEffect', pieceId: 'shardClickReflashAlgo42Piece', piecePercentId: 'shardClickReflashAlgo42PiecePercent', summary: () => totalClick },
-        { effectValue: () => ALGORITHM_TREE.effect(19), effectPrefix: 'x', effectMode: 'boost', effectId: 'nodeshClick91StatsEffect', pieceId: 'nodeshClick91Piece', piecePercentId: 'nodeshClick91PiecePercent', summary: () => totalClick },
+        { effectValue: () => ALGORITHM_TREE.effect(42), effectPrefix: 'x', effectMode: 'boost', effectId: 'shardClickReflashAlgo42StatsEffect', pieceId: 'shardClickReflashAlgo42Piece', piecePercentId: 'shardClickReflashAlgo42PiecePercent', summary: () => totalClick },
+        { effectValue: () => ALGORITHM_TREE.effect(91), effectPrefix: 'x', effectMode: 'boost', effectId: 'nodeshClick91StatsEffect', pieceId: 'nodeshClick91Piece', piecePercentId: 'nodeshClick91PiecePercent', summary: () => totalClick },
     ], 'summaryShPerClickStatsEffect', totalClick);
 }
 
 function statsShardsPerSecondUpdate() {
-    const totalSecond = GAIN_SHARD_SECOND;
+    const totalSecond = GAIN_SHARD_SECOND.effect();
 
     applyStatsUpdate([
         { effectValue: () => SHARD_BUYABLE_UPGRADES[2].effect(), effectPrefix: 'x', effectMode: 'boost', effectId: 'secondShardBuyableEffectStatsEffect', pieceId: 'secondShardBuyableEffectPiece', piecePercentId: 'secondShardBuyableEffectPiecePercent', summary: () => totalSecond },
@@ -566,8 +560,8 @@ function statsShardsPerSecondUpdate() {
             }
             return 1;
         }, effectPrefix: 'x', effectMode: 'boost', effectId: 'shardSecVirus3StatsEffect', pieceId: 'shardSecVirus3Piece', piecePercentId: 'shardSecVirus3PiecePercent', summary: () => totalSecond },
-        { effectValue: () => ALGORITHM_TREE.effect(10), effectPrefix: 'x', effectMode: 'boost', effectId: 'shardSecReflashAlgo42StatsEffect', pieceId: 'shardSecReflashAlgo42Piece', piecePercentId: 'shardSecReflashAlgo42PiecePercent', summary: () => totalSecond },
-        { effectValue: () => ALGORITHM_TREE.effect(19), effectPrefix: 'x', effectMode: 'boost', effectId: 'nodeshSecond91StatsEffect', pieceId: 'nodeshSecond91Piece', piecePercentId: 'nodeshSecond91PiecePercent', summary: () => totalSecond },
+        { effectValue: () => ALGORITHM_TREE.effect(42), effectPrefix: 'x', effectMode: 'boost', effectId: 'shardSecReflashAlgo42StatsEffect', pieceId: 'shardSecReflashAlgo42Piece', piecePercentId: 'shardSecReflashAlgo42PiecePercent', summary: () => totalSecond },
+        { effectValue: () => ALGORITHM_TREE.effect(91), effectPrefix: 'x', effectMode: 'boost', effectId: 'nodeshSecond91StatsEffect', pieceId: 'nodeshSecond91Piece', piecePercentId: 'nodeshSecond91PiecePercent', summary: () => totalSecond },
     ], 'summaryShPerSecondStatsEffect', totalSecond);
 }
 
@@ -769,7 +763,7 @@ function statsPrestigeUpdate() {
     const totalPrestige = GAIN_PRESTIGE_RESETS.effect();
 
     applyStatsUpdate([
-        { effectValue: () => (MILESTONES.has(15) ? Math.floor(Math.log10(player.coin.currency + 10) - 14) : 1), effectPrefix: '', effectMode: 'number', effectId: 'prestigeBaseStatsEffect', pieceId: 'prestigeBasePiece', piecePercentId: 'prestigeBasePiecePercent', summary: () => totalPrestige },
+        { effectValue: () => (MILESTONES.has(15) ? GAIN_PRESTIGE_RESETS.base() : 1), effectPrefix: '', effectMode: 'number', effectId: 'prestigeBaseStatsEffect', pieceId: 'prestigeBasePiece', piecePercentId: 'prestigeBasePiecePercent', summary: () => totalPrestige },
         { effectValue: () => (ACHS.has(35) ? (1 + COIN_SINGLE_UPGRADES.totalSuperAmount() / 100) : 1), effectPrefix: 'x', effectMode: 'boost', effectId: 'prestigeAch35StatsEffect', pieceId: 'prestigeAch35Piece', piecePercentId: 'prestigeAch35PiecePercent', summary: () => totalPrestige },
         { effectValue: () => (BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(13) ? BREAKPRESTIGE_SINGLE_UPGRADES[13].effect() : 1), effectPrefix: 'x', effectMode: 'boost', effectId: 'prestigeBreakSingle13StatsEffect', pieceId: 'prestigeBreakSingle13Piece', piecePercentId: 'prestigeBreakSingle13PiecePercent', summary: () => totalPrestige },
         { effectValue: () => (SHOP_BUYABLE_UPGRADES.checkAmount(6) ? SHOP_BUYABLE_UPGRADES[6].effect() : 1), effectPrefix: 'x', effectMode: 'boost', effectId: 'prestigeShop6StatsEffect', pieceId: 'prestigeShop6Piece', piecePercentId: 'prestigeShop6PiecePercent', summary: () => totalPrestige },
@@ -777,7 +771,7 @@ function statsPrestigeUpdate() {
         { effectValue: () => (FORTUNE_SINGLE_UPGRADES.checkAmount(22) ? 2 : 1), effectPrefix: 'x', effectMode: 'boost', effectId: 'prestigeFortune22StatsEffect', pieceId: 'prestigeFortune22Piece', piecePercentId: 'prestigeFortune22PiecePercent', summary: () => totalPrestige },
         
         // Новый источник рефлеша для престижей:
-        { effectValue: () => ALGORITHM_TREE.effect(6), effectPrefix: 'x', effectMode: 'boost', effectId: 'prestigeReflashAlgo32StatsEffect', pieceId: 'prestigeReflashAlgo32Piece', piecePercentId: 'prestigeReflashAlgo32PiecePercent', summary: () => totalPrestige }
+        { effectValue: () => ALGORITHM_TREE.effect(32), effectPrefix: 'x', effectMode: 'boost', effectId: 'prestigeReflashAlgo32StatsEffect', pieceId: 'prestigeReflashAlgo32Piece', piecePercentId: 'prestigeReflashAlgo32PiecePercent', summary: () => totalPrestige }
     ], 'summaryPrestigeStatsEffect', totalPrestige, 'number', '');
 }
 

@@ -1,41 +1,18 @@
 //FORTUNE_BOOSTS
 const FORTUNE_BOOSTS = new FortuneBoostsManager([
-    { id: 1, generatorType: 'digits', 
-        min: () => Math.pow(Math.pow(10, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(1500, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.maxMultipliers() },
-    { id: 2, generatorType: 'digits', 
-        min: () => Math.pow(Math.pow(1.5, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(5, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.maxMultipliers() },
-    { id: 3, generatorType: 'digits', 
-        min: () => Math.pow(Math.pow(2, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(8, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.maxMultipliers() },
-    { id: 4, generatorType: 'float2', 
-        min: () => Math.pow(Math.pow(1.01, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(1.045, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.maxMultipliers() },
-    { id: 5, generatorType: 'float2', 
-        min: () => Math.pow(Math.pow(1.01, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(1.065, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.maxMultipliers() },
-    { id: 6, generatorType: 'digits', 
-        min: () => Math.pow(Math.pow(1.5, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(4, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.maxMultipliers() },
-    { id: 7, generatorType: 'float3', 
-        min: () => Math.pow(Math.pow(1.015, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(1.095, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.maxMultipliers() },
-    { id: 8, generatorType: 'float2', 
-        min: () => Math.pow(Math.pow(2.5, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(4.5, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.achBoost(54) * FORTUNE_BOOSTS.achBoost(69) },
-    { id: 9, generatorType: 'float3', 
-        min: () => Math.pow(Math.pow(1.055, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(1.115, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.maxMultipliers() },
-    { id: 10, generatorType: 'int', 
-        min: () => 2, max: () => 2 },
-    { id: 11, generatorType: 'float3', 
-        min: () => Math.pow(Math.pow(1.005, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(1.0125, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.maxMultipliers() },
-    { id: 12, generatorType: 'float3', 
-        min: () => Math.pow(Math.pow(1.01, FORTUNE_BUYABLE_UPGRADES[1].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)), 
-        max: () => Math.pow(Math.pow(1.03, FORTUNE_BUYABLE_UPGRADES[2].effect() * SHOP_BUYABLE_UPGRADES[13].effect()), ALGORITHM_TREE.effect(14)) * FORTUNE_BOOSTS.achBoost(54) * FORTUNE_BOOSTS.achBoost(69) }
-])
+    { id: 1,  generatorType: 'digits', min: () => fortuneBound(1, 10,    FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(1, 1500,   FORTUNE_BUYABLE_UPGRADES[2], true) },
+    { id: 2,  generatorType: 'digits', min: () => fortuneBound(2, 1.5,   FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(2, 5,      FORTUNE_BUYABLE_UPGRADES[2], true) },
+    { id: 3,  generatorType: 'digits', min: () => fortuneBound(3, 2,     FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(3, 8,      FORTUNE_BUYABLE_UPGRADES[2], true) },
+    { id: 4,  generatorType: 'float2', min: () => fortuneBound(4, 1.01,  FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(4, 1.045,  FORTUNE_BUYABLE_UPGRADES[2], true) },
+    { id: 5,  generatorType: 'float2', min: () => fortuneBound(5, 1.01,  FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(5, 1.065,  FORTUNE_BUYABLE_UPGRADES[2], true) },
+    { id: 6,  generatorType: 'digits', min: () => fortuneBound(6, 1.5,   FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(6, 4,      FORTUNE_BUYABLE_UPGRADES[2], true) },
+    { id: 7,  generatorType: 'float3', min: () => fortuneBound(7, 1.015, FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(7, 1.095,  FORTUNE_BUYABLE_UPGRADES[2], true) },
+    { id: 8,  generatorType: 'float2', min: () => fortuneBound(8, 2.5,   FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(8, 4.5,    FORTUNE_BUYABLE_UPGRADES[2], true) },
+    { id: 9,  generatorType: 'float3', min: () => fortuneBound(9, 1.055, FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(9, 1.115,  FORTUNE_BUYABLE_UPGRADES[2], true) },
+    { id: 10, generatorType: 'int',    min: () => 2, max: () => 2 },
+    { id: 11, generatorType: 'float3', min: () => fortuneBound(11, 1.005, FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(11, 1.0125, FORTUNE_BUYABLE_UPGRADES[2], true) },
+    { id: 12, generatorType: 'float3', min: () => fortuneBound(12, 1.01,  FORTUNE_BUYABLE_UPGRADES[1]), max: () => fortuneBound(12, 1.03,   FORTUNE_BUYABLE_UPGRADES[2], true) }
+]);
 //FORTUNE_BUYABLE_UPGRADES
 const FORTUNE_BUYABLE_UPGRADES = new FortuneBuyablesManager('supercrystal', [
     { 
@@ -69,17 +46,25 @@ const FORTUNE_SINGLE_UPGRADES = new FortuneSinglesManager('supercrystal', 'fortu
 ])
 
 const FORTUNE_CONVERT_COST = {
-    coin: (x = player.fortune.converted.coins) => 1e100 * Math.pow(1e20, x), 
-    crystal: (x = player.fortune.converted.crystals) => 1e50 * Math.pow(1e10, x), 
+    coin: (x = player.fortune.converted.coins) => { 
+        let formula = new Decimal(1e100).mul(new Decimal("1e20").pow(x)) 
+        if (x > 10) formula = new Decimal(1e300).mul(new Decimal("1e200").pow(x-10)) 
+        return formula
+    }, 
+    crystal: (x = player.fortune.converted.crystals) => { 
+        let formula = new Decimal(1e50).mul(new Decimal("1e10").pow(x)) 
+        if (x > 10) formula = new Decimal(1e150).mul(new Decimal("1e25").pow(x-10)) 
+        return formula
+    },  
 }
 
 function convertToFortuneTokens(type) {
-    if (type === 'coin' && player.coin.currency >= this.cost.coin()) {
-        player.coin.currency -= FORTUNE_CONVERT_COST.coin();
+    if (type === 'coin' && player.coin.currency.gte(FORTUNE_CONVERT_COST.coin())) {
+        player.coin.currency = player.coin.currency.sub(FORTUNE_CONVERT_COST.coin())
         player.fortune.converted.coins++;
     } 
-    else if (x === 'crystal' && player.prestige.currency >= this.cost.crystal()) {
-        player.prestige.currency -= FORTUNE_CONVERT_COST.crystal();
+    else if (type === 'crystal' && player.prestige.currency.gte(FORTUNE_CONVERT_COST.crystal())) {
+        player.prestige.currency = player.prestige.currency.sub(FORTUNE_CONVERT_COST.crystal())
         player.fortune.converted.crystals++;
     } else {
         return 0;
@@ -102,3 +87,17 @@ function fortuneBoost12Multiplier() {
         player.fortune.activatedBoosts[11].effect = (player.fortune.activatedBoosts[11].effect - 1) * mult + 1;
     }
 }
+
+const fortuneMinMult = () => 1;
+
+const fortuneMaxMult = (id) => {
+    const base = FORTUNE_BOOSTS.achBoost(54) * FORTUNE_BOOSTS.achBoost(69);
+    const challenge = (id === 8 || id === 12) ? 1 : PRESTIGE_CHALLENGE[5].effect();
+    return base * challenge;
+};
+
+const fortuneBound = (id, base, upgrade, isMax = false) => {
+    const exp = upgrade.effect() * SHOP_BUYABLE_UPGRADES[13].effect() * DIGITAL_BUYABLE_UPGRADES[4].effect();
+    const value = Math.pow(Math.pow(base, exp), ALGORITHM_TREE.effect(61));
+    return value * (isMax ? fortuneMaxMult(id) : fortuneMinMult());
+};

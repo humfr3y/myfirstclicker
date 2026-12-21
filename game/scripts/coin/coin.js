@@ -9,6 +9,7 @@ const GAIN_COIN_CLICK = { // GAIN_COIN_CLICK
             [true, COIN_SINGLE_UPGRADES[23].effect()],
             [true, SHOP_BUYABLE_UPGRADES[1].effect()],
             [true, SHOP_BUYABLE_UPGRADES[8].effect()],
+            [true, SHOP_BUYABLE_UPGRADES[1].hyper_effect()],
             [true, CHALLENGE[1].effect()],
             [true, GAIN_COIN.effect()] // Всегда применяется
         ]
@@ -38,9 +39,12 @@ const GAIN_COIN_CLICK = { // GAIN_COIN_CLICK
         if (checkChallenge_Specific([4])) effect = effect.sqrt();
 
         if (checkChallenge_SeparateType('prestige') && !checkChallenge_Specific(null, [8])) effect = effect.pow(0.5)
-        if (checkChallenge_Specific(null, [8])) effect = effect.pow(0.55)
+        if (checkChallenge_Specific(null, [8])) effect = effect.pow(0.4)
         if (checkChallenge_SeparateType()) effect = effect.pow(0.75)
         if (checkChallenge_Specific([10])) effect = effect.pow(0.67)
+
+        if (checkChallenge_SeparateType()) effect = effect.mul(DIGITAL_BUYABLE_UPGRADES[3].effect())
+        if (checkChallenge_AtAll()) effect = effect.mul(DIGITAL_BUYABLE_UPGRADES[5].effect())
         
         return effect
     },
@@ -61,7 +65,7 @@ const GAIN_COIN_CLICK = { // GAIN_COIN_CLICK
         softcapStart /= BALANCE_EFFECTS.minus.nerf.coinGainSoftcapPuller()
         // if (BALANCE_SINGLE_UPGRADES.checkAmount(11)) softcap_start *= BALANCE_EFFECTS.plus.buff.coinGainSoftcapPusher;
         // if (BALANCE_SINGLE_UPGRADES.checkAmount(12)) softcap_start /= BALANCE_EFFECTS.minus.nerf.coinGainSoftcapPuller;
-
+        softcapStart *= SHOP_BUYABLE_UPGRADES[10].hyper_effect()
         return softcapStart
     },
     softcap_power() {
@@ -79,6 +83,7 @@ const GAIN_COIN_CLICK = { // GAIN_COIN_CLICK
         if (checkChallenge_Specific([9], [2, 7])) {
             softcapPower = Math.pow(softcapPower, 2);
         }
+        softcapPower += SHOP_BUYABLE_UPGRADES[8].hyper_effect()
         return softcapPower
     },
     post_softcap_effect() {
@@ -91,7 +96,8 @@ const GAIN_COIN_CLICK = { // GAIN_COIN_CLICK
             [true, TREASURES.event.digitalization[5].permanent.effect()],
             [true, TREASURES.event.digitalization[5].temporary.effect()],
             [true, virusBoost(1)],
-            [checkChallenge_AtAll(), SHOP_PERMANENT_UPGRADES[8].effect()] // Всегда применяется
+            [true, DIGITAL_BUYABLE_UPGRADES[1].effect()],
+            [checkChallenge_AtAll(), SHOP_PERMANENT_UPGRADES[8].effect()], 
         ]
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });
 
@@ -107,7 +113,9 @@ const GAIN_COIN_CLICK = { // GAIN_COIN_CLICK
 
         finalEffect = finalEffect.mul(effect).mul(postEffect)
 
-        return Decimal.min(finalEffect, new Decimal("1.79e308"))
+        return player.reflash.console.activation.break_infinity ? 
+        finalEffect :
+        Decimal.min(finalEffect, new Decimal("1.79e308"))
     }
 }
 
@@ -125,6 +133,7 @@ const GAIN_COIN_SECOND = {
             [true, COIN_SINGLE_UPGRADES[21].effect()],
             [ACHS.has(15) && !checkChallenge_Specific(null, [8]), (1 + 0.0001 * player.clicks.simulated)],
             [true, SHOP_BUYABLE_UPGRADES[9].effect()],
+            [true, SHOP_BUYABLE_UPGRADES[2].hyper_effect()],
             [true, GAIN_COIN.effect()]
         ];
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });
@@ -140,7 +149,7 @@ const GAIN_COIN_SECOND = {
         if (checkChallenge_Specific([10])) effect = effect.pow(0.67)
         if (checkChallenge_Specific([12])) effect = PENALTIES.apply12(effect)
         
-        if (checkChallenge_Specific(null, [8])) effect = effect.pow(0.55)
+        if (checkChallenge_Specific(null, [8])) effect = effect.pow(0.4)
 
         return effect
     },
@@ -161,7 +170,7 @@ const GAIN_COIN_SECOND = {
         softcapStart /= BALANCE_EFFECTS.minus.nerf.coinGainSoftcapPuller()
         // if (BALANCE_SINGLE_UPGRADES.checkAmount(11)) softcap_start *= BALANCE_EFFECTS.plus.buff.coinGainSoftcapPusher;
         // if (BALANCE_SINGLE_UPGRADES.checkAmount(12)) softcap_start /= BALANCE_EFFECTS.minus.nerf.coinGainSoftcapPuller;
-
+        softcapStart *= SHOP_BUYABLE_UPGRADES[10].hyper_effect()
         return softcapStart
     },
     softcap_power() {
@@ -179,6 +188,7 @@ const GAIN_COIN_SECOND = {
         if (checkChallenge_Specific([9], [2, 7])) {
             softcapPower = Math.pow(softcapPower, 2);
         }
+        softcapPower += SHOP_BUYABLE_UPGRADES[9].hyper_effect()
         return softcapPower
     },
     post_softcap_effect() {
@@ -191,6 +201,7 @@ const GAIN_COIN_SECOND = {
             [true, TREASURES.event.digitalization[5].permanent.effect()],
             [true, TREASURES.event.digitalization[5].temporary.effect()],
             [true, virusBoost(1)],
+            [true, DIGITAL_BUYABLE_UPGRADES[1].effect()],
             [checkChallenge_AtAll(), SHOP_PERMANENT_UPGRADES[8].effect()] // Всегда применяется
         ]
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });
@@ -207,12 +218,14 @@ const GAIN_COIN_SECOND = {
 
         finalEffect = (finalEffect.mul(effect)).mul(postEffect)
 
-        return Decimal.min(finalEffect, new Decimal("1.79e308"))
+        return player.reflash.console.activation.break_infinity ? 
+        finalEffect :
+        Decimal.min(finalEffect, new Decimal("1.79e308"))
     },
     offline(x, y) {
-        if (x === undefined) x = calculateOfflineTime();
+        if (x === undefined) x = new Decimal(calculateOfflineTime().gameTime)
         if (y === undefined) y = this.effect();
-        return x * y;
+        return new Decimal(x).mul(y);
     }
 }
 
@@ -238,6 +251,7 @@ const GAIN_COIN = {
             [true, FORTUNE_BOOSTS[1].effect()],
             [true, BALANCE_EFFECTS.plus.buff.coinBuff()],
             [true, SHOP_BUYABLE_UPGRADES[10].effect()],
+            [true, SHOP_BUYABLE_UPGRADES[3].hyper_effect()],
             [true, PRESTIGE_CHALLENGE[7].effect()]
         ];
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });

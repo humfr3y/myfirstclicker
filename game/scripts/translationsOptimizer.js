@@ -9,7 +9,7 @@ const TabManager = { //selectTab
         settingsTab: 'settingsSaveTab',
         achTab: 'achsTab',
         challengeTab: 'challengeCoinTab',
-        shopTab: null,
+        shopTab: 'supershopTab',
         eventTab: null,
         reflashTab: 'reflashUpgradesTab'
     },
@@ -21,7 +21,7 @@ const TabManager = { //selectTab
         settingsTab: ['settingsSaveTab', 'settingsGraphicTab', 'settingsOtherTab', 'settingsCosmeticsTab'],
         achTab: ['achsTab', 'shardAchsTab', 'treasureTab'],
         challengeTab: ['challengeCoinTab', 'challengePrestigeTab'],
-        shopTab: [],
+        shopTab: ['digitalshopTab', 'supershopTab', 'hypershopTab'],
         eventTab: [],
         reflashTab: ['reflashUpgradesTab', 'acceleratorTab', 'algorithmTab', 'computerTab', 'autoMechanismsTab', 'consoleTab'],
     },

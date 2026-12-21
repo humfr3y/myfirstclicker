@@ -67,3 +67,10 @@
     font-style: normal; 
     font-weight: normal; 
 }
+
+@font-face {
+    font-family: "chest";
+    src: url("../assets/images/icons/event/remembrance/0.2/20322.ttf") format("truetype");
+    font-style: normal; 
+    font-weight: normal; 
+}

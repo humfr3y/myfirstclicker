@@ -59,25 +59,25 @@ const VIRUS = {
         let effect = 0
         switch (x) {
             case 1: //монеты в секунду и нажатия вне софткапа
-                effect = Math.pow(15, y)
+                effect = Math.pow(15, y) * SHOP_BUYABLE_UPGRADES[15].hyper_effect()
                 break;
             case 2: //кристаллы за сброс вне софткапа
-                effect = Math.pow(4, y)
+                effect = Math.pow(4, y) * SHOP_BUYABLE_UPGRADES[15].hyper_effect()
                 break;
             case 3: //доход осколков
-                effect = Math.pow(5, y)
+                effect = Math.pow(5, y) * SHOP_BUYABLE_UPGRADES[15].hyper_effect()
                 break;
             case 4: //шанс супермонет
-                effect = 1+0.2*y
+                effect = 1+0.2*y * SHOP_BUYABLE_UPGRADES[15].hyper_effect()
                 break;
             case 5: //увеличивает эффект всех достижений осколков
-                effect = 1+0.15*y
+                effect = 1+0.15*y * SHOP_BUYABLE_UPGRADES[15].hyper_effect()
                 break;
             case 6: //доход нейтрали
-                effect = Math.pow(1.35, y)
+                effect = Math.pow(1.35, y) * SHOP_BUYABLE_UPGRADES[15].hyper_effect()
                 break;
             case 7:
-                effect = Math.pow(10, y)
+                effect = Math.pow(10, y) * SHOP_BUYABLE_UPGRADES[15].hyper_effect()
                 break;
             default:
                 break;
@@ -155,13 +155,13 @@ const VIRUS = {
             req(x=player.prestige.this_reflash_currency){
                 let level_array = []
                     switch (true) {
-                        case x > 1e50:
+                        case x.gt(1e50):
                             level_array.push(4);
-                        case x > 1e30:
+                        case x.gt(1e30):
                             level_array.push(3);
-                        case x > 1e15:
+                        case x.gt(1e15):
                             level_array.push(2);
-                        case x > 1e6:
+                        case x.gt(1e6):
                             level_array.push(1);
                             break;
                     }

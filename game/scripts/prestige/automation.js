@@ -23,13 +23,13 @@ const AUTOMATION = {
     }),
 
     umultiplier: new AutomationTask('umultiplier', function() {
-        if (this.misc.time() > 50 && player.prestige.challenge.activated != 3) UTILS_RESETS.umultiplier.doReset();
-        else if (player.time.umultiplier >= player.automation.conditions.umultiplier && player.prestige.challenge.activated != 3) UTILS_RESETS.umultiplier.doReset();
+        if (this.misc.time() > 50 && !checkChallenge_Specific(null, [3])) UTILS_RESETS.umultiplier.doReset();
+        else if (player.time.umultiplier >= player.automation.conditions.umultiplier && !checkChallenge_Specific(null, [3])) UTILS_RESETS.umultiplier.doReset();
     }),
 
     upower: new AutomationTask('upower', function() {
-        if (this.misc.time() > 50 && player.prestige.challenge.activated != 3 && player.umultipliers >= 4) UTILS_RESETS.upower.doReset();
-        else if (player.time.upower >= player.automation.conditions.upower.time && player.umultipliers >= player.automation.conditions.upower.x_of_umulti && player.prestige.challenge.activated != 3) UTILS_RESETS.upower.doReset();
+        if (this.misc.time() > 50 && !checkChallenge_Specific(null, [3]) && player.umultipliers >= 4) UTILS_RESETS.upower.doReset();
+        else if (player.time.upower >= player.automation.conditions.upower.time && player.umultipliers >= player.automation.conditions.upower.x_of_umulti && !checkChallenge_Specific(null, [3])) UTILS_RESETS.upower.doReset();
     }),
 
     prestige: new AutomationTask('prestige', function() {
@@ -42,25 +42,25 @@ const AUTOMATION = {
         let cond = player.automation.conditions.prestige;
         
         if (mode == 'time' && player.time.real.prestige.timer >= cond.time) PRESTIGE.doReset();
-        else if (mode == 'coins' && player.coin.currency >= cond.coins) PRESTIGE.doReset();
-        else if (mode == 'prestige' && GAIN_PRESTIGE_RESETS.reset() >= cond.prestige) PRESTIGE.doReset();
-        else if (mode == 'crystals' && Number(GAIN_PRESTIGE_CRYSTALS.reset()) >= cond.crystals) PRESTIGE.doReset();
+        else if (mode == 'coins' && player.coin.currency.gte(cond.coins)) PRESTIGE.doReset();
+        else if (mode == 'prestige' && GAIN_PRESTIGE_RESETS.effect() >= cond.prestige) PRESTIGE.doReset();
+        else if (mode == 'crystals' && Number(GAIN_PRESTIGE_CRYSTALS.effect()) >= cond.crystals) PRESTIGE.doReset();
     }),
 
     uadder: new AutomationTask('uadder', function() {
-        if (this.misc.time() > 50 && player.prestige.challenge.activated != 3 && player.upowers >= 6) UTILS_RESETS.uadder.doReset();
-        else if (player.time.uadder >= player.automation.conditions.uadder.time && player.upowers >= player.automation.conditions.uadder.x_of_upower && player.upowers >= 6 && player.prestige.challenge.activated != 3) UTILS_RESETS.uadder.doReset();
+        if (this.misc.time() > 50 && !checkChallenge_Specific(null, [3]) && player.upowers >= 6) UTILS_RESETS.uadder.doReset();
+        else if (player.time.uadder >= player.automation.conditions.uadder.time && player.upowers >= player.automation.conditions.uadder.x_of_upower && player.upowers >= 6 && !checkChallenge_Specific(null, [3])) UTILS_RESETS.uadder.doReset();
     }),
 
     ureducer: new AutomationTask('ureducer', function() {
-        if (this.misc.time() > 50 && player.prestige.challenge.activated != 3 && player.uadders >= 4) UTILS_RESETS.ureducer.doReset();
-        else if (player.time.ureducer >= player.automation.conditions.ureducer.time && player.uadders >= player.automation.conditions.ureducer.x_of_uadder && player.uadders >= 4 && player.prestige.challenge.activated != 3) UTILS_RESETS.ureducer.doReset();
+        if (this.misc.time() > 50 && !checkChallenge_Specific(null, [3]) && player.uadders >= 4) UTILS_RESETS.ureducer.doReset();
+        else if (player.time.ureducer >= player.automation.conditions.ureducer.time && player.uadders >= player.automation.conditions.ureducer.x_of_uadder && player.uadders >= 4 && !checkChallenge_Specific(null, [3])) UTILS_RESETS.ureducer.doReset();
     }),
 }
 
 const AUTOMATION_UPGRADES = {
     single: {
-        base_divider: 1.6666667,
+        divider: 1.6666667,
         cost: (x = player.automation.upgrades.single) => Math.pow(2, x), 
         time(x = player.automation.upgrades.single) { 
             let interval = Math.max(2000 / Math.pow(this.divider, x), 50)
@@ -156,8 +156,8 @@ const AUTOMATION_UPGRADES = {
  * @param {String} type - Тип автоматизации (umultiplier, ...)
  */
 function decreaseInterval(type) {
-    if (player.prestige.currency >= AUTOMATION_UPGRADES[type].cost() && AUTOMATION_UPGRADES[type].time() !== 50) {
-        player.prestige.currency -= AUTOMATION_UPGRADES[type].cost();
+    if (player.prestige.currency.gte(AUTOMATION_UPGRADES[type].cost()) && AUTOMATION_UPGRADES[type].time() !== 50) {
+        player.prestige.currency = player.prestige.currency.sub(AUTOMATION_UPGRADES[type].cost());
         player.automation.upgrades[type]++;
         AUTOMATION[type].restart(); // Класс сам всё очистит и запустит заново!
     }
@@ -168,8 +168,8 @@ function decreaseInterval(type) {
  * @param {String} type - Тип автоматизации (umultiplier, ...)
  */
 function increaseBulkBuy(type) {
-    if (player.prestige.currency >= AUTOMATION_UPGRADES[type].cost() && AUTOMATION_UPGRADES[type].bulk() <= 512) {
-        player.prestige.currency -= AUTOMATION_UPGRADES[type].cost();
+    if (player.prestige.currency.gte(AUTOMATION_UPGRADES[type].cost()) && AUTOMATION_UPGRADES[type].bulk() <= 512) {
+        player.prestige.currency = player.prestige.currency.sub(AUTOMATION_UPGRADES[type].cost())
         player.automation.upgrades[type]++;
     }
 }
@@ -210,42 +210,42 @@ const inputAutomationBindings = [
                 player.automation.conditions.prestige[mode] = val;
             }
         },
-        restart: () => AUTO.prestige.restart()
+        restart: () => AUTOMATION.prestige.restart()
     },
     {
         id: 'autoUmultiInput',
         save: (val) => { player.automation.conditions.umultiplier = parseFloat(val) || 0; },
-        restart: () => AUTO.umultiplier.restart()
+        restart: () => AUTOMATION.umultiplier.restart()
     },
     {
         id: 'autoUpowerInput',
         save: (val) => { player.automation.conditions.upower.time = parseFloat(val) || 0; },
-        restart: () => AUTO.upower.restart()
+        restart: () => AUTOMATION.upower.restart()
     },
     {
         id: 'autoUpowerInput2',
         save: (val) => { player.automation.conditions.upower.x_of_umulti = parseFloat(val) || 0; },
-        restart: () => AUTO.upower.restart()
+        restart: () => AUTOMATION.upower.restart()
     },
     {
         id: 'autoUadderInput',
         save: (val) => { player.automation.conditions.uadder.time = parseFloat(val) || 0; },
-        restart: () => AUTO.uadder.restart()
+        restart: () => AUTOMATION.uadder.restart()
     },
     {
         id: 'autoUadderInput2',
         save: (val) => { player.automation.conditions.uadder.x_of_upower = parseFloat(val) || 0; },
-        restart: () => AUTO.uadder.restart()
+        restart: () => AUTOMATION.uadder.restart()
     },
     {
         id: 'autoUreducerInput',
         save: (val) => { player.automation.conditions.ureducer.time = parseFloat(val) || 0; },
-        restart: () => AUTO.ureducer.restart()
+        restart: () => AUTOMATION.ureducer.restart()
     },
     {
         id: 'autoUreducerInput2',
         save: (val) => { player.automation.conditions.ureducer.x_of_uadder = parseFloat(val) || 0; },
-        restart: () => AUTO.ureducer.restart()
+        restart: () => AUTOMATION.ureducer.restart()
     }
 ];
 

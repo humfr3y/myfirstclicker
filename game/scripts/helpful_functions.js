@@ -65,110 +65,6 @@ function formatSmallNumber(number, mode, x) {
     }
 }
 
-/**
- * Форматирует число в текущую нотацию.
- * 
- * @param {number} number - Число которое нужно отформатировать.
- * @param {string} mode - Режим (number, floor, boost, power, percent).
- * @param {number} x - Количество цифр после запятой (для power).
- * @param {boolean} isReflash - Если число относится к БИТам то разделить его на 8.
- * @returns {number} Отформатированное число.
- */
-function formatNumber(number, mode = 'number', x = 3, isReflash = false) {
-    if (isReflash && player.reflash.computer[3] >= 1 && number >= 8) {
-        number /= 8
-    }  
-    if (number >= 1.79e308) return "Infinity";
-    const notation = player.settings.notation;
-
-    // Специфичные моды, игнорирующие размер числа
-    if (notation === 'option5') return number > 0 ? "TRUE" : "FALSE";
-    if (notation === 'option6') return "";
-    if (notation === 'option4') return mode === 'percent' ? "log " + Math.log10(number * 100 - 99).toFixed(3) : "log " + Math.log10(number + 1).toFixed(3);
-
-    // Обработка маленьких чисел (для научной нотации порог 1млн, для остальных 1тыс)
-    const threshold = notation === 'option2' ? 1000000 : 1000;
-    if (number < threshold) return formatSmallNumber(number, mode, x);
-
-    // Обработка больших чисел
-    const isEn = player.settings.currentLanguage === 'en';
-    const index = Math.floor(Math.log10(number) / 3);
-
-    switch (notation) {
-        case 'option1': { // Standard
-            const std1 = isEn ? ["", "K", "M", "B", "T", "Qa", "Qt", "Sx", "Sp", "Oc", "No", "Dc"] : ["", "Тыс.", "Mлн", "Млрд", "Трлн", "Квдрлн", "Квнтлн", "Скс", "Спт", "Окт", "Нон", "Дц"];
-            if (index < std1.length) return (number / Math.pow(10, index * 3)).toFixed(2) + " " + std1[index];
-
-            const pre = isEn ? ["", "Un", "Du", "Tr", "Qd", "Qt", "Sx", "Sp", "Oc", "No"] : ["", "Ун", "Ду", "Тр", "Квд", "Квнт", "Скс", "Сп", "Ок", "Но"];
-            const suf = isEn ? ["Dc", "Vg", "Tg", "Qg", "Qtg", "Sxg", "Spg", "Ocg", "Nog", "Ce"] : ["Дц", "Вг", "Трг", "Квдг", "Квнтг", "Сксг", "Сптг", "Октг", "Нонг", "Цен"];
-            const indexK = Math.floor((index - 1) / 10) - 1;
-            const indexI = (index - 1) % 10;
-            return (number / Math.pow(10, index * 3)).toFixed(2) + " " + pre[indexI] + suf[indexK];
-        }
-        case 'option2': // Scientific
-            return number.toExponential(2).replace("+", "");
-        case 'option3': // Engineering
-            return (number / Math.pow(10, index * 3)).toFixed(2) + "e" + (index * 3);
-        case 'option7': { // Letters
-            const letters = isEn ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЬЭЮЯ";
-            const numLetters = letters.length;
-            const idx = index - 1;
-            
-            if (idx < numLetters) return (number / Math.pow(10, (idx + 1) * 3)).toFixed(2) + " " + letters[idx];
-            
-            const indexK = Math.floor(idx / numLetters) - 1;
-            const indexI = idx % numLetters;
-            return (number / Math.pow(10, (idx + 1) * 3)).toFixed(2) + " " + letters[indexK] + letters[indexI];
-        }
-    }
-}
-
-/**
- * Форматирование для значений библиотеки Break Infinity (Decimal)
- * 
- * @param {number} number - Число которое нужно отформатировать.
- * @param {string} mode - Режим (number, floor, boost, power, percent).
- * @param {number} x - Количество цифр после запятой (для power).
- * @returns {number} Отформатированное число.
- */
-
-function formatDecimal(value, mode = 'number', x = 3) {
-    if (typeof value === 'number' && value >= 1.79e308) return "Infinity";
-    if (value && typeof value.gte === 'function' && value.gte(new Decimal("1.79e308"))) return "Infinity"; // <-- ДОБАВЛЯЕМ СЮДА
-    // 1. Если это обычное число, прогоняем через наш основной форматтер
-    if (typeof value === 'number') return formatNumber(value, mode, x);
-
-    // 2. Попытка безопасно вытащить number из объекта Decimal
-    try {
-        if (value && typeof value.toNumber === 'function') {
-            const n = value.toNumber();
-            if (isFinite(n)) return formatNumber(n, mode, x);
-        }
-    } catch (e) {}
-
-    // 3. Если число слишком огромное (Infinity), работаем со строкой "1.23e45"
-    try {
-        const s = String(value);
-        if (s.includes('e')) {
-            const [mantissaStr, exponentStr] = s.split('e');
-            const mant = Number(mantissaStr);
-            const exp = exponentStr.replace('+', '');
-            
-            let mantStr;
-            if (mode === 'power') {
-                mantStr = mant < 10 ? mant.toFixed(x) : (mant < 100 ? mant.toFixed(2) : mant.toFixed(0));
-            } else if (mode === 'boost') {
-                mantStr = mant < 100 ? mant.toFixed(2) : mant.toFixed(0);
-            } else {
-                mantStr = mant < 1000 ? mant.toFixed(2) : mant.toFixed(0);
-            }
-            return `${mantStr}e${exp}`;
-        }
-        return s;
-    } catch (e) {
-        return String(value);
-    }
-}
 
 /**
  * Конвертирует число в формат времени добавляя ноль в начале если там число
@@ -325,23 +221,6 @@ function notify(notiString, notiColor, notiWidth = '350px') {
     }, 100);
 }
 
-// решить что с этими каками делать
-//     let select = document.getElementById("changeFont");
-//     let options = document.getElementsByClassName("fontSelector");
-//     let selectedOption
-
-//     let select2 = document.getElementById("changeNotation");
-//     let selectedOption2
-
-//     window.onload = loadGame();
-//     if (player.settings.offline == true) window.onload = showOfflineGain()
-//     myPopupBackdrop2.addEventListener("click", hidePopup);
-    
-//     changeFont.addEventListener("change", function(){
-//         selectedOption = select.options[select.selectedIndex];
-//         changeFonts(selectedOption)
-// })
-
 /**
  * Находит процентное соотношение одного множителя к группе.
  * @param {Number} multiplier - отдельный множитель, чьё соотношение нужно найти.
@@ -416,4 +295,7 @@ function findMultiplierInAdditive(additiveEffect, sum) {
 //4/5 = 0.8
 //1/5 = 0.2
 //4*? = 5 -> 4*1.25
-    // Hover handlers attached dynamically via setupHoverHandlers() in functions.js
+
+function capitalize(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1)
+}

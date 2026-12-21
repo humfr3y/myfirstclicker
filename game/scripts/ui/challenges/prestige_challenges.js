@@ -1,6 +1,6 @@
 const PRESTIGE_CHALLENGE = {
     checkCompletion(x) {
-        return !checkChallenge_Specific(null, [8]) || comPch(x);
+        return !checkChallenge_Specific(null, [8]) && comPch(x);
     },
     ach59Boost() {
         return ACHS.has(59) ? 1.1 : 1; // Проще, чем Math.pow(1.1, Number(...))
@@ -19,6 +19,6 @@ const PRESTIGE_CHALLENGE = {
     7: { effect: () => PRESTIGE_CHALLENGE.getEffect(7, b => b * (player.challenge.time[12].times_completed + 1)) },
 
     goals: {
-        1: 1e26, 2: 1e24, 3: 5e87, 4: 5e87, 5: 1e72, 6: 1e95, 7: 1e20, 8: 1e15,
+        1: 1e26, 2: 1e24, 3: 1e89, 4: 1e89, 5: 1e76, 6: 1e95, 7: 5e21, 8: 1e15,
     }
 };

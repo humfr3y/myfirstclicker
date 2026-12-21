@@ -1,7 +1,8 @@
 const REFLASH = {
     doReset() {
         // УСЛОВИЕ ДЛЯ ПЕРЕПРОШИВАНИЯ
-        if (player.coin.currency < 1.7e308 || !comPch(8)) return;
+        let req = new Decimal("1.7e308")
+        if ((player.coin.currency).lt(req) || !comPch(8)) return;
 
         // ПРОВЕРКА УСЛОВИЙ ДЛЯ ДОСТИЖЕНИЙ
         if (!ACHS.has(61)) ACHS.unl(61);
@@ -14,7 +15,7 @@ const REFLASH = {
         rollNextAcceleratorSeed();
 
         // ПРИБАВЛЯЕТ БИТЫ И ПЕРЕПРОШИВАНИЯ К ОБЩЕМУ СЧЁТЧИКУ
-        let refl_gain = REFLASH.reset();
+        let refl_gain = GAIN_REFLASH_BITS.effect();
         player.reflash.currency += refl_gain;
         player.reflash.total_currency += refl_gain;
         player.reflash.resets += 1;
@@ -61,23 +62,24 @@ const REFLASH = {
 }
 
 const GAIN_REFLASH_BITS = {
+    _p: 1.175,
+    _a: () => Math.max(1, 100 - SHOP_BUYABLE_UPGRADES[16].hyper_effect()),
+    _log: () => new Decimal(player.prestige.currency).add(1).log10(),
+
     base() {
-        let effect = 1
-        let formula = 1 + Math.floor(Math.log10(player.prestige.currency) / 100)
-        return ALGORITHM_TREE.checkAmount(101) ? formula : effect 
+        if (!ALGORITHM_TREE.checkAmount(101)) return new Decimal(1);
+        const n = Math.floor(Math.pow(Math.max(0, this._log()) / this._a(), 1 / this._p));
+        return new Decimal(1 + n);
     },
     effect() {
-        let effect = this.base()
-        const mults = [
-            [true, REFLASH_BUYABLE_UPGRADES[1].effect()],
-        ];
-        mults.forEach(([cond, val]) => { if (cond) effect *= val; });
-        return Math.min(Math.floor(effect), COMPUTER[4].effect());
+        const v = this.base().mul(REFLASH_BUYABLE_UPGRADES[1].effect()).mul(DIGITAL_BUYABLE_UPGRADES[6].effect());
+        return Math.min(v.floor().toNumber(), COMPUTER[4].effect());
     },
     next_bit() {
-        return Math.pow(1e100, this.effect())
+        const n = Math.max(1, Math.floor(this.base().toNumber()));
+        return Decimal.pow(10, this._a() * Math.pow(n, this._p));
     }
-}
+};
 
 const GAIN_REFLASH_RESETS = {
 
@@ -88,9 +90,10 @@ const GAIN_REFLASH_RESETS = {
  * @param {Boolean} showConfirm - Если true, показывает окно с подтверждением, иначе пропускает и делает сброс сразу.
  */
 function doReflash(showConfirm=player.settings.confirmations.reflash) {
-    if (player.coin.currency < 1.7e308 || !comPch(8)) return 0;
+    let req = new Decimal("1.7e308")
+    if ((player.coin.currency).lt(req) || !comPch(8)) return;
     if (showConfirm) openWindow('reflashConfirm', true)
-    else layerReset(2)
+    else REFLASH.doReset()
 }
 
 /**

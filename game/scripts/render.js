@@ -1,35 +1,62 @@
 window.addEventListener('DOMContentLoaded', startGame);
 
+function waitForAnyInput() {
+    return new Promise(resolve => {
+        const handler = (e) => {
+            // Игнорируем случайные системные клавиши, если нужно, или принимаем вообще всё
+            document.removeEventListener('pointerdown', handler);
+            document.removeEventListener('keydown', handler);
+            resolve();
+        };
+        document.addEventListener('pointerdown', handler, { once: true });
+        document.addEventListener('keydown', handler, { once: true });
+    });
+}
+
+function cleanupVideo(video) {
+    if (!video) return;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video.style.display = 'none';
+}
+
 async function startGame() {
     const loadingScreen = document.getElementById('loadingScreen');
     const wholeGame = document.getElementById('wholeGame');
-    const introVideo = document.getElementById('introVideo');
+    const terminalVideo = document.getElementById('terminalVideo');
+    const loadingVideo = document.getElementById('loadingVideo');
 
-    // Таймер на гарантированные 2 секунды (2000 мс)
-    const minDelayPromise = new Promise(resolve => setTimeout(resolve, 0)); //поменять на 2000 когда закончу
-
-    // Промис загрузки локализации
-    const localizationPromise = typeof window.initLocalization === 'function' 
-        ? window.initLocalization() 
+    const localizationPromise = typeof window.initLocalization === 'function'
+        ? window.initLocalization()
         : Promise.resolve();
 
     try {
-        // Ждем выполнения обоих условий одновременно:
-        // 1. Прошло не менее 2 секунд
-        // 2. Локализация полностью загрузилась
-        await Promise.all([minDelayPromise, localizationPromise]);
+        if (terminalVideo) {
+            terminalVideo.play().catch(err => console.warn('Автозапуск terminal.mp4 заблокирован:', err));
+        }
+        await new Promise(resolve => setTimeout(resolve, 1500));
 
-        // Инициализируем системы игры
-        init();
+        if (terminalVideo) {
+            terminalVideo.pause();
+        }
+        await waitForAnyInput();
 
-        // Останавливаем видео интро
-        if (introVideo) {
-            introVideo.pause();
-            introVideo.removeAttribute('src');
-            introVideo.load();
+        cleanupVideo(terminalVideo);
+
+        if (loadingVideo) {
+            loadingVideo.style.display = 'block';
+            loadingVideo.play().catch(err => console.warn('Не удалось запустить loadingscreen.mp4:', err));
         }
 
-        // Плавное скрытие экрана загрузки
+        const loadingDelayPromise = new Promise(resolve => setTimeout(resolve, 1500));
+
+        await Promise.all([loadingDelayPromise, localizationPromise]);
+
+        init();
+
+        cleanupVideo(loadingVideo);
+
         if (loadingScreen) {
             loadingScreen.style.transition = 'opacity 0.3s ease';
             loadingScreen.style.opacity = '0';
@@ -43,13 +70,12 @@ async function startGame() {
             wholeGame.style.display = 'block';
         }
 
-        player.time.savedTime = Date.now();
         setInterval(mainLoop, TICK_RATES.FAST);
 
     } catch (err) {
         console.error('Ошибка инициализации игры:', err);
-        // Даже при сбое выдерживаем паузу перед показом аварийного экрана
-        await minDelayPromise;
+        cleanupVideo(terminalVideo);
+        cleanupVideo(loadingVideo);
         if (loadingScreen) loadingScreen.style.display = 'none';
         if (wholeGame) wholeGame.style.display = 'block';
         document.documentElement.style.overflowY = 'auto';
@@ -58,16 +84,17 @@ async function startGame() {
 }
 
 function init() {
-    // Инициализация TabManager для кеширования вкладок
-    if (typeof TabManager !== 'undefined' && TabManager.init) {
-        TabManager.init();
+    const header = document.querySelector('.headerOfGame');
+    const wholeGame = document.getElementById('wholeGame');
+    if (header && wholeGame && wholeGame.contains(header)) {
+        document.body.prepend(header);
     }
 
+    TabManager.init();
+    convertToDecimals()
     checkNaNs();
-    initOfflineWindow();
     initBadges();
     
-    OVERDRIVE.init();
     SHARD_UNLOCKABLES.init();
     SUPERCRYSTAL_BAR.init();
     initNotationSelect()
@@ -85,6 +112,12 @@ function init() {
     initAutoMechanismsUI()
     initShardAchievementsUI()
     initSuperShopUI()
+    initDigitalShopUI()
+    fillShopUpgsDom()
+
+    for (let i = 1; i <= Object.keys(SHOP_BUYABLE_DOM).length; i++) {
+        unlockHyperCharge(i)
+    }
 
     initInputValues();
 
@@ -131,11 +164,25 @@ function init() {
     }
 
     makeConsoleDraggable()
-    updateStaticTranslations()
     generateOverdriveUI()
+    OVERDRIVE.init()
     showStats(0)
+    
+    initChangelogUI()
+    initHelpUI()
 
-    convertToDecimals()
+    initOfflineWindow();
+    offlineGain()
+
+    updateStaticTranslations()
+    initCosmeticsListeners()
+
+    if (player.settings.hypercharge_activated) {
+        hyperize()
+    }
+    updateUtilsTitles()
+
+    doConsoleCommand('start')
 }
 
 window.addEventListener('resize', drawTreeLines);

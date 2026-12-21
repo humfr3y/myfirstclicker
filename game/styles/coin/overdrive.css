@@ -23,7 +23,7 @@
 
 .overdriveContainer .bar-wrapper {
   position: relative;
-  height: 75%;
+  height: 80%;
   width: 100%;
 }
 
@@ -34,7 +34,6 @@
   left: 0;
   height: 100%;
   width: 0%; /* динамически меняется из JS */
-  transition: width 0.1s linear;
 }
 
 /* Градиенты по типу */
@@ -57,7 +56,6 @@
   cursor: default;
   z-index: 10;
   opacity: 0;
-  transition: opacity 0.25s ease-in-out;
 }
 
 /* Текст поверх бара */

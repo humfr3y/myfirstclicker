@@ -21,8 +21,8 @@ function performSave(isAuto = false) {
         player.offline_gain.time = 0;
         player.offline_gain.coin = 0;
         player.offline_gain.supercoin = 0;
-        player.offline_GAIN_PRESTIGE_CRYSTALS = 0;
-        player.offline_GAIN_PRESTIGE_RESETS = 0;
+        player.offline_gain.crystal = 0;
+        player.offline_gain.prestige = 0;
         player.offline_gain.shard = 0;
     }
 
@@ -119,27 +119,26 @@ function loadGame() {
     }
 
     // UI и Уведомления
-    setTimeout(() => {
-        notify(text.notification.load, 'limegreen');        
+    setTimeout(() => {       
         showChangelog(text.changelog.start);
         showHelpPage(text.help.start, text.empty);
     }, 3000);
 
-    player.time.savedTime = Date.now();
-
-    player.code.name = ['umultiplier', 'upower', 'timemachine', 'hardmachine', 'sorry'];
-
-    // DIGITALIZATION.check_event()
-    // if (player.event.digitalization.activated) {
-    //     DIGITALIZATION.generatePassList()
-    //     DIGITALIZATION.pass.checkReward()
-    // } 
-    // else TREASURES.event.digitalization.checkDisable()
+    REMEMBRANCE.check_event()
+    if (player.event.remembrance.activated) {
+        REMEMBRANCE.updateQuestButtons()
+    } 
 
     // Отключаем активную супермодернизацию
     player.settings.modernization_activated = false;
 
-    player.settings.version === "1.1.1" ? convert_permanentUpgrades() : null;
+    player.settings.version >= 111 ? 
+    null :
+        player.settings.version === "1.1.1" ? 
+        player.settings.version = 111 :
+        convert_permanentUpgrades() 
+
+    removeProgressBarGoals()
 }
 
 /**
@@ -149,8 +148,10 @@ function loadGame() {
  */
 function updateNestedProperties(targetObj, sourceObj) {
     for (const key in sourceObj) {
-        if (sourceObj.hasOwnProperty(key)) {
-            if (typeof sourceObj[key] === 'object' && sourceObj[key] !== null && !Array.isArray(sourceObj[key])) {
+        if (Object.prototype.hasOwnProperty.call(sourceObj, key)) {
+            if (targetObj[key] instanceof Decimal) {
+                targetObj[key] = new Decimal(sourceObj[key] || 0);
+            } else if (typeof sourceObj[key] === 'object' && sourceObj[key] !== null && !Array.isArray(sourceObj[key])) {
                 if (!targetObj[key]) targetObj[key] = {};
                 updateNestedProperties(targetObj[key], sourceObj[key]);
             } else {
@@ -181,21 +182,43 @@ function doHardReset() {
 function exportSave() {
     notify(text.notification.export, 'limegreen');
     let base64 = btoa(JSON.stringify(player));
-    navigator.clipboard.writeText(base64);
-    
+
+    // 1. Буфер обмена: не ломаем выполнение на HTTP (локальный IP) и старых WebView
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(base64).catch(() => {});
+    } else {
+        // Fallback для HTTP / локальной сети
+        let tempInput = document.createElement('textarea');
+        tempInput.value = base64;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(tempInput);
+    }
     let today = new Date();
-    let date = `${today.getDate()}-${today.getMonth()+1}-${today.getFullYear()}`;
+    let date = `${today.getDate()}-${today.getMonth() + 1}-${today.getFullYear()}`;
+    let blob = new Blob([base64], { type: 'text/plain;charset=utf-8' });
+    let url = URL.createObjectURL(blob);
+
     let a = document.createElement('a');
+    a.href = url;
     a.download = `Digital-God-Save-${date}.txt`;
-    a.href = URL.createObjectURL(new Blob([base64], {type: 'text/plain'}));
+    a.style.display = 'none';
+    document.body.appendChild(a);
     a.click();
+
+    setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }, 1000);
 
     // Если игрок делает первый экспорт за день то ему выдаётся награда
     if (player.got_export_reward == false) {
         player.got_export_reward = true;
-        player.supercoin.currency += DAILY_REWARDS.export.effect()
-        player.supercoin.total_currency += DAILY_REWARDS.export.effect()
-        player.supercoin.this_reflash_currency += DAILY_REWARDS.export.effect()
+        player.digital.currency += DAILY_REWARDS.export.effect();
+        player.digital.total_currency += DAILY_REWARDS.export.effect();
         toggleBadges(['badge-settings', 'badge-save', 'badge-export'], false);
     }
 }
@@ -272,6 +295,10 @@ function toggleOfflineGain() {
 
 function toggleConfirmation() {
     player.settings.confirmations.reflash = !player.settings.confirmations.reflash;
+}
+
+function disableTheShake() {
+    player.settings.shake = !player.settings.shake;
 }
 
 

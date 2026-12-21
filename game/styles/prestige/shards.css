@@ -22,16 +22,6 @@
     }
 }
 
-#howMuchCrystalsInput {
-  width: 50%;
-  margin: 10px 0px;
-}
-
-#doBreakCrystal { /* возможно тут добавить класс .prestige*/
-  border-color: var(--crystal);
-  margin: 10px 0px;
-}
-
 /* Доработать позже*/
 .progress-bar.shardUnlockableContainer.base {
   width: 600px;

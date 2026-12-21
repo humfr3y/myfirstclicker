@@ -2,6 +2,10 @@
   margin-top: 20px;
 }
 
+.shopButton:hover {
+  background-color: transparent;
+}
+
 .shopCharacter { /* #mrSuperChar #shopCharacterDiv */
   width: 100vw;
   max-width: 824px;
@@ -53,13 +57,14 @@
   position: relative;
 }
 
-.shopShelf, .shopShelfRow {
-  height: 150px;
+.shopShelf, .shopShelfRow, .digitalShopShelfRow {
+  height: 180px;
   width: 100%;
   display: flex;
   flex-direction: row;
   align-items: center;
-  justify-content: space-evenly
+  justify-content: space-evenly;
+  padding: 10px 0;
 }
 
 .shopContainer {
@@ -69,10 +74,9 @@
   color: white;
   text-align: center;
   justify-content: flex-start;
-  max-width: 100px;
-  max-height: 175px;
-  width: 15%;
+  max-width: 96px;
   height: 100%;
+  width: 15%;
 }
 
 button.item.shop { /* shopButton */
@@ -82,7 +86,7 @@ button.item.shop { /* shopButton */
 .shopSection .tooltip {
   font-size: calc(15px * var(--font-scale));
   padding: 10px;
-  max-width: 230px;
+  max-width: 260px;
 }
 
 .useButton {

@@ -1,1 +1,144 @@
+:root {
+    --hyper-grad: linear-gradient(90deg, #ff0000 0%, #8c00ff 100%);
+    --hyper-shadow: -2px 0 6px rgba(255, 0, 0, 0.45), 2px 0 6px rgba(115, 0, 255, 0.45);
+}
 
+.hypercharge {
+    background: linear-gradient(180deg, #ff0000 0%, #8c00ff 100%) !important;
+}
+
+hp {
+    font-size: calc(30px * var(--font-scale)) !important;
+}
+
+hp, .hypercharge_text {
+    background-image: var(--hyper-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(-2px 0 5px rgba(255, 0, 0, 0.5))
+            drop-shadow(2px 0 5px rgba(166, 0, 255, 0.5));
+    font-size: calc(15px * var(--font-scale));
+}
+
+#hypershop-progress-bar {
+    border: solid 3px white;
+    border-radius: 15px;
+    text-shadow: 1px 1px 2px #000, -1px -1px 2px #000, 1px -1px 2px #000, -1px 1px 2px #000;
+}
+
+#hypershop-progress-bar.base {
+    background-color: #111;
+}
+
+#hyperChargeShop {
+    background-image: url('/game/assets/images/icons/shop/hypercharge/h_arrow2.png');
+}
+
+/* Базовый каркас для всех элементов с гипер-рамкой и режимами */
+.hypercoin_border,
+.hypercoin_background,
+.hypercharge-mode,
+.hypercharge-bought {
+    position: relative;
+    border-radius: 5px;
+}
+
+.hypercoin_border {
+    border: 1px solid transparent;
+    box-shadow: var(--hyper-shadow);
+}
+
+.hypercoin_border::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: var(--hyper-grad);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+/* Общий псевдоэлемент заливки для hover, mode и bought */
+.hypercoin_background::before,
+.hypercharge-mode::before,
+.hypercharge-bought::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--hyper-grad);
+    pointer-events: none;
+}
+
+.hypercoin_background {
+    z-index: 1;
+    transition: color 0.25s ease-in-out;
+}
+
+.hypercoin_background::before {
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.25s ease-in-out;
+}
+
+.hypercoin_background:hover::before {
+    opacity: 0.25;
+}
+
+.radio-tabs-container input[type="radio"]:checked + label.hypercoin {
+    color: black !important;
+}
+
+.radio-tabs-container input[type="radio"]:checked + label.hypercoin::before {
+    opacity: 1;
+}
+
+.supercoin.icon img {
+    height: 40px;
+    image-rendering: auto;
+    position: absolute;
+    left: -2%;
+    bottom: 5%;
+    z-index: 2;
+    pointer-events: none;
+}
+
+@keyframes hyperchargePulse {
+    0%, 100% { opacity: 0.05; }
+    50% { opacity: 0.2; }
+}
+
+.hypercharge-mode {
+    box-shadow: -4px 0 8px rgba(255, 0, 0, 0.65), 4px 0 8px rgba(115, 0, 255, 0.65);
+}
+
+.hypercharge-mode::before,
+.hypercharge-bought::before {
+    z-index: 1;
+    opacity: 0.3;
+}
+
+.hypercharge-mode::before {
+    animation: hyperchargePulse 1s infinite ease-in-out;
+}
+
+.hypercharge-mode:disabled::before,
+.hypercharge-mode.disabled::before {
+    animation: none !important;
+    opacity: 0;
+}
+
+@keyframes textPulse {
+    0%, 100% { color: #999 }
+    50% { color: #FFF }
+}
+
+.hypercharge_upcoming {
+    animation: textPulse 1s infinite ease-in-out;
+    text-shadow: 0 0 2px #999;
+}

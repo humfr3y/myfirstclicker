@@ -51,7 +51,7 @@ const DISPLAY_DICTIONARY = {
     2: { type: 'block', element: () => document.getElementById('maxOrNoUpgrades'), req: () => ACHS.has(15) },
     3: { type: 'block', element: () => document.getElementById('doPrestige'), req: () => ACHS.has(20) },
     4: { type: 'block', element: () => document.getElementById('crystalCount'), req: () => ACHS.has(21) },
-    5: { type: 'block', element: () => document.getElementById('prestigeSelect'), req: () => ACHS.has(21) },
+    5: { type: 'flex', element: () => document.getElementById('prestigeSelect'), req: () => ACHS.has(21) },
     6: { type: 'flex', element: () => document.getElementById('prestigeStats'), req: () => ACHS.has(21) },
     7: { type: 'block', element: () => document.getElementById('maxBuyPrestige'), req: () => MILESTONES.has(10) && player.reflash.resets == 0 },
     8: { type: 'flex', element: () => document.getElementById('singleAutomationContainer'), req: () => MILESTONES.has(2) },
@@ -59,9 +59,9 @@ const DISPLAY_DICTIONARY = {
     10: { type: 'flex', element: () => document.getElementById('umultiplierAutomationContainer'), req: () => MILESTONES.has(4) },
     11: { type: 'flex', element: () => document.getElementById('upowerAutomationContainer'), req: () => MILESTONES.has(5) },
     12: { type: 'flex', element: () => document.getElementById('prestigeAutomationContainer'), req: () => MILESTONES.has(8) },
-    13: { type: 'block', element: () => document.getElementById('superCrystalsSelect'), req: () => player.progressBarGoals.includes(3) },
-    14: { type: 'block', element: () => document.getElementById('mineralsSelect'), req: () => MILESTONES.has(17) },
-    15: { type: 'block', element: () => document.getElementById('challengeSelect'), req: () => player.progressBarGoals.includes(2) },
+    13: { type: 'flex', element: () => document.getElementById('superCrystalsSelect'), req: () => player.progressBarGoals.includes(15) },
+    14: { type: 'flex', element: () => document.getElementById('mineralsSelect'), req: () => MILESTONES.has(17) },
+    15: { type: 'flex', element: () => document.getElementById('challengeSelect'), req: () => player.progressBarGoals.includes(14) },
     16: { type: 'block', element: () => document.getElementById('prestigeHelpDiv'), req: () => ACHS.has(21) },
     17: { type: 'block', element: () => document.getElementById('modernizeButton'), req: () => SHOP_SPECIAL_UPGRADES.checkAmount(2) },
     18: { type: 'block', element: () => document.getElementById('harshUmulti'), req: () => checkChallenge_Specific([5,7], [1,2,7]) },
@@ -87,11 +87,11 @@ const DISPLAY_DICTIONARY = {
     38: { type: 'flex', element: () => document.getElementById('umultiIntervalDiv'), req: () => AUTOMATION_UPGRADES.umultiplier.time() <= 50 },
     39: { type: 'flex', element: () => document.getElementById('upowerIntervalDiv'), req: () => AUTOMATION_UPGRADES.upower.time() <= 50 },
     40: { type: 'inline-block', element: () => document.getElementById('exitChallenge'), req: () => checkChallenge_SeparateType() },
-    41: { type: 'block', element: () => document.getElementById('overdriveSelect'), req: () => true },
+    41: { type: 'flex', element: () => document.getElementById('overdriveSelect'), req: () => true },
     42: { type: 'block', element: () => document.getElementById('overdriveType1'), req: () => true },
     43: { type: 'block', element: () => document.getElementById('overdriveType2'), req: () => SHOP_SPECIAL_UPGRADES.checkAmount(1) },
-    44: { type: 'block', element: () => document.getElementById('challengeHelpDiv'), req: () => player.progressBarGoals.includes(2) },
-    45: { type: 'block', element: () => document.getElementById('breakPrestigeSelect'), req: () => player.progressBarGoals.includes(5) },
+    44: { type: 'block', element: () => document.getElementById('challengeHelpDiv'), req: () => player.progressBarGoals.includes(14) },
+    45: { type: 'flex', element: () => document.getElementById('breakPrestigeSelect'), req: () => player.prestige.currency.gte(1e13) },
     46: { type: 'block', element: () => document.getElementById('uadderBoost'), req: () => BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(25) },
     47: { type: 'block', element: () => document.getElementById('ureducerBoost'), req: () => BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(25) },
     48: { type: 'none', element: () => ELS.automationUpgradesArray[5], req: () => AUTOMATION_UPGRADES.uadder.time() <= 50 },
@@ -106,11 +106,11 @@ const DISPLAY_DICTIONARY = {
     57: { type: 'none', element: () => document.getElementById('shardAchUnlockable3'), req: () => SHARD_ACHIEVEMENTS.checkUnlocked(3) },
     58: { type: 'none', element: () => document.getElementById('shardAchUnlockable4'), req: () => SHARD_ACHIEVEMENTS.checkUnlocked(4) },
     59: { type: 'none', element: () => document.getElementById('shardAchUnlockable5'), req: () => SHARD_ACHIEVEMENTS.checkUnlocked(5) },
-    60: { type: 'block', element: () => document.getElementById('shardAchievementsSelect'), req: () => SHOP_SPECIAL_UPGRADES.checkAmount(3) },
-    61: { type: 'block', element: () => document.getElementById('challengesTimeSelect'), req: () => player.progressBarGoals.includes(2) },
-    62: { type: 'block', element: () => document.getElementById('recentPrestigesSelect'), req: () => player.progressBarGoals.includes(1) },
+    60: { type: 'flex', element: () => document.getElementById('shardAchievementsSelect'), req: () => SHOP_SPECIAL_UPGRADES.checkAmount(3) },
+    61: { type: 'flex', element: () => document.getElementById('challengesTimeSelect'), req: () => player.progressBarGoals.includes(14) },
+    62: { type: 'flex', element: () => document.getElementById('recentPrestigesSelect'), req: () => player.progressBarGoals.includes(12) },
     63: { type: 'flex', element: () => document.getElementById('uadderAutomationContainer'), req: () => BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(25) },
-    64: { type: 'block', element: () => document.getElementById('fortuneSelect'), req: () => player.progressBarGoals.includes(6) },
+    64: { type: 'block', element: () => document.getElementById('fortuneSelect'), req: () => player.progressBarGoals.includes(20) },
     65: { type: 'block', element: () => document.getElementById('balanceSelect'), req: () => FORTUNE_SINGLE_UPGRADES.checkAmount(31) },
     66: { type: 'flex', element: () => document.getElementsByClassName('A-rarity'), req: () => FORTUNE_SINGLE_UPGRADES.checkAmount(12) },
     67: { type: 'flex', element: () => document.getElementsByClassName('S-rarity'), req: () => FORTUNE_SINGLE_UPGRADES.checkAmount(21) },
@@ -118,16 +118,16 @@ const DISPLAY_DICTIONARY = {
     69: { type: 'flex', element: () => document.getElementById('aquamarineMineral'), req: () => SHOP_SPECIAL_UPGRADES.checkAmount(5) },
     70: { type: 'inline-block', element: () => document.getElementById('exitPChallenge'), req: () => checkChallenge_SeparateType('prestige') },
     71: { type: 'flex', element: () => document.getElementById('breakPUs'), req: () => BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(25)},
-    72: { type: 'flex', element: () => document.getElementById('doReflash'), req: () => player.prestige.challenge.completed.length >= 4 || player.reflash.resets >= 1},
-    73: { type: 'block', element: () => document.getElementById('challengePrestigeSelect'), req: () => player.progressBarGoals.includes(8) || player.reflash.resets >= 1},
+    72: { type: 'block', element: () => document.getElementById('doReflash'), req: () => player.prestige.challenge.completed.length >= 4 || player.reflash.resets >= 1},
+    73: { type: 'block', element: () => document.getElementById('challengePrestigeSelect'), req: () => player.progressBarGoals.includes(22) || player.reflash.resets >= 1},
     74: { type: 'flex', element: () => document.getElementById('prestigeChallengePair2'), req: () => player.prestige.challenge.completed.length >= 1 },
     75: { type: 'flex', element: () => document.getElementById('prestigeChallengePair3'), req: () => player.prestige.challenge.completed.length >= 2 },
     76: { type: 'flex', element: () => document.getElementById('prestigeChallengePair4'), req: () => player.prestige.challenge.completed.length >= 3 },
-    77: { type: 'block', element: () => document.getElementById('helpTab22'), req: () => player.progressBarGoals.includes(8) },
+    77: { type: 'block', element: () => document.getElementById('helpTab22'), req: () => player.progressBarGoals.includes(22) },
     78: { type: 'block', element: () => document.getElementById('supercoinsGain'), req: () => SHOP_SPECIAL_UPGRADES.checkAmount(6) },
-    79: { type: 'block', element: () => document.getElementById('reflashSelect'), req: () => player.reflash.resets >= 1 },
+    79: { type: 'flex', element: () => document.getElementById('reflashSelect'), req: () => player.reflash.resets >= 1 },
     80: { type: 'block', element: () => document.getElementById('recentReflashes'), req: () => player.reflash.resets >= 1 },
-    81: { type: 'block', element: () => document.getElementById('doReflash'), req: () => player.reflash.resets >= 1 },
+    // 81: { type: 'block', element: () => document.getElementById('doReflash'), req: () => player.reflash.resets >= 1 },
     82: { type: 'block', element: () => document.getElementById('bitsCount'), req: () => player.reflash.resets >= 1 }, 
     83: { type: 'block', element: () => document.getElementById('worldSpeed'), req: () => player.reflash.acceleratorUpgrades[5] >= 1 }, 
     84: { type: 'flex', element: () => document.getElementsByClassName('shop_unlock_post_prestige'), req: () => player.prestige.resets >= 1 || player.reflash.resets >= 1}, 
@@ -139,7 +139,7 @@ const DISPLAY_DICTIONARY = {
     90: { type: 'flex', element: () => document.getElementsByClassName('shop_unlock_post_breakprestige'), req: () => BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(25) || player.reflash.resets >= 1}, 
     91: { type: 'flex', element: () => document.getElementsByClassName('shop_unlock_post_fortune'), req: () => player.fortune.total_tokens >= 1 || player.reflash.resets >= 1}, 
     92: { type: 'flex', element: () => document.getElementsByClassName('shop_unlock_post_reflash'), req: () => player.reflash.resets >= 1}, 
-    93: { type: 'block', element: () => document.getElementById('acceleratorU5_1'), req: () => ACCELERATOR.ratio() >= 100}, 
+    93: { type: 'flex', element: () => document.getElementById('acceleratorU5_1'), req: () => ACCELERATOR.ratio() >= 100}, 
     94: { type: 'block', element: () => document.getElementById('acceleratorU5'), req: () => ACCELERATOR.ratio() < 100}, 
     95: { type: 'flex', element: () => document.getElementById('temporaryBonuses'), req: () => activeBonusPanel()},
     96: {type: 'block', element: () => document.getElementById('virusEffect'), req: () => player.virus.effect.time > 0},
@@ -158,9 +158,43 @@ const DISPLAY_DICTIONARY = {
     107: {type: 'block', element: () => document.getElementById('shopItem6Effect'), req: () => player.shop.items.timer[6] > 0},
     108: { type: 'block', element: () => document.getElementById('overdriveType3'), req: () => SHOP_SPECIAL_UPGRADES.checkAmount(8) },
     109: { type: 'block', element: () => document.getElementById('autoMaxBuyPrestige'), req: () => MILESTONES.has(10) && player.reflash.resets > 0 },
-    110: { type: 'block', element: () => document.getElementById('computerSelect'), req: () => ALGORITHM_TREE.checkAmount(51) },
-    111: { type: 'block', element: () => document.getElementById('autoMechanismsSelect'), req: () => player.reflash.computer[5] >= 1 },
-    112: { type: 'flex', element: () => document.getElementById('reflashStats'), req: () => player.reflash.resets >= 1 },
+    110: { type: 'flex', element: () => document.getElementById('computerSelect'), req: () => ALGORITHM_TREE.checkAmount(51) },
+    111: { type: 'block', element: () => document.getElementById('autoMechanismsSelect'), req: () => player.reflash.computer[1] >= 2 },
+    81: { type: 'flex', element: () => document.getElementById('reflashStats'), req: () => player.reflash.resets >= 1 },
+    112: { type: 'flex', element: () => document.getElementById('consoleSelect'), req: () => player.reflash.computer[3] >= 3 },
+
+    113: { type: 'flex', element: () => document.getElementById('topButtons'), req: () => player.settings.dialogueBoolean[2].includes(4) },
+    114: { type: 'flex', element: () => document.getElementById('mainSubButtons'), req: () => player.settings.dialogueBoolean[2].includes(4) },
+    115: { type: 'flex', element: () => document.getElementById('center'), req: () => player.settings.dialogueBoolean[2].includes(4) },
+    116: { type: 'flex', element: () => document.getElementById('game-progress-bar'), req: () => player.settings.dialogueBoolean[2].includes(4) },
+    117: { type: 'block', element: () => document.getElementById('coinGainPerSec'), req: () => player.settings.dialogueBoolean[2].includes(4) },
+    118: { type: 'block', element: () => document.getElementById('umultiplierBoost'), req: () => player.settings.dialogueBoolean[2].includes(7) },
+    119: { type: 'block', element: () => document.getElementById('upowerBoost'), req: () => player.settings.dialogueBoolean[2].includes(9) },
+    120: { type: 'grid', element: () => document.getElementById('buyableUpgrades'), req: () => player.settings.dialogueBoolean[2].includes(3) },
+    121: { type: 'grid', element: () => document.getElementById('singleUpgrades'), req: () => player.settings.dialogueBoolean[2].includes(5) },
+
+    122: { type: 'block', element: () => document.getElementById('settingsSelect')?.parentElement, req: () => player.progressBarGoals.includes(2) },
+    123: { type: 'block', element: () => document.getElementById('infoSelect'), req: () => player.progressBarGoals.includes(3) },
+    124: { type: 'block', element: () => document.getElementById('achSelect'), req: () => player.progressBarGoals.includes(4) },
+    125: { type: 'block', element: () => document.getElementById('shopSelect'), req: () => player.progressBarGoals.includes(6) },
+    126: { type: 'block', element: () => document.getElementById('overdriveSelect'), req: () => player.progressBarGoals.includes(7) },
+    127: { type: 'block', element: () => document.getElementById('eventSelect'), req: () => player.progressBarGoals.includes(9) },
+    128: { type: 'block', element: () => document.getElementById('acceleratorSelect'), req: () => player.progressBarGoals.includes(25) },
+    131: { type: 'block', element: () => document.getElementById('automationSelect'), req: () => player.progressBarGoals.includes(13) },
+
+    129: { type: 'block', element: () => document.getElementById('uadderBoost'), req: () => player.settings.dialogueBoolean[2].includes(26) },
+    130: { type: 'block', element: () => document.getElementById('ureducerBoost'), req: () => player.settings.dialogueBoolean[2].includes(27) },
+
+    132: { type: 'block', element: () => document.getElementById('hypershopSelect'), req: () => player.progressBarGoals.includes(30) },
+    133: { type: 'block', element: () => document.getElementById('hyperChargeShop'), req: () => player.progressBarGoals.includes(30) },
+    134: { type: 'flex', element: () => document.getElementById('remembranceEvent'), req: () => player.event.remembrance.activated },
+
+    135: { type: 'flex', element: () => document.getElementById('digitalContainer2'), req: () => player.progressBarGoals.includes(12) },
+    136: { type: 'flex', element: () => document.getElementById('digitalContainer3'), req: () => player.progressBarGoals.includes(16) },
+    137: { type: 'flex', element: () => document.getElementById('digitalContainer4'), req: () => player.progressBarGoals.includes(20) },
+    138: { type: 'flex', element: () => document.getElementById('digitalContainer5'), req: () => player.progressBarGoals.includes(22) },
+    139: { type: 'flex', element: () => document.getElementById('digitalContainer6'), req: () => player.progressBarGoals.includes(25) },
+
 }
 /**
  * Чекер на сброс ежедневной награды
@@ -268,11 +302,9 @@ function tickUI() {
     
     BALANCE.ratio()
 
-    OVERDRIVE.update()
-
     checkProgress()
 
-    if (TabManager.isTabActive('statisticsTab')) {
+    if (TabManager.isTabActive('infoTab')) {
         statsPerClickUpdate();
         statsPerSecondUpdate();
         statsGainUpdate();
@@ -307,9 +339,13 @@ function tickHeavyChecks() {
     LORE.checkLore()
 
     DISPLAY.check()
+
+    DIALOGUES.check()
+    
 }
 
 function tickSlowServices(elapsedSeconds) {
+    updateTimers(elapsedSeconds)
     convert_time('game', 'total');
     convert_time('game', 'prestige');
     convert_time('game', 'reflash');
@@ -340,13 +376,20 @@ function updateCurrencies(time) {
     const coinGain = (GAIN_COIN_SECOND.effect()).mul(acceleratedTime)
 
     player.coin.currency = checkChallenge_AtAll() ?
-    checkChallenge_SeparateType() ? 
-    Decimal.min(player.coin.currency.add(coinGain), new Decimal("1e15")) : 
+    checkChallenge_SeparateType('prestige') ? 
     Decimal.min(player.coin.currency.add(coinGain), PRESTIGE_CHALLENGE.goals[player.prestige.challenge.activated]) :
+    Decimal.min(player.coin.currency.add(coinGain), new Decimal("1e15")) : 
+    player.reflash.console.activation.break_infinity ? 
+    player.coin.currency.add(coinGain) :
     Decimal.min(player.coin.currency.add(coinGain), new Decimal("1.79e308"))
-    
-    player.coin.total_currency = Decimal.min(player.coin.total_currency.add(coinGain), new Decimal("1.79e308"))
-    player.coin.this_reflash_currency = Decimal.min(player.coin.this_reflash_currency.add(coinGain), new Decimal("1.79e308"))
+
+    player.coin.total_currency = player.reflash.console.activation.break_infinity ? 
+    player.coin.total_currency.add(coinGain) :
+    Decimal.min(player.coin.total_currency.add(coinGain), new Decimal("1.79e308"))
+
+    player.coin.this_reflash_currency = player.reflash.console.activation.break_infinity ? 
+    player.coin.this_reflash_currency.add(coinGain) :
+    Decimal.min(player.coin.this_reflash_currency.add(coinGain), new Decimal("1.79e308"))
 
     const shardGain = GAIN_SHARD_SECOND.effect() * acceleratedTime
     player.shard.currency = Math.min(player.shard.currency + shardGain, 1.79e308)
@@ -377,10 +420,10 @@ function updateTimers(time) {
     player.time.uadder += time * acceleratedTime
     player.time.ureducer += time * acceleratedTime
 
-    if (player.event.digitalization.activated) {
-        if (!player.event.digitalization.quests.daily.completed.includes(2)) player.event.digitalization.quests.daily.progress[1] += time
-        if (!player.event.digitalization.quests.weekly.completed.includes(2)) player.event.digitalization.quests.weekly.progress[1] += time
-    }
+    // if (player.event.digitalization.activated) {
+    //     if (!player.event.digitalization.quests.daily.completed.includes(2)) player.event.digitalization.quests.daily.progress[1] += time
+    //     if (!player.event.digitalization.quests.weekly.completed.includes(2)) player.event.digitalization.quests.weekly.progress[1] += time
+    // }
 }
 
 const UPGRADE_MODULES = [

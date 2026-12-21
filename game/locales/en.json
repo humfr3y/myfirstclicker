@@ -1,48 +1,43 @@
 {
-
     "top_you_have": "You have",
     "top_getting": "You're getting ",
     "top_per_sec": " α-coins per second",
     "top_sc_per_sec": " supercoins per second",
-    "shopButton_text": "Supershop",
+    "shopButton": "Shop",
     "your_world": "Your world is accelerated by x",
     "word_times": "times",
 
-    "pbtitle1": "Prestige",
-    "pbtitle2": "Challenges",
-    "pbtitle3": "Supercrystals",
-    "pbtitle4": "Minerals",
-    "pbtitle5": "Break Prestige",
-    "pbtitle6": "Fortune",
-    "pbtitle7": "Balance",
-    "pbtitle8": "Prestige Challenges",
-    "pbtitle9": "Reflash",
-    "pbtitle10": "Reflash tab",
-    "pbtitle11": "Computer",
-    "pbtitle12": "Console",
+    "progress-bar": {
+        "unlockable": [
+            "Beginning", "Settings", "Information", "Achievements", "Supercoins", "Supershop", "Overdrive", "Coin single upgrades", "Events", "U-multiplier", "U-power", "Prestige", "Automation", "Challenges", "Supercrystals", "Minerals", "Break Prestige", "U-adder", "U-reducer", "Fortune", "Balance", "Prestige Challenges", "Break the game?", "Do Reflash", "Accelerator", "Computer", "Automechanisms", "Console", "break_infinity.js", "Hypercoins activation", "Shard Prestige", "Hypershop"
+        ],
+        "currency": [
+            "Small Investment", "α-coins", "α-coins", "α-coins", "α-coins", "supercoins", "α-coins", "α-coins", "α-coins", "Small Investments", "U-multipliers", "α-coins", "prestiges", "α-coins", "α-coins", "prestiges", "crystals", "Productivities", "Productivities", "total supercrystals", "total supercrystals", "crystals", "α-coins", "completed prestige challenges", "α-coins", "nodes", "motherboard level", "CPU levels", "bytes", "bytes", "shards", "hypercoins"
+        ]
+    },
 
-    "pbcurrency1": "α-coins",
-    "pbcurrency2": "prestiges",
-    "pbcurrency3": "crystals",
-    "pbcurrency4": "total supercrystals",
-    "pbcurrency5": "prestige challenge completions",
-    "pbcurrency6": "reflashes",
-    "pbcurrency7": "51 node",
-    "pbcurrency8": "BITs",
-    "pbcurrency9": "level of CPU",
+    "save_slots": {
+        "currency": [
+            "α-coins", "crystals", "{{ref_cur}}"
+        ]
+    },
 
     "prestigeDisabled": "Collect {{n1e15}} α-coins",
     "prestigeEnabled": "Reset everything for {{crystalsTemp}} crystals {{prestigeCountMultiplierText}}",
     "prestigeEnabledAdvanced": "Reset everything to get {{crystalsTemp}} crystals ({{crystalsPerMin}}/min.)",
-    "prestigeInChallenge": "Collect {{coins}} α-coins to complete the Prestige Challenge",
+    "prestigeInChallenge": "Collect {{coins}} α-coins to complete Challenge",
+    "prestigeInPChallenge": "Collect {{coins}} α-coins to complete the Prestige Challenge",
     "prestigeInChallengeCompleted": "Complete the Prestige Challenge",
+    "prestigeInPChallengeCompleted": "Complete the Prestige Challenge",
     "prestigeCountMultiplierText": "and {{prestigeCountMultiplier}} prestiges",
+
+    "challengeProgressBar": "Challenge goal",
 
     "reflashCount": "You have <rt>{{reflashes}}</rt> {{ref_cur}}",
     "reflashDisabled": "Collect Infinity α-coins and complete Prestige Challenge 8",
     "reflashFirst": "The limit has been reached, time to Reflash this world!",
     "reflashEnabled": "Reset everything to get {{reflashesTemp}} {{ref_cur}}",
-    "reflashEnabled_3": "Reset everything to get {{reflashesTemp}} {{ref_cur}} <br> You reached limir, you should upgrade RAM!",
+    "reflashEnabled_3": "Reset everything to get {{reflashesTemp}} {{ref_cur}} <br> You reached limit, you should upgrade RAM!",
     "reflashEnabled_2": "Reset everything to get {{reflashesTemp}} {{ref_cur}} <br> (+1 BIT - {{nextBit}} Crystals)",
 
     "maxUpgradesTrue": "Buy All",
@@ -85,6 +80,9 @@
     "treasureButton": "Treasures",
     "computerButton": "Computer",
     "autoMechanismsButton": "Auto-mechanisms",
+    "supershopButton": "Supershop",
+    "hypershopButton": "Hypershop",
+    "digitalshopButton": "Digital shop",
 
     "reflashButton": "Reflash",
     "reflashUpgradesButton": "Upgrades",
@@ -105,10 +103,11 @@
     "importGame": "Import game",
     "importGameFromAFile": "Import game from a file",
     "exportGame": "Export game",
-    "exportGame2": "Export game <br>+ {{sc}} supercoins today",
+    "exportGame2": "Export game <br>+{{sc}} digital coins today",
     "exportGame3": "Export game <br>{{h}}h {{m}}m {{s}}s for reward",
     "changeLanguage": "Change language",
     "mutingAudio": "Muted song: {{status}}",
+    "disableShake": "Screen shake: {{status}}",
     "toggleConfirmation": "Reflash reset confirmation: {{status}}",
     "changelog": "Changelog",
     "hardReset": "Hard reset",
@@ -160,7 +159,17 @@
     "layer_ureducer_desc1": "Reset upgrades/U-multipliers/U-powers/U-adders to reduce rest of U-tils requirements by",
     "layer_ureducer_req": "Productivities and 4 U-adders",
 
+    "scaling_words": {
+        "0": "",
+        "1": "Rough",
+        "2": "Farther",
+        "3": "Distant",
+        "4": "Remote",
+        "5": "Unbelievable"
+    },
+
     "word_currently": "Currently:",
+    "word_hypercurrently": "Hyper-effect:",
     "word_cost": "Cost:",
     "currency_acoins": "α-coins",
     "currency_supercoins": "supercoins",
@@ -240,8 +249,8 @@
     "upg_coin_s7_name": "Cashback",
     "upg_coin_s7_desc": "All purchases increase α-coin gain",
     "upg_coin_s7_sname": "Super Cashback",
-    "upg_coin_s7_sdesc": "Push softcap requirement to {{n1e6}}",
-    "tt_coin_s7": "Super-effect:<br>Push softcap requirement to {{n1e6}}",
+    "upg_coin_s7_sdesc": "Total amount of U-tils increase this upgrade effect",
+    "tt_coin_s7": "Super-effect:<br>Total amount of U-tils increase this upgrade effect: x",
 
     "upg_coin_s8_name": "Reward For Feats",
     "upg_coin_s8_desc": "Unlocked achievements boosts α-coins per click",
@@ -252,8 +261,8 @@
     "upg_coin_s9_name": "Activity 1.0",
     "upg_coin_s9_desc": "Increase exponent of Rich Fame based on spent time",
     "upg_coin_s9_sname": "Super Activity 1.0",
-    "upg_coin_s9_sdesc": "Hardcap is ^2.5",
-    "tt_coin_s9": "Super-effect:<br>Hardcap is ^2.5",
+    "upg_coin_s9_sdesc": "Hardcap is ^2",
+    "tt_coin_s9": "Super-effect:<br>Hardcap is ^2",
 
     "upg_coin_s10_name": "Winner's Belt",
     "upg_coin_s10_desc": "Increase exponent of achievement multipliers",
@@ -279,7 +288,7 @@
     "upg_pres_s6_name": "Precious X",
     "upg_pres_s6_desc": "Base effect of Multiplier is increased to 1.075 (1.05 -> 1.075)",
     "upg_pres_s7_name": "Crystal Card",
-    "upg_pres_s7_desc": "Cashback hardcap swaps to COIN_UPG07_SC_001 softcap",
+    "upg_pres_s7_desc": "Cashback effect ^1.15",
     "upg_pres_s8_name": "Powerful Boost",
     "upg_pres_s8_desc": "Base bonus of U-Power is increased to 1.015 (1.01 -> 1.015)",
     
@@ -539,12 +548,12 @@
     "fb_to": "to",
     "fb_times": "times",
 
-    "fb_buy_name_1": "Cornucopia",
-    "fb_buy_desc_1": "Increase minimum effect of Fortune Boosts by 50%",
-    "fb_buy_name_2": "The Luck",
-    "fb_buy_desc_2": "Increase maximum effect of Fortune Boosts by 15%",
-    "fb_buy_name_3": "Wheel of Fortune",
-    "fb_buy_desc_3": "Double duration of Fortune Boosts",
+    "fb_buy1_name": "Cornucopia",
+    "fb_buy1_desc": "Increase minimum effect of Fortune Boosts by 50%",
+    "fb_buy2_name": "The Luck",
+    "fb_buy2_desc": "Increase maximum effect of Fortune Boosts by 15%",
+    "fb_buy3_name": "Wheel of Fortune",
+    "fb_buy3_desc": "Double duration of Fortune Boosts",
 
     "fs_name_11": "Prove Yourself",
     "fs_desc_11": "Increase achievement and completed row basic rewards",
@@ -601,12 +610,12 @@
     "neutralCount_1": "You have",
     "neutralCount_2": "neutrals",
 
-    "bal_buy_name_1": "Positive Mind",
-    "bal_buy_desc_1": "Increase positive effect of Balance Coins by 0.4%",
-    "bal_buy_name_2": "Fight Evil",
-    "bal_buy_desc_2": "Decrease negative effect of Balance Coins by -0.25%",
-    "bal_buy_name_3": "General Opinion",
-    "bal_buy_desc_3": "Increase Neutral production by 2.5% (compouding)",
+    "bal_buy1_name": "Positive Mind",
+    "bal_buy1_desc": "Increase positive effect of Balance Coins by 0.4%",
+    "bal_buy2_name": "Fight Evil",
+    "bal_buy2_desc": "Decrease negative effect of Balance Coins by -0.25%",
+    "bal_buy3_name": "General Opinion",
+    "bal_buy3_desc": "Increase Neutral production by 2.5% (compouding)",
 
     "bal_sin_name_11": "Balance Thought",
     "bal_sin_desc_11": "+Coins gain additional positive and negative effects related to nerfs",
@@ -645,8 +654,8 @@
     "upg_ref_s2_desc": "Time spent in current Reflash increases crystal gain (not affected by softcaps)",
     "upg_ref_s3_name": "New Gears",
     "upg_ref_s3_desc": "Activated nodes increase Shards gain",
-    "upg_ref_s4_name": "???",
-    "upg_ref_s4_desc": "Coming soon...",
+    "upg_ref_s4_name": "U-ccelerator",
+    "upg_ref_s4_desc": "Total amount of U-tils boosts Accelerator speed",
     "upg_ref_s5_name": "???",
     "upg_ref_s5_desc": "Coming soon...",
     "upg_ref_s6_name": "???",
@@ -717,15 +726,35 @@
     "upg_algo_82_name": "Node 82",
     "upg_algo_82_desc": "Immediately unlock Break Prestige, formula starts at 10 coins and coin affection towards formula x1.5",
     "upg_algo_92_name": "Node 92",
-    "upg_algo_92_desc": "Shard Achievements rewards x2 and then ^1.25",
+    "upg_algo_92_desc": "Shard Achievements rewards ^1.25",
     "upg_algo_73_name": "Node 73",
     "upg_algo_73_desc": "U-tils requirements ^0.85",
     "upg_algo_83_name": "Node 83",
-    "upg_algo_83_desc": "Break Prestige buyable upgrades effects ^1.015",
+    "upg_algo_83_desc": "Break Prestige buyable upgrades effects ^1.0075",
     "upg_algo_93_name": "Node 93",
-    "upg_algo_93_desc": "Shard Achievements requirements ^0.8 and remove 10 stages limit",
+    "upg_algo_93_desc": "Shard Achievements requirements ^0.9 and remove 10 stages limit",
     "upg_algo_101_name": "Node 101",
     "upg_algo_101_desc": "Gain more {{ref_cur}} based on gathered Crystals",
+    "upg_algo_111_name": "Node 111",
+    "upg_algo_111_desc": "Neutral gain ^1.05",
+    "upg_algo_112_name": "Node 112",
+    "upg_algo_112_desc": "Increases base effects of all Accelerator upgrades by 25%",
+    "upg_algo_121_name": "Node 121",
+    "upg_algo_121_desc": "Reduces mineral costs by 1 rune",
+    "upg_algo_122_name": "Node 122",
+    "upg_algo_122_desc": "Increases crystal gain based on Prestiges",
+    "upg_algo_123_name": "Node 123",
+    "upg_algo_123_desc": "Balance coins effect x1.25",
+    "upg_algo_131_name": "Node 131",
+    "upg_algo_131_desc": "Achievement effects ^2.5",
+    "upg_algo_132_name": "Node 132",
+    "upg_algo_132_desc": "Achievements boost prestige and neutral gain",
+    "upg_algo_141_name": "Node 141",
+    "upg_algo_141_desc": "Reflash single upgrade effects ^2",
+    "upg_algo_142_name": "Node 142",
+    "upg_algo_142_desc": "Reduces all component costs ^0.9",
+    "upg_algo_151_name": "Node 151",
+    "upg_algo_151_desc": "Unlocks Shard Prestige",
 
     "upg_algo_cpu_req": "Requires {{cpu_lvl}} CPU level",
     "activeNodes": "Active nodes: ",
@@ -743,6 +772,8 @@
     "saveOrder": "Save",
     "importOrder": "Import",
 
+    "computerMaxLevel": "You have reached max level. Soon in future updates!",
+
     "computer": {
         "component": {
             "name": {
@@ -757,16 +788,16 @@
                 "1": "Increase max level of components",
                 "2": "Increase max Watt usage",
                 "3": "Unlocks new nodes in ALGORITHM TREE",
-                "4": "Increase max gain per Reflash",
-                "5": "Increase max amount of Nodes you can activate",
+                "4": "Increase max gain per Reflash and increase maximum amount of simultaneous use of Auto-mechanisms",
+                "5": "Increase max amount of Nodes you can activate and unlock new Auto-mechanisms",
                 "6": "..."
             },
             "names": {
-                "1": ["Imtel SIM4-01", "Imtel SIM4-02", "Imtel SIM8-01", "Epple I", "MMD-1", "MMD-2"],
-                "2": ["5 VDC PSU", "110/230 VAC PSU", "Epple I PSU", "110/230 VAC PSU II"],
-                "3": ["Imtel 4004", "Imtel 8008", "MOS Tech 6502", "Imtel 8080a"],
-                "4": ["4 BIT chip", "2 byte chip", "8 byte chip", "32 byte chip"],
-                "5": ["4 byte PROM", "16 byte PROM", "64 byte EPROM", "256 byte EPROM"]
+                "1": ["Imtel SIM4-01", "Imtel SIM4-02", "Imtel SIM8-01", "Epple I", "MMD-1", "MMD-2", "Epple II", "Epple III", "IBN 5150"],
+                "2": ["5 VDC PSU", "110/230 VAC PSU", "Epple I PSU", "110/230 VAC PSU II", "Epple II PSU", "Epple III PSU", "63.5W PSU"],
+                "3": ["Imtel 4004", "Imtel 8008", "MOS Tech 6502", "Imtel 8080a", "Zeelog Z80", "Imtel 8086", "Imtel 8088"],
+                "4": ["4 byte chip", "8 byte chip", "16 byte chip", "32 byte chip", "64 byte chip", "128 byte chip"],
+                "5": ["32 byte PROM", "64 byte PROM", "128 byte EPROM", "256 byte EPROM", "512 byte EPROM"]
             }
         } 
     },
@@ -854,42 +885,49 @@
             "get": "<ut>get <file></ut> - load files from Digital Universe Database, requires currency.",
             "get-list": "<ut>get-list</ut> - show actual list of all available files to download.",
             "launch": "<ut>launch <file></ut> - launch the file.",
-            "list": "<ut>list</ut> - show list of downloaded files to launch them."
+            "list": "<ut>list</ut> - show list of downloaded files to launch them.",
+            "clear": "<ut>clear</ut> - clear console."
         },
         "get": {
             "start": "This command allows you to load specific file using your {{ref_cur}}, type accurate name of file to get it from Digital Universe Database",
             "error": "You incorrectly type the name of file or didn't type it at all, use <it>get-list</it> to show list of available files.",
             "confirm": "Are you sure you want to download {{file}}? To download this file you need {{reflashCost}} {{ref_cur}}. Press Y if you agree, N if you don't.",
             "getError": "You have insufficient amount of {{ref_cur}}!",
+            "confirmError": "Operation is declined.",
             "getSuccess": "Download process has been started, waiting...",
-            "getSuccessEnd": "File {{file}} has been successfully downloaded! Check it out with <it>list</it>"
-        },
-        "secretCodes": {
-            "success": "{{command}}: good job, you guessed the secret code, you get a reward - {{coins}} digital coins!",
-            "again": "{{command}}: this secret code is already used."
+            "getSuccessEnd": "File {{file}} has been successfully downloaded! Check it out with <it>list</it>.",
+            "getAgain": "You already have this file. Check it out with <ut>list</ut> command."
         },
         "launch": {
             "start": "This command allows you to launch specific file, you don't need {{ref_cur}} or Watts, however, remember that you take responsibility on your device!",
             "error": "You incorrectly type the name of file or didn't type it at all, use <it>list</it>, to show list of downloaded files.",
             "confirm": "Are you sure to launch {{file}}? Press Y if you agree, N if you don't.",
             "getError": "Something went wrong...",
-            "getSuccess": "File {{file}} launched!"
+            "getSuccess": "File {{file}} launched!",
+            "getAgain": "This file is already launched, you don't need to launch it again."
+        },
+        "secretCodes": {
+            "success": "{{command}}: good job, you guessed the secret code, you get a reward - {{coins}} digital coins!",
+            "again": "{{command}}: this secret code is already used."
         },
         "files": {
             "helloWorld": {
-                "name": "Hello World",
+                "name": "<ut>Hello World</ut>",
                 "desc": "This command outputs \"Hello, World\" to the console",
-                "cost": "Cost: 1 Bytes"
+                "cost": "Cost: 1 Bytes",
+                "action": "Hello, world!"
             },
             "breakInfinity": {
-                "name": "break_infinity.js",
+                "name": "<ut>break_infinity.js</ut>",
                 "desc": "Application let you bypass 1.79е308 number limit",
-                "cost": "Cost: 16 Bytes"
+                "cost": "Cost: 16 Bytes",
+                "action": "echo 'Thank you for using this script! Your Digital World can bypass 1.79e308 limit (Infinity) and get rid of these boring small numbers! Have fun~ - Batashu'"
             },
             "hypercoins": {
-                "name": "hypercoins.js",
+                "name": "<ut>hypercoins.js</ut>",
                 "desc": "Unlocks hypershop, supercoin to hypercoin converter and hyper-charges which let you save supershop upgrades between reflashes.",
-                "cost": "Cost: 16 Bytes"
+                "cost": "Cost: 32 Bytes",
+                "action": "Thank you for script activation! You can spend million supercoins on hypercoin, and collect 100 those in total in 1.3 to open Hypershop! You also can hyper-charge old supershop upgrades! Mr. Hyper waiting for your coins soon ;)."
             }
         }
     },
@@ -904,6 +942,8 @@
     "achievementsBonus_2": "multiplier for α-coins",
     "achievementsBonus_3": "for crystal multiplier",
     "achievementsBonus_4": "for shards generation",
+    "achievementsBonus_5": "for prestige gain",
+    "achievementsBonus_6": "for neutral generation",
         "achRow1": {
             "name": [
             "\"Without walkers\"", "\"First thousand\"", "\"I'm calling a police! No, I do!\"", "\"Breakin da wall\"", "\"Master clicker\"", "\"Hellish productivity\"", "\"Time to sleep!\"", "\"Another breakin da wall\"", "\"Million multiplier\"", "\"Final stretch?\"", 
@@ -912,7 +952,7 @@
             "Adios.", "After all these years, finally I have them all!", "This is not Sparta", "Modernize yourself. Now!", "Super first 10 thousands", "Soporific virus", "Only invest!", "Be aware of many shards", "Too prestigious", "U-100",
             "99% Of Gamblers Quit Before They Win Big", "The First Googol of Coins", "Yin and Yang", "INCREDIBLE POWER", "Flaming Drive", "God of Luck", "Game On", "Total Annihilation", "Prestigious Champion", "Finale",
             "Made In Heaven", "I'll find a Virus and destroy it", "Time Machine", "First Byte", "TREE OF LIFE", "Is this a Reflash?", "Shattered but not broken", "M-100", "Digit", "al God",
-            "My first Computer", "Negativity can be like addiction", "Who wants to be a Supermillionaire?", "At Speed Of Light", "This is NOT Reflash", "I the hell need those crystals"
+            "My first Computer", "Negativity can be like addiction", "Who wants to be a Supermillionaire?", "At Speed Of Light", "This is NOT Reflash", "I the hell need those crystals", "I am hacker, mother hacker!", "To Infinity and beyond!", "Losing valueness", "I didn't expect hyper-modernization there"
         ]
         },
 
@@ -958,7 +998,7 @@
     "achievement50Desc": "<ut> U-100 (50) </ut> <br> <br> Get in total 100 U-tils (U-multipliers, U-powers, U-adders, U-reducers) <br> <br> <it>Reward: Increase U-adder base effects by 10%.</it>",
 
     "achievement51Desc": "<ut> 99% Of Gamblers Quit Before They Win Big (51) </ut> <br> <br> Get a Fortune Token. <br> <br> <it>Reward: Unlock new unlockable in supershop.</it>",
-    "achievement52Desc": "<ut> The First Googol of Coins (52) </ut> <br> <br> Get {{n1e100}} α-coins <br> <br> <it>Reward: Doubles your daily reward. </it>",
+    "achievement52Desc": "<ut> The First Googol of Coins (52) </ut> <br> <br> Get {{n1e100}} α-coins <br> <br> <it>Reward: Increase your daily reward by 1.5 times. </it>",
     "achievement53Desc": "<ut> Yin and Yang (43) </ut> <br> <br> Open Balance and get 1 Balance Scale",
     "achievement54Desc": "<ut> INCREDIBLE POWER (54) </ut> <br> <br> Get an EX Fortune Boost <br> <br> <it>Reward: Increases the maximum effects of all Fortune Boosts by 5%. </it>",
     "achievement55Desc": "<ut> Flame Drive (55) </ut> <br> <br> Fill Overdrive II to 100% <br> <br> <it>Reward: Overdrive I no longer resets on Prestiges, except Challenges. </it>",
@@ -989,6 +1029,10 @@
     "achievement74Desc": "<ut> At Speed Of Light (74) </ut><br><br>Complete all Prestige Challenges within 50ms.",
     "achievement75Desc": "<ut> This is NOT Reflash (75) </ut><br><br> Do Reflash within 5 minutes. <br><br><it>Reward: U-Adder and U-Reducer automation won't reset after Reflash. </it>",
     "achievement76Desc": "<ut> I the hell need those crystals (76) </ut><br><br> Gather 100 supercrystals.",
+    "achievement77Desc": "<ut> I am hacker, mother hacker! (77) </ut><br><br>Unlock Console.",
+    "achievement78Desc": "<ut> To Infinity and beyond! (78) </ut><br><br>Activate break_infinity.js script and get rid of Infinity limit.",
+    "achievement79Desc": "<ut> Losing Valueness (79) </ut><br><br> Get 100% supercoin chance.<br><br><it> Reward: Supercoin chance surplus convert into multiplier ((chance-100)/10000).</it>",
+    "achievement80Desc": "<ut> I didn't expect hyper-modernization there (80) </ut><br><br>Hypercharge any upgrade in supershop.",
 
     "sa_name_1": "Coin Factory",
     "sa_effdesc_1": "to α-coin gain",
@@ -1212,7 +1256,7 @@
 
     "aboutGameTitle": "About game",
 
-    "aboutGame": "<ut> Digital God 1.1. Computer update.</ut> <br> Developed by Humfrey. <br> Icons were drawn by galvares#0000. <br> <br> Digital God was inspired by such awesome games: Antimatter Dimensions, Synergism, Prestige Tree. <br> <br> Thanks everyone for playing!<br>",
+    "aboutGame": "<ut> Digital God 1.2. Console update.</ut> <br> Developed by Humfrey. <br> Icons were drawn by galvares#0000. <br> <br> Digital God was inspired by such awesome games: Antimatter Dimensions, Synergism, Prestige Tree, Godlyverse. <br> <br> Thanks everyone for playing!<br>",
     "galaxyClickText": "Rate game on galaxy.click",
     "discordText": "Join to discord server",
     "telegramChatText": "Join to telegram chat (russian)",
@@ -1223,45 +1267,187 @@
     "shopTitle2": "Upgrades",
     "respecShop": "Respec",
 
+    "convertSupercoinToHypercoin": "Convert {{x}} supercoins into 1 hypercoin",
+    "shop_hypercharge": "Hyper-effect: ",
+    "levelupHyperchargeRank": {
+        "0": "Activate hyper-charge?",
+        "1": "Upgrade hyper-charge to Rank II?",
+        "2": "Upgrade hyper-charge to Rank III?",
+        "3": "Hyper-charge is MAXED"
+    },
+    "levelupHyperchargeUnlock": "Unlock new hyper-ability:",
+    "shop_hypercoins_cost_1": "Cost: ",
+    "shop_hypercoins_cost_2": " hypercoins",
+    "shop_hypercharge_req_1": "Requirement: ",
+    "shop_hypercharge_req_2": {
+        "0": "No requirement",
+        "1": "Max amount of upgrades. Hyper-charge will reset upgrades amount.",
+        "2": "Half of max amount of upgrades. Hyper-charge will reset upgrades amount."
+    },
+    "shop_hypercharge_rank": {
+        "1": "RANK I: ",
+        "2": "RANK II: ",
+        "3": "RANK III: "
+    },
+    "shop_hypercharge_rank_caps": {
+        "0": "",
+        "1": "== HYPERCHARGE RANK I ==",
+        "2": "== HYPERCHARGE RANK II ==",
+        "3": "== HYPERCHARGE RANK III =="
+    },
     "superCoinCount_1": "You have",
     "shop_b1_name": "Golden Glove",
     "shop_b1_desc": "Increase α-coins per click",
+    "shop_b1_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: increase α-coins per click",
+        "3_2": "Increase α-coins per click"
+    },
     "shop_b2_name": "Golden Watch",
     "shop_b2_desc": "Increase α-coins per second",
+    "shop_b2_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: increase α-coins per second",
+        "3_2": "Increase α-coins per second"
+    },
     "shop_b3_name": "Golden Key",
     "shop_b3_desc": "Increase α-coin gain",
+    "shop_b3_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: increase α-coin gain",
+        "3_2": "Increase α-coin gain"
+    },
     "shop_b4_name": "Clover",
     "shop_b4_desc": "Increase the Supercoin chance",
+    "shop_b4_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: multiply supercoin gain",
+        "3_2": "Multiply supercoin gain"
+    },
     "shop_b5_name": "Shard Rain",
     "shop_b5_desc": "Increase Shards gain",
+    "shop_b5_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: reduce runes cost scaling",
+        "3_2": "Reduce runes cost scaling"
+    },
     "shop_b6_name": "Precious Prestige",
     "shop_b6_desc": "Increase Prestiges gain",
+    "shop_b6_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Additional effect: Increase effect, cost and max level",
+        "3": "Additional effect: Give free U-adders",
+        "3_2": "Gives free U-adders"
+    },
     "shop_b7_name": "Energy Drink",
     "shop_b7_desc": "Increase Overdrives effect",
+    "shop_b7_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: increase overdrives limit",
+        "3_2": "Increase overdrives limit"
+    },
     "shop_b8_name": "Golden Glove II",
     "shop_b8_desc": "Increase α-coins per click",
+    "shop_b8_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: reduce COIN_PCLICK_SC_001 softcap exponent",
+        "3_2": "Reduce COIN_PCLICK_SC_001 softcap exponent"
+    },
     "shop_b9_name": "Golden Watch II",
     "shop_b9_desc": "Increase α-coins per second",
+    "shop_b9_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: reduce COIN_PSEC_SC_001 softcap exponent",
+        "3_2": "Reduce COIN_PSEC_SC_001 softcap exponent"
+    },
     "shop_b10_name": "Golden Key II",
     "shop_b10_desc": "Increase α-coin gain",
+    "shop_b10_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: push COIN_PCLICK_SC_001 and COIN_PSEC_SC_001 softcap requirements",
+        "3_2": "Push COIN_PCLICK_SC_001 and COIN_PSEC_SC_001 softcap requirements"
+    },
     "shop_b11_name": "Golden Clover",
     "shop_b11_desc": "Increase the Supercoin chance",
+    "shop_b11_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: increase hypercoin chance at clicks",
+        "3_2": "Increase hypercoin chance at clicks"
+    },
     "shop_b12_name": "Mini U-reducer",
     "shop_b12_desc": "Reduce U-tils cost except U-reducer",
+    "shop_b12_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: divide U-tils cost",
+        "3_2": "Divide U-tils cost"
+    },
     "shop_b13_name": "Tarot Cards",
     "shop_b13_desc": "Increase minimal and maximum Fortune Boosts effects",
+    "shop_b13_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: increase Fortune Boosts effect after activation",
+        "3_2": "Increase Fortune Boosts effect after activation"
+    },
     "shop_b14_name": "Small Scales",
     "shop_b14_desc": "Increase Neutral gain",
+    "shop_b14_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: increase Scales of Balance generation",
+        "3_2": "Increase Scales of Balance generation"
+    },
     "shop_b15_name": "Adrenaline Injection",
     "shop_b15_desc": "Increase virus catching chance",
+    "shop_b15_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: increase post-virus effect",
+        "3_2": "Increase post-virus effect"
+    },
     "shop_b16_name": "Crystal Booster",
     "shop_b16_desc": "Increase Crystals gain",
+    "shop_b16_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: reduce crystals requirement for BITs",
+        "3_2": "Reduce crystals requirement for BITs"
+    },
     "shop_b17_name": "Super Muscles",
     "shop_b17_desc": "Increase critical chance (additive)",
+    "shop_b17_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: increase supercritical chance (additive)",
+        "3_2": "Increase supercritical chance (additive)"
+    },
     "shop_b18_name": "Flame Hand",
     "shop_b18_desc": "Increase critical click multiplier",
+    "shop_b18_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: increase supercritical multiplier",
+        "3_2": "Increase supercritical multiplier"
+    },
     "shop_b19_name": "Crystal Hammer",
     "shop_b19_desc": "Increase Shards gain after breaking crystal",
+    "shop_b19_hyper_desc": {
+        "1": "Save this upgrade between Reflashes ",
+        "2": "Increase effect, cost and max level",
+        "3": "Additional effect: reduce Shard Prestige weakness exponent",
+        "3_2": "Reduce Shard Prestige weakness exponent"
+    },
 
     "shop_p1_name": "Credit Card",
     "shop_p1_desc": "Increase daily reward (minimum and maximum)",
@@ -1335,8 +1521,30 @@
     "buyMax": "Buy max",
     "resetBulkBuy": "Reset",
 
+    "hypershopUnlockable": "Unlock Hypershop (soon in 1.3)",
+    "hypershopCurrency": " hypercoins",
+    "hypershopTotalCurrency": " total hypercoins",
+
+    "shop_digitalcoins_cost_1": "Cost: ",
+    "shop_digitalcoins_cost_2": " digital coins",
+    "digitalshopCurrency": " digital coins",
+    "digitalshopTotalCurrency": " total digital coins",
+
+    "dig_shop_b1_name": "Newbie Kit",
+    "dig_shop_b1_desc": "Increase coin gain (not affected by softcaps) and supercoin chance (multiplicative)",
+    "dig_shop_b2_name": "Prestigious Kit",
+    "dig_shop_b2_desc": "Increase crystal gain (not affected by softcaps), prestige gain, shard gain and shards effect (not affected by softcaps)",
+    "dig_shop_b3_name": "Advanced Kit",
+    "dig_shop_b3_desc": "Increase minerals effect and coin gain inside challenges",
+    "dig_shop_b4_name": "Eternal War Kit",
+    "dig_shop_b4_desc": "Increase minimum and maximum fortune boost effects, increase neutral gain and increase scales of balance generation",
+    "dig_shop_b5_name": "Fighter Kit",
+    "dig_shop_b5_desc": "Increase coin gain inside challenges and prestige challenges",
+    "dig_shop_b6_name": "Programmer Kit",
+    "dig_shop_b6_desc": "Increase BITs gain and accelerator speed",
+
     "offlineGainTitle": "Welcome back!",
-    "offlineGain": "You have been offline for {{timeDifference}}. <br> Here is what you earned while you were offline: <br> +{{moneyTemp}} α-coins. <br> +{{superCoinsTemp}} supercoins.{{crystals}}{{prestiges}}{{shards}}",
+    "offlineGain": "You have been offline for {{timeDifference}}. <br> Here is what you earned while you were offline: <br> +{{moneyTemp}} α-coins. <br> +{{superCoinsTemp}} supercoins.{{crystals}}{{prestiges}}{{shards}}{{neutral}}{{sob}}",
     "time_d": "d",
     "time_h": "h",
     "time_m": "m",
@@ -1345,6 +1553,8 @@
     "offlineCrystalsTempText": "<br>+{{crystals}} crystals.",
     "offlinePrestigesTempText": "<br>+{{prestiges}} prestiges.",
     "offlineShardsTempText": "<br>+{{shards}} shards.",
+    "offlineNeutralTempText": "<br>+{{neutral}} neutral.",
+    "offlineSOBTempText": "<br>+{{sob}} scales of balance.",
 
     "saveGameNotification": "Game saved!",
     "loadGameNotification": "Game loaded!",
@@ -1387,7 +1597,7 @@
 
     "getDailyReward": "Get daily reward",
 
-    "dailyIsTrue": "You've got +{{superCoinsTemp2}} supercoins! <br> Come back again in 24 hours.",
+    "dailyIsTrue": "You've got +{{superCoinsTemp2}} digital coins! <br> Come back again in 24 hours.",
     "dailyIsFalse": "Reward will be available in {{dailyHours}}:{{dailyMinutes}}:{{dailySeconds}}",
 
     "codeReward1": "Free U-multiplier x2",
@@ -1423,6 +1633,7 @@
     "version10": "<ut>31.07.2026 | Digital God 1.0. The Reflash Revolution (Codename: DIGITALIZATION):</ut><br>NEW FEATURES:<br>- REFLASH! The second full prestige layer that resets all progress once again, but grants BITs in return and opens up new mysteries. Requires completing Prestige Challenge 8 and Infinity (1.79e308) coins.<br>- REFLASH UPGRADES! 6 single upgrades and 1 buyable upgrade await your BITs. Some upgrades even affect automation.<br>- ACCELERATOR! Time to control time... what? And yet it is true! The main U-tool that actually accelerates time in your world, requires total U-tools.<br>- ALGORITHMIC TREE! A skill tree that speeds up reflash progression. Collect all nodes to unlock access to the Computer (in 1.1).<br>- TREASURES! Besides time, you can also value these exclusive treasures, especially those belonging to Event Treasures. They give a small boost to income for now. But they are a treat for the eyes!<br>- COSMETICS! Customize the interface to your taste! Fonts, themes, coin icons, and progress bars are currently available. Some can only be obtained in events.<br>- EVENTS ARE BACK! Very few remember that 2 events have already been held in the game 2 years ago. Time to bring them back! Details on the upcoming event are below.<br>- DIGITALIZATION EVENT! From August 1, 00:00 (GMT+0) to August 30, 23:59 (GMT+0), complete quests and get rewards in the FREE PASS such as supercoins, event treasures, and exclusive cosmetics.<br>- 6 NEW ITEMS IN THE SUPER SHOP! The first 4 buyable upgrades return with a second stage. More effect! Also, let's not forget the 2 permanent ones: Credit Card PLUS and REAPER.<br>- VIRUSES! No, you haven't infected your computer, but your digital world can now become infected, because after Reflash, viruses will attack you. If you defeat them, you get a reward, but if you don't, you get a 5-minute debuff.<br>- MR. SUPER! A mystical old man who manages the super shop. It seems he knows something. I wonder what happens if you click on him?<br>- DIALOGUE SYSTEM! An experimental feature in honor of Reflash. Click on a character to talk to them, or rather, listen to their phrases. Maybe you'll learn something new?<br>- U-reducer automation. Unlocks after Broken Prestige in second Reflash (means do first Reflash reset).<br>- Added 1 new font, 2 new themes, 8 progress bars, 1 coin icon.<br>- 6 new achievements.<br>- Recent reflashes table.<br>- Exporting the game will grant a few supercoins once a day.<br>INTERFACE CHANGES:<br>- COMPLETE REDESIGN OF THE SUPERSHOP! It now has 4 upgrade tabs and enlarged icons, which looks better.<br>- REDESIGN OF MY DIARY! Instead of a boring window, the diary is presented as a book, and to read a chapter you need to click on a piece of paper.<br>- Added an exclamation mark for game export.<br>- Added hotkeys: R - reflash, C - changelog, H - how to play, L - my diary.<br>- Increased supercrystal progress bar. Added shard amount text.<br>- Added a button to change the main version in the changelog (1.x).<br>- Slightly modified the top panel.<br>- Expanded the progress bar, increased text size.<br>- Optimization for mobile devices.<br>- Changed the position of automation containers.<br>- Lighter grey color for locked achievements.<br>- Increased text size of achievement labels.<br>- Added a notification for the expiration of Fortune boosts.<br>- Statistics now show real Prestige time instead of in-game time.<br>CODE CHANGES:<br>- Multiplier code optimization.<br>- Dynamic generation of Achievement elements.<br>- The term Unlockable Upgrades (in the supershop) was changed to Special.<br>BUFFS:<br>- Increased the effect of The Luck upgrade (12.5% -> 15%).<br>- Increased the effect of the Champion's Belt upgrade.<br>- Increased the effects of Coin and Crystal Blessings.<br>NERFS:<br>- Slightly increased requirements for Prestige Challenges.<br>REWORKS:<br>- The supercoin generation formula has been reworked; supercoin chance now has a smaller impact, but generation increases through gain multipliers (such as Achievement 44 reward).<br>- Completely reworked Balance upgrades aimed at the -Coins and +Coins effects; they now increase the exponent of certain bonuses.<br>- The cost and effect per purchase of Fight Evil and Positive Mind have been adjusted in accordance with the -Coins and +Coins rework.<br>- -Coins and +Coins effects have been adjusted.<br>BUG FIXES:<br>- Fixed Overdrive 2 having a 2x effect at 0.01%.<br>- Fixed mineral bulk purchase spending more Runes than the cost.<br>- Fixed the effect of coin challenges 3, 7, and 9.<br><br>[Developer's Comment]<br><br>I still can't believe it, but after a huge gap in time, the world has finally seen Digital God 1.0. I even decided to record a comment, which hasn't happened for over 2 years. Of course, the version was planned for release back in December 2025 in honor of the anniversary, and even earlier before that, but I kept lacking motivation, and sometimes even time. However, after 3.5 years we are here; I can't believe this game started as just that page with 3 buttons and text output in the CONSOLE — this is truly real. Huge thanks to everyone who during this time not only played but somehow supported and helped in creating the game, of course this refers to Zinctritium (galvares), the artist behind many icons in the supershop. Regarding inspiration games, it's even a bit embarrassing; most mechanics were taken from Antimatter Dimensions, Synergism, Undertale, and Prestige Tree, however, I somehow mixed them together and a full-fledged project came out with its own lore and even original mechanics. Of course, the changelog itself turned out quite short, but very substantial in terms of innovations, since all buffs and nerfs were introduced in 0.15.x versions. Thank you everyone for your support, I will try to release updates more and more often. I hope 2.0 won't take 3 years. I mentioned this earlier in Discord, but I'll say it again: the game's foundation is mapped out for several prestige layers, the only thing is to adapt them to the current version of the game, since I wrote that 3 years ago.<br><br>Now let's summarize the statistics from the beginning of the journey to the 1.0 release:<br>Version 0.0 was posted 1321 days ago,<br>Version 0.8 was posted 1150 days ago (the version where history of DIGITAL GOD began),<br>Version 0.15 was posted 98 days ago,<br>Version 0.15.6 was posted 81 days ago,<br>Throughout its existence, the game has undergone 5 style changes and 3 complete code rewrites,<br>The game was hosted on githack (removed), github.io, itch.io (removed), and galaxy.click twice,<br>The game currently has 8000+ JavaScript, 3000+ HTML, 3900+ CSS, and 2900+ .json lines.<br>That's a small overview of the statistics. In future versions, expect more lore and original (more or less) mechanics, but don't worry, Antimatter Dimensions won't be in this layer, or at least only a minor part, I won't lie.<br>THANKS AGAIN TO EVERYONE FOR PLAYING. I'm genuinely glad you just played Digital God. If you encounter any issues, I will try to fix them.",
     "version10x": "<ut>01.08.2026 | Digital God 1.0.1:</ut><br>BUFFS:<br>- Increased effects of all Shard achievements. <br> - Reduced requirements for 17, 18 and 19 milestones. <br> - Reduced cost scaling for Break Prestige upgrades. <br> - Increased Divider effect. <br> BUGFIXES: <br> - Fixed bug coin upgrades bought by automation didn't affect Shopaholic quest.<br><br><ut>02.08.2026 | Digital God 1.0.2:</ut><br> BUFFS:<br> - Reduced requirements for Achievements 22 and 46.<br> - Improved formula for Crystals of Break Prestige.<br> NERFS:<br> - Reduced offline supercoin generation by 10.<br> - Reduced effects of Supercoin Factory and Shard Champion.<br> REWORK:<br> - Reworked supercoin generation formula.<br> - Time Accelerator has been renamed to Time Warper.<br> - Free U-Multiplier and Free U-Power have been reworked: instead of 1 Prestige, they now last for 1 minute and do not reset by Prestige.<br> BUGFIX:<br> - Fixed a bug where FREE PASS rewards did not update upon leveling up.<br> - Node 43 did not work for BreaK Prestige upgrades 2-5.<br><br><ut>02.08.2026 | Digital God 1.0.2.1:</ut><br>NERFS:<br>Break Prestige crystals formula was weakened.<br>BUGFIX:<br>Fixed bug Crystal Booster didn't affect crystal gain.<br><br><ut>03.08.2026 | Digital God 1.0.3:</ut><br>INTERFACE CHANGES:<br>- Added notation choice text.<br>BUGFIX:<br>- Fixed progress-bar mineral goal which was taking 1e6 prestiges instead of 100,000.<br>- Fixed 1e6 and 1e15 not being affected by notations.<br>- Fixed daily quests notifications.<br><br><ut>10.08.2026 | Digital God 1.0.4:</ut><br>NEW FEATURES:<br>- Added new node 34 (previous one was pushed into Node 44).<br>INTERFACE CHANGES:<br>- Scroll bar became more brighter.<br>- Now after using item inside Challenge you'll get other notification.<br>- Balance effects text became slightly readable.<br>- Now Treasures in FREE PASS signed as \"Treasure \"...\"\".<br>BUFFS:<br>- Increased Virus effects.<br>- Increased minimal Accelerator effect from 1.25 to 2.<br>- Increased maximum Accelerator effect from 2 to 3.<br>- Increased Accelerator upgrades effects.<br>- Reduced cost of 41, 43 and 44 nodes.<br>REWORKS:<br>- Accelerator requirement formula changed to linear: 25*x.<br>- Reduced Data Transfer base cost but increased upgrade cost scaling.<br>- Stabilizers increase Accelerator effect more correctly.<br>BUGFIXES:<br>- Fixed resetting of Overdrive Type 1 after respeccing Minerals and Balance.<br>- Fixed Midas Cursor NaN effect.<br>- Fixed U-reducer automation bug.<br><br><ut>10.08.2026 | Digital God 1.0.4.1:</ut><br>BUFFS:<br>- Increased Scales of Balance generation.<br>BUGFIXES:<br>- Fixed Neutral gain after using Time Warper.<br><br><ut>10.08.2026 | Digital God 1.0.4.2:</ut><br>BUGFIXES:<br>- Fixed Overdrive reset after entering Prestige Challenge.<br><br><ut>12.08.2026 | Digital God 1.0.4.3:</ut><br>NERFS:<br>- Reduced Virus Order 1 reward.<br>BUGFIXES:<br>- Fixed Node 11 effect.<br><br><ut>14.08.2026 | Digital God 1.0.5:</ut><br>NEW FEATURES:<br>- Added Prestige buyables automation after reaching first Reflash reset.<br>BUFFS:<br>- Node 23 and 33 effect were merged into one (23).<br>- Node 33 effect changed to unlocking Balance after Reflash and increasing Neutral gain.<br>- Increased Node 42 effect.<br>- Reduced cost of Nodes: 24, 31, 41, 42.<br>- Increased Heritage effect. <br> - Increased Digital Wellbeing effect. <br> - Reduced Digital Wellbeing cost.<br>NERFS:<br>- Increased cost of Node 44.<br>- Removed Achievement 64 reward. <br>BUGFIXES:<br>- Fixed Buy Max buttons in Shards and Break Prestige tabs, which could buy upgrades when you even couldn't afford them.<br>- Fixed Node 43 text.",
     "version11": "<ut>24.08.2026 | Digital God 1.1. Computer Update:</ut><br>NEW FEATURES:<br>- COMPUTER! After activating Node 51, you can upgrade computer components to unlock new nodes or auto-mechanisms.<br>- AUTO-MECHANISMS! After upgrading your Hard Disk for first time, you can automate many separate processes, such as autobuy upgrades or generating supercrystals.<br>- 13 NEW BYTE-TREE NODES! Keep in mind that you can only activate one of 71, 72, and 73.<br>- 10 NEW ACHIEVEMENTS! Can you collect 100 supercrystals?<br>- 4 NEW BUYABLE UPGRADES IN SUPERSHOP!<br>- 2 NEW PERMANENT UPGRADES IN SUPERSHOP!<br>- 2 NEW SPECIAL UPGRADES IN SUPERSHOP!<br>- 3 NEW ITEMS IN SUPERSHOP!<br>- OVERDRIVE III! Fill overdrive with Supercoins to increase their gain.<br>- Added a new single Shard upgrade.<br>- New Order 7 virus.<br>- 2 new help tabs.<br>- 2 new chapters.<br>INTERFACE CHANGES:<br>- After upgrading processor to level 1, when it exceeds 8 BITS, it automatically converts to 1 BYTE. If it exceeds 16 BITS, it converts to 2 BYTES, etc.<br>- Added different variations of Reflash button.<br>- The ALGORITHM TREE panel is now located at bottom as a floating object.<br>- Added page navigation arrows in Supershop.<br>BUFFS:<br>- Reduced Data Transfer price increase.<br>- Reduced the costs of nodes 24 and 51.<br>- Significantly increased effect of Challenge Blessing.<br>- Increased effects of those Nodes: 11, 21, 22 and 31. <br> - Increased effects for Heritage and Digital Wellbeing.<br>NERF:<br>- Added a limit on maximum number of active TREE nodes.<br>- Added a limit on maximum number of simultaneous item effects.<br>- Reduced effects of some virus rewards.<br>- Increased requirement for Prestige Challenge 8: coin gain ^0.6 -> ^0.55.<br>- Removed effects of multipliers for Challenge 6 reward.<br>- Reduced minimum limit for Crystal softcap from ^0.5 to ^0.45.<br>- Reduced effect of Precious Shares.<br>BUGFIXES:<br>- Fixed disabling button for Accelerator upgrades. <br>- Automation always buys maximum amount, regardless of \"Buy All\" or \"Buy One.\"<br>- Fixed table of last 10 prestiges not resetting after Reflashing.<br>- Accelerator effects are now displayed correctly.<br><br>[Developer Comment]<br>Version 0.0 was released 1345 days ago,<br>Version 1.0 was released 24 days ago,<br>Version 1.0.5 was released 10 days ago.<br>A minor update that extends main game progression and unlocks full automation of all aspects before Reflash. The next update will be a bit later, as I plan to work on other games, and possibly new ones. 1.2 will unlock console, a new type of supercoins, and finally allow you to surpass Infinity coins! It will be just as major as 1.0.<br><br><ut>28.08.2026 | Digital God 1.1.1:</ut><br>INTERFACE CHANGES:<br>- Added text about maximum amount of possible activated nodes.<br>BUFFS:<br>- Reduced cost of Credit Card PLUS.<br>NERFS:<br>- Increased cost scaling of all permanent supershop upgrades.<br>REWORKS:<br>- Permanent supershop upgrades have been reworked; they no longer reset after Reflash.<br>- Crystal Booster, Super Muscles, Flame Hand, and Crystal Hammer are now buyable supershop upgrades.<br>BUGFIXES:<br>- Fixed a bug with the Infinity% effect of Overdrive I.<br>- Fixed a bug with NaN supercoins after Reflash.<br>- Fixed a bug where some buyable supershop upgrades didn't reset after Reflash.",
+    "version12": "<ut>21.12.2026 | Digital God 1.2. New Era Update:</ut><br>NEW FEATURES:<br>- CONSOLE! After CPU level 3, you can unlock a new tab to enter commands, new codes, and launch special scripts, which you can find by typing <it>get-list</it>.<br>- HYPER-CHARGES! Are Supershop upgrades feeling weak? Time to fix that! After activating hypercoins.js script, you can convert supercoins into hypercoin and empower Supershop upgrades.<br>- DIGITAL SHOP & COINS! Supercoins became too common, so a new currency was introduced to buy new upgrades in the Digital Shop and smooth out progression. Digital coins will be added to past and future events, as well as codes and commands.<br>- 6 NEW ITEMS IN THE DIGITAL SHOP!<br>- BREAK INFINITY! A New Era has begun, no more limits on coin and crystal gain, as the world is now big enough to collect more than e308 coins! Available after activating the break_infinity.js script.<br>- MONOLOGUE & DIALOGUE SYSTEM! Since 1.0, the game has been moving toward deeper lore, and in this update the experimental chats with Mr. Super evolved into monologues and dialogues that follow you after every goal reached.<br>- SUPERCRITICAL CLICKS! After supercoins and supercrystals, it's time for supercritical clicks. After buying one of the hypercharges, you can multiply click gain by at least x1e100. You'll notice it by the big text on screen.<br>EXPANSIONS:<br>- 4 NEW ACHIEVEMENTS!<br>- 2 NEW REFLASH UPGRADES!<br>- 10 NEW ALGORITHM TREE NODES!<br>- NEW COMPUTER COMPONENT LEVELS!<br>- 2 new help tabs.<br>- New progress bar goals.<br>UI CHANGES:<br>- The top bar is now fixed and scrolls with the page.<br>- Button grids have been improved.<br>- When entering a challenge, the progress bar sets the challenge's goal.<br>- Challenge exit text changes when the challenge restart checkbox is checked.<br>- Improved challenge exit buttons when entering both a Challenge and a Prestige Challenge at the same time.<br>- Removed mobile compatibility; the game now looks like on desktop, just smaller.<br>- Minor tweaks to text and button appearance.<br>- Tab and subtab button optimizations.<br>- Added cost scaling text for U-tils.<br>- Added text when reaching the max level of a computer component.<br>- Offline gain text now shows neutral and balance scales gain.<br>CODE CHANGES:<br>- A major rewrite affected 93% of all lines.<br>BUFFS:<br>- Slightly reduced cost scaling for Break Prestige upgrades.<br>- Fixed a bug that reduced offline prestiges.<br>- Reduced cost scaling for Computer component upgrades.<br>- Reduced cost scaling for Mini U-reducer, Tarot Cards, Small Scales, and Crystal Booster.<br>NERFS:<br>- Added far cost scaling for U-tils.<br>- Reduced Super ACTIVITY 1.0 effect from ^2.5 to ^2.<br>- Node 92 now boosts Shard Achievement rewards by ^1.25 instead of x2 and then ^1.25.<br>- Reduced Node 83 effect from ^1.015 to ^1.0075.<br>- Reduced Node 93 effect on Shard Achievement goal reduction from ^0.8 to ^0.9.<br>- Increased Prestige Challenge 8 difficulty (Coin gain ^0.55 -> Coin gain ^0.4).<br>- Reduced base supercoin gain per second.<br>- Added cost scaling for Break Prestige upgrades past e308 Crystals.<br>- Added scaling for BITs from Crystals (Node 101).<br>- Added scaling for Shard Achievement goals.<br>- Increased exponent reduction cap for crystal gain from 0.45 to 0.4.<br>- Reduced base effects of Accelerator upgrades 1, 2, and 3.<br>- Reduced base max effect of the Accelerator.<br>- Increased goals for some Prestige Challenges.<br>- Increased cost scaling for Shard Rain.<br>REWORKS:<br>- Cashback wasn't working properly, so several changes were applied. Cashback effect is reduced, and all softcaps and hardcaps were removed.<br>- Super Cashback effect, instead of pushing softcaps, now adds an extra boost based on total U-tils.<br>- Crystal Card, instead of switching Cashback cap, now boosts its effect by ^1.15.<br>- Achievement 52 reward reduced from x2 to x1.5 due to the transition to Digital Coins.<br>- Offline supercoins are now based on generation per second divided by 4.<br>- Reduced balance coins effect on crystals and crystal gain softcap strength.<br>- Energy Drink now boosts Overdrive effects literally (for e10, +50% is e15), and max amount is reduced and cost scaling is increased.<br>- Lowered max amount of Mini U-reducers and increased their base effect.<br><br>[Developer Note]<br>Version 1.1 was released 119 days ago<br>Version 1.0 was released 143 days ago<br>Version 0.0 was released 1461 days ago<br>It's been a long road, though... the first month I spent fixing bugs and... unsuccessfully trying other projects, and in mid-October I decided to start writing code for 1.2 update, which was supposed to finally break Infinity barrier, except... I had to rewrite the code yet again and only finished in mid-November. I wanted to finish the update as fast as possible for game's 4th anniversary, but unfortunately I didn't make it, even staying up all night coding. So the anniversary event is getting pushed back a bit, I hope to finish it. I'm really exhausted from making this update, so I might take a break after 1.2.2. That's pretty much it.",
 
     "chapter1Name": "Beginning",
     "chapter2Name": "Upgrades",
@@ -1472,7 +1683,6 @@
     "chapter22": "<b>March 9, 2179</b><br>After buying Accelerator time was flying too fast,<br>I wasn't in conditions to control this crazy machine...<br>Although coin and neutral gains got increased,<br>And I'm very happy about it.<br>Neutral farm is most boring part in Reflash.<br>After 2 years I collected enough BITs...<br>To unlock... Computer? Wait what?<br>Computer? So Reflash changed this world as well<br>It became more bright than 4 years ago.<br>I noticed that after upgrading some components everything became more...<br>Readable and understandable<br>I have feeling that this world is holding by this computer...<br>But how this is possible if it stands right in front of me?<br>However this is fact.<br>Interesting, can I run DOOM on this computer?",
     "chapter23": "<ut>May 8, 2179</ut><br>After upgrading some components I noticed something new<br>Some... Auto-mechanisms...<br>I came closer and understood it's some new type of Automation<br>But it can automate literally everything!<br>Although... I didn't find auto-reflash settings...<br>I guess my computer is not powerful enough.<br>Also something strange happened...<br>After activating 5 mechanisms (I could only 4)...<br>All world became blue and after that I fainted and...<br>Everything became fine, but activated mechanisms again 0.<br>I see, Computer is core of this world, I guess.<br>I don't want to test blue world again. Blue world of death.",
 
-
     "leftLoreTitle": {
         "1": "1 - The Beginning of Journey",
         "2": "3 - A Test of Will",
@@ -1511,6 +1721,8 @@
     "help25Name": "ALGORITMIC TREE",
     "help26Name": "Computer",
     "help27Name": "Аuto-mechanisms",
+    "help28Name": "Console",
+    "help29Name": "Hypercoins and Hyper-charges",
 
     "help1": "Welcome to Digital God! Here you will find exciting and interesting adventure, where you, the main character, wake up in unknow world, where there is no one except you. Your goal is reveal all secrets of this world. Alpha-coins is gonna help you through this adventure, but they're seems suspicious for you. <br> <br> You can get Alpha-coins in two ways: Active and Passive.<br><br><ut>Active</ut> it's a way to get α-coins by clicking on α-coin icon in center of the screen. At beginning you'll get only one α-coin, but you can increase gain by buying upgrades, which you'll find at bottom. <br><br><ut>Passive</ut> gain of α-coins is alternative way. You can leave the game, close, or even turn off the computer, you'll still gain the same amount of α-coins! To start getting α-coins passively or \"per second\" (actually every 50ms) you need to buy first upgrade \"Small Investment\". You have enough α-coins for it. Later you can buy them more ane more, and then increase the gain by other upgrades! <br><br>Besides upgrades there is another α-coin multipliers. To learn more about them check other tabs. Good luck and have fun!",
     "help2": "Game has different tabs where you can read the information or do some action.<br><br><ut>Settings</ut> - tab, where you can change the game. <br> It's divided into tree subtabs: <ut>Saving</ut>, <ut>Graphic</ut>, <ut>Other</ut>.  <br> <ut>Saving</ut> - there you can do manual save/loading, change autosaving settings or import/export to file.<br> <ut>Graphic</ut> will allow to change the game looking <br> <ut>Other</ut> actually it doesn't have settings, but different information like changelog.<br><br><ut>Clicker</ut> - main tab. It does have two subtabs: <ut>Coins</ut> - there you can click on the α-coin and buy upgrades, and <ut>Overdrive</ut>, which will unlock later (check. Overdrive page) <br><br><ut>Achievements</ut> - it does show achievements, their requirements. which rewards they're give and total bonus based on their count.<br><br><ut>Information</ut> - does have three subtabs: <ut>Statistics</ut> - shows game time, count of different resources and some things, <ut>Multipliers</ut> - shows what and how much boosts the gain of different resources. <ut>About game</ut> - information about game, it's devs and thanks.",
@@ -1539,6 +1751,8 @@
     "help25": "<ut>ALGORITHMIC TREE</ut> - an upgrade tree that becomes available after completing first Reflash. This tree is divided into several layers: BIT-tree, Byte-tree, etc. When this tab first appears, only the BIT-tree layer will be available. Stay tuned for updates.<br>Upgrades (nodes) have connecting branches, meaning to purchase a lower node, you need to purchase the node above it. Cost of node is expressed in BITs.<br><br>Tree can also be reset, except for permanent nodes (for example, Node 51), but this requires completing current Reflash and performing a reset, making sure to select the tree reset button.<br>Also, for flexible tree configuration, preset functions have been added. On tree tab, you can quickly export or import the tree from clipboard. In modal window of one of presets, you can perform several operations: Rename (preset), Copy (node order), Paste (node order), Reset (preset completely), Save preset, Import (activate available node order into tree). Node order means activating nodes in a given order. The node order format must be strictly \"XX, XX, XX, XX, ...\".<br><br>The maximum length of a preset name is 8 characters, reference :D.",
     "help26": "<ut>Computer</ut> - a new Reflash tab that unlocks after purchasing Node 51.<br><br>This tab shows your OS, DigitalOS, which will be updated as you upgrade your components. The operating system does not affect the gameplay and is available only for decoration (changes may occur in the future).<br><br>All components have some common conditions:<br>- Maximum level, usually increased by your Motherboard. You cannot upgrade a component if it exceeds maximum level.<br>- Watt consumption, increased by your Power Supply Unit (PSU). If after next upgrade used Watt value exceeds the maximum, you also can't upgrade the component.<br><br>Types of components:<br>- Motherboard - the most important component, which increases the maximum level for upgrading other components.<br>- Power Supply - increases the maximum Watt consumption of other components and Auto-mechanisms.<br>- Processor - opens new nodes in the ALGORITHMIC TREE. The required processor levels for activation will appear on Nodes in TREE. Some levels can also unlock new features.<br>- RAM - increases the limit of BITs that can be obtained after Reflash reset and increases the maximum simultaneous use of Auto-mechanisms.<br>- Hard Disk - increases the maximum number of activated Nodes and unlocks new types of Auto-mechanisms.<br><br>Some components have real prototypes, from which the names and images were taken. ",
     "help27": "<ut>Auto-mechanisms</ut> - a new era of Automation that unlocks after upgrading the Hard Disk to level 1.<br><br>In this tab, you can activate Auto-mechanisms that automate different processes, such as: buying upgrades, buying runes, activating generations, and even using items.<br><br>All Auto-mechanisms have some common conditions:<br>- Active mechanisms, upgrade RAM to increase this number. This is number of simultaneously activated auto-mechanisms. Each level of RAM increases limit by 2, the base limit is 4.<br>- Watt consumption, increased by your Power Supply Unit (PSU). Just like Computer components, these auto-mechanisms require a certain amount of Watts to activate.<br><br>Many names of auto-mechanisms speak for themselves, here will be described the most interesting of them:<br>- <ut>Buying Shards/Fortune/Balance/Break Prestige upgrades</ut> - implies buying of buyable AND single upgrades. Buying Fortune upgrades is carried out in order: Luck -> Wheel of Fortune -> Cornucopia and does reset after each Prestige.<br>- <ut>Autofill Overdrive</ut> - activates all Overdrives and saves this state after Prestige and Reflash.<br>- <ut>Supercrystals generation </ut> - automatically starts generating a Supercrystal as if you were holding it.<br>- <ut>Activate Fortune Boosts</ut> - spends X Fortune Tokens on boosts (don't forget to change 12 to 6 if you bought Neutrality)<br>- <ut>Complete Prestige Challenges</ut> - automatically completes Prestige Challenges with 50ms time upon reaching a certain amount of coins (starting from 1e200 and up to 1e280).<br><br>Auto-mechanisms with presets<br><br>This is type of automation with advanced solution with 3 presets that change every X Prestiges, the number of which can be changed below. For each preset, you can set up Crystal farming or Coin farming and automatically alternate between presets. If you don't want to use them, just write a large number in a preset change. The maximum number of presets is 3. <br>Types of auto-mechanisms with presets:<br>- <ut>Buy + and - coins</ut> - buys the exact number of + Coins and - Coins (if you have more or equal, it won't buy). Coins do reset after every preset change.<br>- <ut>Buy minerals</ut> - has a personal menu in which you can drag and drop (or double-click) to set order of buying minerals, and below you can write EXACTLY how many minerals you need to buy. If you write amount, but did not add it to order, it won't buy, similarly if you added it to order, but didn't write amount. Minerals do reset after every preset change.<br>- <ut>Buy and use items</ut> - similar to minerals, it has a personal menu for setting order and amount of purchases. Note that mechanism simultaneously BUYS AND USES an item, they can eat your supercoins, if set up incorrectly. It does share same nuances as Buy Minerals, and also you can't buy and use more than limit, nor activate more than three different Item effects.",
+    "help28": "<ut>Console</ut> opens opportunity to use own terminal right in Digital God.<br><br>However, features of this terminal are heavily reduced, and can be used only for getting further in game. To start you need like in usual terminal just tap on empty space and start typing.<br><br>There only available few commands, you can find them by typing <it>help</it>. And remember, all commands must be typed precisely - this includes paying attention to extra spaces, capital letters and symbols.<br><br>P.S. You grab and move terminal window.",
+    "help29": "<ut>Hyper-charges</ut> may unlock potential of old supershop upgrades. To unlock this opportunity you need to launch hypercoins.js script.<br><br>To get hypercoins for hyper-charges you need to convert supercoins into hypercoin. Cost increases by quarter after every convertion and starts from {{n1e6}}.<br><br>To get access to hyper-charges, you need to tap purple arrow button in supershop tab. You will activate something similar to Super-modernization. <br><br>Currently there hyper-charges for all supershop buyables. In total there is 3 ranks of hyper-charges: <br>1. RANK I: requirement: none, costs 5 hypercoins. Saves your upgrades between Reflash resets.<br>2. RANK II: requirement: 100% of upgrades, costs 10 hypercoins. Reset your upgrades, increase their effect, maximum amount and cost scaling.<br>3. RANK III: requirement: 50% upgrades, costs 15 hypercoins. Reset all upgrades, adds new special hyper-effect which also depends on upgrades amount.<br><br>Hyper-charges can be respecced, press \"Respec\" while active hyper-charge tab and you get all spent hypercoins, however all requirements need to be done again.",
 
     "noEvent": "There are no events in the game right now, come back later",
     "spiritualEventTitle": "Welcome to Spiritual Event!",
@@ -1564,7 +1778,11 @@
 
     "triplePowerEventTime": "The event is available from 03/15/2024 00:00 to 03/23/2024 23:59",
 
-    "exitChallenge": "Leave",
+    "exitChallenge": "Leave Challenge",
+    "exitPChallenge": "Leave Pres. Challenge",
+
+    "restartChallenge": "Restart Challenge",
+    "restartPChallenge": "Restart Pres. Challenge",
 
     "challengeTabDesc": "Welcome to Challenges, you need to do Prestige with several conditions. <br> Every Challenge has unique reward, which you will get, as you collect {{n1e15}} α-coins inside it. <br> Besides special conditions, they have also general conditions like: α-coin gain^0.75, items can't be used.<br> If you found out Challenge was too difficult for you, you can leave it, and try again in any time. <br> There is no order to challenges, so if you get stuck on one, try another. <br> Good luck!",
     "challengePTabDesc": "Welcome to Prestige Challenges! They have more conditions and difficulty than Challenges. <br> There is 8 challenges, and each pair requires certain amount of completed Prestige Challenges. First pair is always unlocked.<br> Each Challenge has one goal - to collect different amount of α-coins inside Prestige Challenge and do Prestige reset, in return you will receive a powerful reward. <br> In addition to individual conditions, they also have general conditions like: Shards effect ^0.1, separate α-coin gain ^0.5, bulk reset for U-tils disabled. <br> If a Prestige Challenge seemed impossible, you should quit it and become stronger.",
@@ -1584,6 +1802,7 @@
     "challengeDeactivated": "You are in Digital World (Challenge is not activated)",
     "challengeActivated": "You are in Challenge №{{x}}",
     "challengePActivated": "You are in Prestige Challenge №{{x}}",
+    "challengeCombinedActivated": "You are in Prestige Challenge №{{x}} <br> and in Challenge №{{y}}",
 
     "restartTheChallenge": "Restart Challenge",
 
@@ -1608,14 +1827,14 @@
     "challengePTitle_7": "Prestige Challenge 7",
     "challengePTitle_8": "Prestige Challenge 8",
 
-    "c_rew_3": "Reward: Prestiges increase gain per second. Effect: x",
-    "c_rew_4": "Reward: Achievements gives free Small Investments. Effect: +",
-    "c_rew_5": "Reward: Upgrades price slightly decreased. Effect: ^",
-    "c_rew_1": "Reward: Completed Challenges increases gain per click. Effect: x",
-    "c_rew_7": "Reward: Shards increases α-coin gain more by Log2(Shards). Effect: x",
-    "c_rew_8": "Reward: Gain per second increases over time in current Prestige. Effect: x",
-    "c_rew_9": "Reward: Supercoins pushes COIN_PSEC_SC_001 and COIN_PCLICK_SC_001 further. Effect: ",
-    "c_rew_10": "Reward: Amount of upgrades increases Crystals gain. Effect: x",
+    "c_rew_3": "Reward: Prestiges increase gain per second. Currently: x",
+    "c_rew_4": "Reward: Achievements gives free Small Investments. Currently: +",
+    "c_rew_5": "Reward: Upgrades price slightly decreased. Currently: ^",
+    "c_rew_1": "Reward: Completed Challenges increases gain per click. Currently: x",
+    "c_rew_7": "Reward: Shards increases α-coin gain more by Log2(Shards). Currently: x",
+    "c_rew_8": "Reward: α-coin gain per second increases over time in current Prestige. Currently: x",
+    "c_rew_9": "Reward: Supercoins pushes COIN_PSEC_SC_001 and COIN_PCLICK_SC_001 further. Currently: ",
+    "c_rew_10": "Reward: Amount of upgrades increases Crystals gain. Currently: x",
 
     "cp_goal": "Goal: Collect ",
     "currency_acoins_space": " α-coins.",
@@ -1640,7 +1859,7 @@
     "challengePConditionText5": "Condition: Mineral Effects^0.1, Upgrade Effects^0.1.",
     "challengePConditionText6": "Condition: Each U-tils reset increases price of others as if you reset them.",
     "challengePConditionText7": "Condition: Challenge conditions 1-12 are activated simultaneously.",
-    "challengePConditionText8": "Condition: Final Prestige. α-coin gain^0.55, achievements bonus^0.1, U-tils have starting base effect, almost all α-coin multipliers are disabled. Free upgrades, shards effect, fortune, balance, minerals and challenge bonuses are disabled too.",
+    "challengePConditionText8": "Condition: Final Prestige. α-coin gain^0.4, achievements bonus^0.1, U-tils have starting base effect, almost all α-coin multipliers are disabled. Free upgrades, shards effect, fortune, balance, minerals and challenge bonuses are disabled too.",
 
     "challengeReward6": "Reward: Increase α-coins per click exponent by ^1.1.",
     "challengeReward2": "Reward: Prestige Reset gives x1000000 Shards based on Crystals.",
@@ -1710,11 +1929,6 @@
 
     "softcaps": [
         {
-            "codename": "COIN_UPG07_SC_001",
-            "desc": "Cashback effect",
-            "starts": "Starts from {{x}} effect of upgrade"
-        },
-        {
             "codename": "COIN_PSEC_SC_001",
             "desc": "α-coins per second",
             "starts": "Starts from {{x}} α-coins per second"
@@ -1743,7 +1957,128 @@
         "2": ["Items - you probably haven't unlocked them yet, my friend. You'll be able to buy them after completing Challenge 11. They have their own buy and use limit per prestige.", "Long time no see, you seem to have gotten stronger.", "You have so many supercoins! Don't you want to become more powerful?", "Why the Supershop? Because it's named after me, Mr. Super!", "Supercoins!", "I recommend buying the Super-modernization upgrade, it will allow you to get additional effects from Coin upgrades, but they also cost supercoins.", "Do you know why an Overdrive is called an Overdrive? I don't know, I only sell speedometers.", "I think I used to have another speedometer, but I lost it, sorry."],
         "3": ["You're clearly no ordinary person. You have a hidden... desire to spend fresh Supercoins!", "Where have I been all this time? Here.", "They say export gives you free supercoins, which you can spend elsewhere to become stronger...", "You've probably noticed that I have a shield, crown, and sword on my shelf. They're just decorations; I'm not selling them, because they're useless in this world.", "What? You've already broken prestige barrier? In honor of that, I'll show you some new goods!", "You'll soon have to meet a nasty creature. They call her Fortune; it would be better if there was a chance to avoid her."],
         "4": ["Have you noticed that I'm not a completely lonely old man standing behind stall? No, in fact, I really am a completely lonely old man standing behind stall.", "To defeat Fortune, you need to become neutral.", "Sorry, unfortunately I only have two new items that will help you in your adventure.", "Aquatic Pickaxe will give you access to a very powerful mineral, but to get the mineral itself, you need a lot, a lot of shards and runes.", "Do you know why I have ^ and x? Does that really mean something.", "You want to hear secrets of this place from me? I'm just a simple old man, I can't help you."],
-        "5": ["Great, great, you finally got to the point where I had to reopen my shop, well, welcome to Supershop 2.", "You know, this place is really unusual, coins, supercoins, upgrades, prestige, fortune, reflash... Is this a coincidence?", "You know, I like you, I think the past me was also very happy to see you, and especially your supercoins.", "Have they replaced me? No, I'm still same lonely old man standing behind stall.", "What? Are my lines different? I don't understand what you're talking about.", "I'm Mr. Super.", "It seems like I've been here for a very long time.", "I wonder if the past me was this handsome?", "Are you fed up with these Viruses? No problem! We have the first REAPER antivirus in stock, did you know it once defeated CREEPER?", "We've released a Credit Card PLUS especially for regular customers, like you! It gives even more daily rewards and export bonuses!", "It seems Reflash is just the beginning. Although, how would I know the name... I think you told me.", "Meeting Fortune a second time is like visiting the nine circles of hell again, I'm used to it. Did I say Nine Circles?"]
+        "5": ["Great, great, you finally got to the point where I had to reopen my shop, well, welcome to Supershop 2.", "You know, this place is really unusual, coins, supercoins, upgrades, prestige, fortune, reflash... Is this a coincidence?", "You know, I like you, I think the past me was also very happy to see you, and especially your supercoins.", "Have they replaced me? No, I'm still same lonely old man standing behind stall.", "What? Are my lines different? I don't understand what you're talking about.", "I'm Mr. Super.", "It seems like I've been here for a very long time.", "I wonder if the past me was this handsome?", "Are you fed up with these Viruses? No problem! We have the first REAPER antivirus in stock, did you know it once defeated CREEPER?", "We've released a Credit Card PLUS especially for regular customers, like you! It gives even more daily rewards and export bonuses!", "It seems Reflash is just the beginning. Although, how would I know the name... I think you told me.", "Meeting Fortune a second time is like visiting the nine circles of hell again, I'm used to it. Did I say Nine Circles?"],
+        "6": ["I live here for long time, I was waiting for you and your supercoins, my friend.", "Welcome to the Supershop! I am Mr. Super, the merchant here.", "Who am I, you ask? I am Mr. Super!", "Please buy an item.", "There are 4 types of goods in shop: Buyables, Permanent, Unlockable, and Items. Click me again to learn more.", "Buyable items can be bought in bulk and reset using special button in upper left.", "Permanent upgrades can only be bought one-by-one and they don't reset. They have good effects.", "Unlockable items are also not reset and often provide a special bonus or unlock a new thing. They have a significant impact on coin gain." ],
+        "7": ["Welcome to the Supershop! I am Mr. Super, the merchant here."]
+        },
+        "2": {
+            "name": "Player",
+            "1": ["I feel so bad...", "Who am I... and what is this place?", "This place is so dark...", "I literally see nothing.", "I see something shiny under my legs...", "These are coins?", "They had drawn symbol which looks like A... I can't remember that symbol is...", "I hope they are not dangerous, but it seems it is the only thing in this place... These strange coins...", "I'll take a closer look and remembered this symbol is first green alphabet letter - Alpha. However, I have no clue what it does mean and are they providing any valye.", "Do they actually accept this currency in this strange dark city... which literally just lying on ground?", "Wh... what is this strange feeling?", "I have the feeling like someone spectating me...", "Although in this dark place it's not surprising... As it seems coins aren't good source of some light."],
+            "2": ["After hearing this unknown voice I involuntarily take these coins...", "At this time I felt something terrible again, but after picking some coins this feeling has been disappeared immediately...", "No way someone sitting inside me?", "Or this \"someone\" is here???", "SHOW ME YOURSELF, TERRIBLE MONSTER!", "...", "I guess, it walked away, and screaming into void seems pointless.", "It seems I have no choice but collect these coins...", "Only at this way I can understand what the hell is going on..."],
+            "3": ["WHAT IS THAT?", "I was collecting these coins and suddenly some buttons appeared in front of me.", "They scared me a lot, but... why they are flying?", "After looking at this from other sides they still was staring at me, no matter which side...", "Like these pseudo-3D objects.", "It looks like some upgrades... I see 5 upgrades for which cost and effects are described?", "...", "It's pretty weird, maybe... it's a dream?", "It's too absurd...", "Complete darkness, some shining coins and buttons which are flying...", "It seems I'm going crazy...", "Also I noticed only one button is bright, the rest are gray, maybe I really can touch them?...", "I think nothing strange wouldn't happen after this..."],
+            "4": ["These buttons... really work...", "And my coins really disappeared like I spent them at this upgrade.", "Upgrade's description said I'll receive one coin per second, but honestly I don't feel any single coin inside my pockets.", "I looked around and noticed some pile of coins that grows every second.", "It's unbelievable but my total coins balance started increasing while doing nothing.", "Interesting fact: 1 second here really lasts like 1 real second. Yes."],
+            "5": ["I have too many coins... I need to do something with them.", "As I was thinking about it, other 10 buttons are appeared, these upgrades were incredibly expensive.", "Some prices were very high, like having 10 zeros, that's crazy.", "No way I can collect that many coins at all.", "It seems, I have enough coins to purchase first upgrade, which called Rich Fame."],
+            "6": ["After finally purchasing upgrade Rich Fame, my coins started flowing like a river.", "I think I really can collect coins enough to buy all of these upgrades.", "I wonder. what happens after I buy last upgrade?"],
+            "7": ["Several days has been passed and after buying some upgrades, it seems I unlocked new upgrade", "It didn't look the same as previous ones, it had dark blue color...", "It was called U-Multiplier.", "I have no clue what U does mean, but it really can double my coin gain.", "Although I don't like idea that all my coins and upgrades will reset... Is it actually worth it?", "As they say... Proof of the pudding is in the eating"],
+            "8": ["It actually reset all my coins and upgrades...", "Looks like I'm really getting twice as many coins now.", "Even though I lost my progress, I think I'll get it back pretty fast.", "I'll get stronger, get my upgrades back, and collect even more coins!"],
+            "9": ["After buying a few of those so-called U-Multipliers, I noticed another button.", "It was called \"U-Power\"...", "Another U... that letter really has to mean something.", "This U-Power button was pink, and it looked like it would reset my progress again, but... only this time, my U-Multipliers too...", "And in return, I get...", "What?!", "Only +0.010 to the exponent? Is this a joke?!", "That's way too ridiculous of a bonus to give up all my progress for.", "Looks like I'll have to do this reset anyway if I want to move forward.", "I'm only doing this for the sake of progress."],
+            "10": ["What is this?", "Among thousands and millions of coins, I found some... different kind of coin.", "It was orange, and instead of an alpha symbol, it had an S on it. Could it be a Sigma coin?", "I decided to look closer around all the spots I could reach in this place, but found nothing.", "After a while, I noticed another stats about supercoins. It said 1, right when I had that single S-coin.", "Looks like the S stands for Super, though the question is what do I even do with it?", "And why am I talking to myself anyway...", "Alright, I need to look for more of these coins. Maybe they actually are super valuable here.", "In the distance, I also spotted a building that had appeared, glowing the exact same color as these supercoins. Maybe the answer to this mystery is in there."],
+            "11": ["It feels like a few days have passed already... at least that's what the stats say.", "I bought every upgrade, and after that I couldn't even beat my old coin record.", "Progress has slowed down way too much...", "Wait... what is that?"],
+            "12": ["What is this thing??", "It doesn't look like the other floating buttons...", "It appeared right near my resource panel, glowing a bluish color.", "When I went closer, it got even brighter, almost like it was calling me over...", "I also noticed it said \"Go Prestige\"—what's that supposed to mean?", "Reading the text on the button left me a bit bummed out...", "I have to reset all my progress yet again just to get some kind of crystal.", "Looks like it's a new currency, and way more valuable than supercoins.", "I bet everything is going to change once I actually do this prestige reset."],
+            "13": ["After pressing the button, something strange happened.", "I felt a massive surge of power, though I almost blacked out from the sheer force of it.", "The whole world turned that same bluish color, and all my progress was wiped.", "That's great and all I got a super valuable crystal, but...", "Where am I supposed to spend it?", "The number of upgrades didn't change, yet I have the crystal and the prestige reset is done.", "Guess I should look around this bright blue world.", "I'm glad it's got more color to it now—means I'm heading in the right direction."],
+            "14": ["Waking up once again after getting the crystal, I spotted a whole castle in the distance.", "I was completely shocked, it wasn't there yesterday.", "Still, nothing surprises me anymore, so I headed straight toward it to find out what's behind this mysterious crystal.", "Stepping inside, I found those same buttons, looking just like the coin upgrade buttons.", "They were light blue and arranged in a totally different layout: a 4x4 grid.", "There were only 16 of them, though I could only afford a single upgrade... I'd better pick wisely, since how fast I reach the next reset depends on it.", "Although, I noticed a few more open rooms here. I think I should check what's inside them before buying anything."],
+            "15": ["Walking through the door labeled Milestone 1, I froze in shock...", "It was a completely empty world, just like when I first ended up here.", "It brings back some pretty bad memories.", "All I see here is a hammer and some kind of storage vault.", "A sign reads: \"Break a crystal and get shards!\"", "I'm supposed to smash this precious crystal just for some shards? Have you completely lost your mind?", "Still, if that's actually an option, maybe it's worth it?", "There's something written with small font here!", "\"Break your first crystal and get the maximum amount of shards! Anything for newbies!\"", "...", "Don't know if I should trust this, but it sounds tempting.", "Heading back to the main hall of this castle, I now have to make a careful choice.", "Buy one of the Prestige upgrades, or break the crystal for shards...", "I'll think on it for a bit."],
+            "16": ["Wandering around this huge blue castle, I walked up to one of the doors and opened it...", "The place smelled of oil and some kind of metal.", "A sign on the wall read \"Automation\".", "Apparently, in this room I can set up automation for the stuff mentioned on the Milestone boards: autobuying upgrades and some of those U-tils.", "Looks like building this machine is going to cost a few crystals.", "Still, I'll finally be able to take a break from all this tedious grinding."],
+            "17": ["Wandering around this world another day, I randomly stumbled upon a strange gate.", "It was small and white, with a sign over it reading \"Challenges\".", "Looks like finding this wasn't a coincidence at all, seeing how close this gate is to my base.", "The gate swung open in front of me, and I saw 12 pillars...", "Challenge 1, Challenge 2, ... Challenge 12...", "Each pillar had its goal and rewards written on it.", "Unfortunately, I later came across a board with the general rules.", "With this set of rules and individual challenge conditions, calling them Challenges really fits, haha.", "Still, I'm stuck in place anyway, so I don't have much of a choice.", "Time to put in some serious work!"],
+            "18": ["...", "That awful feeling inside again...", "Looks like it started right after entering a challenge..."],
+            "19": ["Man, I'm exhausted from these challenges...", "To get those small rewards, I really had to prove I was even worthy of taking them on.", "After that, I went back to collecting coins to buy more upgrades.", "Without even noticing, I saved up enough coins to unlock something called supercrystals.", "coins... supercoins. crystals... supercrystals. shards... supershards? Haven't found those yet. Maybe I need to break a supercrystal for that.", "I should head back to that castle and see if another door has opened up."],
+            "20": ["A few days went by, and I was still desperately trying to find secrets in this world.", "So I could finally escape this place.", "Meanwhile, I kept doing the same thing as always: collecting coins, Supercoins, crystals, shards.", "Honestly, this world has started feeling like home.", "Every single thing I do adds something new.", "At first everything was pitch black, until I just started picking up those mysterious coins...", "As time went on—buttons, upgrades, challenges, resets...", "This world actually started looking pretty nice.", "Lately, though, I fell back into despair. Supercrystals turned out to be crazy expensive, and progress was barely moving.", "I decided to check what rewards I could get for hitting milestones in that prestige castle.", "Turns out I missed a huge detail: Minerals.", "Not surprising though—you needed to rack up 100,000 prestiges for them. I didn't really have a choice.", "I grinded them out and opened a new door. Time to head inside."],
+            "21": ["My crystal gain is skyrocketing...", "Hard to believe I used to get only 1 or 2 crystals over a few days.", "I can genuinely feel myself getting stronger, and the world getting brighter and more detailed. I like it.", "I decided to share the news with that weird old guy behind the counter... the super...counter?, though he just kept telling me to buy his junk like usual.", "Wait... I don't remember him having this item before.", "A Shard Trophy? When I asked \"what is this?\", all I got was more nonsense about buying his trash.", "Man, he's so boring..."],
+            "22": ["I am soo rich with crystals now!", "I've already got 1 quadrillion of them, in the real world, that'd probably be worth all the money on Earth.", "Time to see what kind of light is coming from prestige castle this time...", "This door is different from the rest. I'd say it's an entire gate inside the castle. Unbelievable!", "In here, there's... another mold?", "It looks like a mold for some kind of hammer, except it's so massive that shards would be way too small for it.", "Don't tell me I have to pour whole crystals into this?", "Even if I forge it, what am I supposed to smash with hammer like this? Crystals? Smash crystals with crystals? Wouldn't even surprise me."],
+            "23": ["Pouring crystals into the hammer actually worked—now I just need to figure out how to use it..."],
+            "24": ["That creepy voice inside my head again...", "It's telling me to break the barrier, but where is it?", "I decided to take this hammer with me and head outside. And it clanged right against an invisible surface.", "I couldn't carry this hammer far from the castle. Yet I could walk around freely without it...", "Maybe I'm supposed to smash this invisible glass around the castle?", "...", "Hnggh..."],
+            "25": ["Unbelievable, I actually shattered something, and a light-blue shockwave washed across the world...", "It feels like... the world just got way bigger and more open.", "I felt an incredible sense of freedom, even though I still had no clue how to get out of this place.", "Heading back to the main panel, I saw my crystals shooting up at an insane speed.", "Sooooo many crystalssss.", "Did breaking Prestige really trigger a crystal boom like this?", "Looks like there was something else in that Break Prestige room, I should go back there in a bit.", "Unfortunately, the hammer didn't survive a hit that hard; it completely crushed apart."],
+            "26": ["After breaking Prestige, I realized it's better to pile up a ton of coins before reset, since crystal gain shot way up because of them.", "Thanks to those long prestiges, I saved up enough for a new U-til - U-Adder, which I spotted right after smashing that invisible wall with the hammer.", "Its bonus is pretty small, though after U-Power, I'm sure it'll multiply my coin gain over and over."],
+            "27": ["What is this?", "I was collecting coins for so long that I dozed off for a bit...", "When I went to do another reset, though, I spotted... U-Reducer.", "A fourth U-til? When did that show up? Feels like my memory got wiped again...", "Yet again, this U-til resets all my progress and lowers the cost of every other U-til.", "Sounds super tempting, I might get 1,000 times more crystals right now, gotta try it!"],
+            "28": ["WHO'S THERE?!", "ANSWER ME!", "ARE YOU WATCHING ME?", "ARE YOU THE ONE WHO TRAPPED ME IN THIS WORLD?", "ANSWER ME!", "...", "There's definitely someone here...", "And it didn't feel neutral at all like that old man...", "That stare and disgusting voice pierced straight into my soul...", "I'm starting to feel really uneasy..."],
+            "29": ["Finally!", "I'm so sick of my awful luck...", "I kept rolling the worst boosts every time, honestly, it felt like it was happening on purpose.", "I worked my butt off this whole time, grinding supercrystals and burning fortune tokens... just to unlock one glimmer of hope in this endless hell of so-called \"luck\"...", "One of the upgrades opened up a new room called \"Balance\", looks like I'm finally taking back control of my coin gain!"],
+            "30": ["I finally managed to make out her silhouette...", "How horrifying...", "She really does have two heads..."],
+            "31": ["I'm so exhausted I even forgot to ask her about the others who couldn't handle her...", "Doesn't matter right now, I need to get some rest after that nightmare.", "Then I'll go check out what this Balance thing is all about. Hope it's not another nightmare I'll have to sink months of grueling work into..."],
+            "32": ["Woohoo!", "I've collected a whopping... 10... well, 1e100 crystals, to put it simply.", "Hard to believe that a year after getting 1 or 2 crystals per reset, I'm pulling in insane numbers like this.", "Turns out supercoins are still more valuable than crystals even though they show up more often, though you can't say the same for supercrystals... Those are genuinely rare and expensive. I cherish every single one.", "I reached all of this after that supposed rivalry between Fortune and Balance.", "I had to run back and forth, spending tokens on boosts (they still had way more variety in bonuses than Balance) and then on Balance itself.", "The Balance room feels completely soaked in neutrality ever since I bought all its upgrades.", "Even though Balance stayed neutral, I'm really glad it helped me wipe the smug grin off Fortune's face.", "Stability and control ended up mattering more than luck, though I still used boosts every now and then for some extra bonuses.", "Looks like I see a blue glow over by the Challenges... man, it's been ages since I went there. Guess there are new challenges waiting for me and my gain."],
+            "33": ["What is this feeling...", "I don't get it at all...", "That surge of power suddenly stopped the second my coins hit... Infinity?", "Wait, that's not even a number, it's a word.", "All the upgrades cost Infinity now too...", "Did I actually break everything in this world?"],
+            "34": ["Limit?"],
+            "35": ["I get it now...", "It really did look weird...", "It's no coincidence at all that collecting coins and crystals kept unlocking new features step by step.", "This is someone's planned-out design...", "And my coin count isn't a broken world at all, it's just the number Infinity. Somewhere around e300.", "This Someone definitely wants me to perform a... Reflash.", "That's a term used for completely wiping and reprogramming a digital device...", "So this entire world has been that digital device all along.", "That really explains a lot...", "Wait, what if all these people and creatures are... virtual?", "Meaning everything Mr. Super kept repeating was just some kind of script...", "Things are getting really weird.", "While I've still got Infinity coins, I guess I should go ahead and Reflash."],
+            "36": ["...", "...", "...", "What a crazy gust of wind.", "I even blacked out for a second.", "And once again, I'm staring into the void...", "Looking around, a few buildings are still standing, but all my resources and upgrades are completely gone.", "On the main panel, I saw... 1 BIT.", "Looks like that's a unit of measurement for information... digital information.", "That just confirms my theory about this world being digital.", "Alright, let's break this down. I got dropped into this world with no way out. I was forced to collect coins, crystals, do resets, and buy upgrades.", "This is definitely not a dream, it's a completely tangible virtual world.", "Player isn't my real name, just an alias.", "Yeah, this world is 100% virtual.", "Second question. Other people.", "Say Fortune, Balance, and Mr. Super just have pre-written lines...", "What about those other people Fortune and Balance mentioned... Doubt they brought them up just to sound fancy.", "There are other people in this world too, maybe hundreds, millions, or decillions of kilometers away from me. There's no way I could ever cover that kind of distance.", "I'll have to keep that in mind.", "Anyway, for now I'll keep following this so-called path and go check out what that huge new dark-green castle in the distance is."],
+            "37": ["So much time has passed... I noticed another weird thing...", "And if something weird happens in a world like this, it's genuinely weird...", "Is it just me, or has Mr. Super become more human...", "The further I progress, I've noticed he doesn't just have more lines, sometimes they aren't even about the Supershop...", "He definitely knows something.", "Oh right, it's pretty annoying realizing that every Reflash wipes supercoins on top of everything else... Guess their power isn't strong enough to carry over through these resets... Can't say the same for special upgrades, though. At least those stay, thank goodness."],
+            "38": ["Saved up enough bits to buy that interesting node 51, which unlocked some kind of computer.", "Turns out the Accelerator speeds up the entire world... except automation. With it, time in this world started flying by ridiculously fast.", "Still, that's exactly why I managed to pull off faster Reflashes... except for Neutral, which still takes forever to build up.", "Probably a year or two went by before I saved up enough for the computer, though it doesn't feel like I've been here that long at all.", "Oh! A new room just opened up in the green castle—time to check out what this computer is all about."],
+            "39": ["After upgrading the components for a long while, my world has noticeably improved.", "It's getting way more colorful, actual paths and trees have started showing up instead of just a pitch-black floor. They're still pretty blurry, though.", "I've finally started collecting whole bytes instead of just bits; my bit gain is creeping up, and Reflash runs have dropped from taking months to just a couple of days.", "I also happened to notice another door opened up in that castle - time to go see what's new."],
+            "40": ["Come to think of it, I've never actually tried turning this computer on, or... off?", "Its state is unknown, I should give it a shot and see if I can run anything on it...", "Feels like my current power is enough to at least boot it up."],
+            "41": ["Finally got enough to run one of the scripts.", "It's called break infinity, and I've been dreaming about something like this for ages...", "Instead of constantly doing Reflashes, I can focus on a much longer grind. Maybe something will actually come out of it.", "???", "Turns out running the script popped up a message from its author...", "Weird. The script was written in JavaScript, yet it's printing out an echo.", "Whatever, looks like the file activated, and that's what really matters.", "Thank you, Batashu."],
+            "42": ["And here's the next script, called hypercoins.js.", "Could these be upgraded supercoins?", "No author listed on this one, so I'll just say thanks for the script.", "...HOW MUCH?", "I have to spend a whole 1 million supercoins for 1 Hypercoin? That's way too much.", "Are these Hypercoins really that powerful?", "Plus, I can hypercharge old supershop upgrades now...", "Can I actually power up those boring upgrades? Some of them really are super weak. Time to check out the supershop!"],
+
+            "100": ["What is this?", "Events? This place even has stuff like that?", "Looks like no event is active right now, which is a shame. I'd love to know what that's all about."],
+            "101": ["This world is starting to feel like a game.", "There are a few buttons in this room that seem to control my whole life.", "Save, load, import, export... ???", "Digital coins? What are those? Feels like I've seen that somewhere before.", "There's also a pretty dangerous-looking \"Hard Reset\" button.", "Guess that's for pressing out of pure desperation, though for now I'm aiming to reach the top here!"],
+            "102": ["Graphics settings...", "Not many buttons here, just change language and notation...", "I assume that's for making the numbers easier to read."],
+            "103": ["Oh, this is my journal, where I jot down my thoughts about this weird world.", "Changelog and How to Play? Most likely some kind of instructions.", "There's also a button for a daily reward and entering some kind of code.", "No idea what that's about..."],
+            "104": ["Cosmetic settings...", "Why aren't these in the graphics settings room? Weird.", "I suppose this is where I can change how the world looks."],
+            "105": ["What's this bar?", "It says Overdrive 1... Does that mean there's an Overdrive 2 or 3?", "Looks like this machine wants coins in exchange for boosting my gain...", "Kinda like a coin upgrade, just as a progress bar—funny."],
+            "106": ["What a massive hall...", "These are all my achievements... Just a handful.", "That's pretty sad, ha-ha-ha.", "Such a huge hall for a couple of achievements...", "Still, I've got a long way ahead to fill this room up with cool trophies."],
+            "107": ["What are all these numbers?", "\"You collected ... coins?\"", "Looks like it's tracking everything I've done in this place."],
+            "108": ["Multipliers...", "What's that supposed to mean?", "From what I can tell, it's a list of everything boosting my resource gain, along with a bar to match."],
+            "109": ["???????", "IS SOMEONE IN THIS PLACE?", "Mister, answer me, where am I, what is this place, please help me!!"],
+            "110": ["Quit going on about your shop and help me get out of here instead!"],
+            "111": ["...", "Looks like he just keeps repeating the exact same thing. Weird guy.", "Unfortunately, I'm not getting any answers out of him."],
+            "112": ["Oh, why isn't anyone here?", "Maybe there's at least a shopkeeper here who can give me some info...", "Looks like nobody's around...", "Sadly, I won't be able to get any of these items for free."],
+            "113": ["Wandering around this huge blue castle, I went to one of the doors and opened it...", "Inside were massive display boards labeled Milestone 1, Milestone 2, and so on. And... one, two, three..., ten..., fifteen..., twenty! Twenty doors, probably leading into separate rooms.", "The details list a requirement in prestige count and the reward for hitting that milestone.", "Oh! Looks like I've already completed the first milestone. One of the many doors just unlocked—time to check what's inside."],
+            "114": ["This is that spot behind the small gate - Challenges.", "From what I can tell, there aren't any restrictions on what order I pick them in, so I can jump into whichever one I want.", "Each challenge has its own conditions written on the pillar, though they all share one goal: performing a prestige reset.", "There's also a board here with general rules for being inside challenges - extra conditions that apply on top of the individual ones."],
+            "115": ["Stepping into the castle, I really did find a newly unlocked door with a glowing sign above it reading \"supercrystals\".", "Inside, I saw a few upgrades and... a mold?", "Looks like I'm supposed to pour something into this mold to get a supercrystal.", "Most likely talking about shards here.", "All I have to do is hold my hand over the mold and the shards will pour right in on their own."],
+            "116": ["Wandering around this huge blue castle, I walked up to one of the doors and opened it...", "Minerals.", "Crystals are basically minerals already, so I was a bit confused.", "Turns out these crystals aren't really proper crystals, more like blanks or just a general term.", "Meaning I can't call them diamonds, emeralds, rubies, or anything like that. Just \"crystals\".", "And now I have to spend these crystals on runes to fuse them with shards and get an actual mineral.", "Even with the small lineup of minerals, I was genuinely excited about this. I used to love studying minerals. At least... I used to."],
+            "117": ["After buying that weird trophy, I decided to check where it went. It's probably in that massive hall with the achievements.", "And... looks like I was right, another room appeared here, though a smaller one this time.", "Shard Achievements...", "Wait, where are the achievements?", "Is this some kind of joke? After buying the trophy, I have to spend super rare supercrystals on who-knows-what? This world really is cruel to me...", "Maybe I should rethink my supercrystal upgrade, I did notice a few of them are pretty useless."],
+            "118": ["Turns out a Shard Achievement isn't just an achievement in the usual sense...", "It's more like Overdrive, except when you hit the goal, the progress resets and grants a bonus.", "Nice that I can respec them and test out the effects of other achievements."],
+            "119": ["Indeed! This place has those same prestige upgrades, except they looked suspiciously similar to coin upgrades...", "Big Investment, Tripler, Divisor...", "Is that really a coincidence?"],
+            "120": ["Wandering around this huge blue castle, I walked up to one of the doors...", "It looks nothing like the rest of the rooms...", "The \"Fortune\" sign was pink even though the whole castle is blue... weird.", "What's going to be inside?"],
+            "121": ["Fortune?", "Is there really someone else here?!", "Please tell me, how do I get out of here!!", "Please!"],
+            "122": ["I don't care what...", "\"The few?\"", "There's someone else here besides me?", "I'm completely lost right now..."],
+            "123": ["Wait!!!", "Stop!", "...", "Looks like she left...", "Fortune...", "The few...", "Someone really was here before me...", "How is that even possible? After all this time, the only person I've seen is Mr. Super, who just repeats the same thing over and over. Doubt he ever leaves his counter to leave everything unattended...", "Her words completely turned my world upside down.", "I figure if I want to get more secrets out of her, I need to win her over somehow.", "I'll use this room...", "It really does look like a gambling house.", "The first thing that caught my eye was two slots: one where I pour in coins, and another for crystals. And on the other side of room there was a token receiver.", "Then in another part of the room, there are those same floating upgrade buttons that cost... supercrystals?", "Looks like they're tied to this place...", "And the biggest machine sits right in the center of the room.", "I'm supposed to toss a token in here to get a random boost, I guess.", "Fortune Tokens...", "Looks like the fun is just getting started, all or nothing! I'm definitely getting out of here!"],
+            "124": ["Wandering around this huge blue castle, I walked up to one of the doors...", "Balance...", "I hope I can take back control of my income instead of blindly relying on rotten luck."],
+            "125": ["Another resident of this weird world...", "Maybe you can tell me how to get out of here, and who those other people were that came before me?"],
+            "126": ["Who are you, Balance... And what is this place?"],
+            "127": ["This guy is way better than Fortune...", "He explained everything in so much detail that I got a bit tangled up... Still, I caught the main gist of it.", "Looks like I'm better off spending my Fortune Tokens here.", "At least I'll have more control over my progress."],
+            "128": ["Time to prove my real strength - Prestige Challenges.", "These are challenges with tougher conditions, and this time there are eight pillars. There's also a difference in the goal: instead of a simple prestige reset, I also have to collect a certain amount of coins.", "The general rules board changed too - it got bigger, and the rules are stricter."],
+            "129": ["Prestige Challenges... I'll show you what it means to be worthy."],
+            "130": ["And here it is—another castle, only this one is green.", "I'm guessing it'll be similar to the prestige one...", "Inside, the decor was completely different—more focused on programming, cables, and stuff like that.", "Just like always, the main hall had a few green upgrades and yet another doubler that cost a fortune.", "Further down the hall were other rooms. One of them caught my interest big time..."],
+            "131": ["Wandering around this huge green castle, I walked up to one of the doors and opened it...", "Inside stood a giant machine made of two parts: a vessel to fill up, and a control panel.", "It was some kind of Accelerator.", "The vessel was empty, though a label on it said the next accelerator required getting 50 U-tils in total.", "Unfortunately, I'd just reset everything, so I'll have to gather them all over again.", "On the control panel was a main button where I could claim an Accelerator once I collected enough U-tils.", "Current speed from the Accelerator...?", "Does it speed something up coin gain, crystals, neutral?", "Maybe it speeds up the entire world?", "I'll have to test that out...", "And at the bottom were 4 buttons that look like upgrades for this machine. They cost a few bits each too."],
+            "132": ["Wandering around this huge green castle, I walked up to one of the doors and opened it...", "I saw a massive tree growing some kind of squares... oh no, rectangles.", "Algorithmic tre— tree. Weird name.", "Along the branches are so-called nodes; they looked like upgrades, just arranged like a tree.", "Looks like to activate the lower nodes, I have to activate the upper ones first.", "There's also a panel under the tree with some operations and presets... And I figure I can only activate a limited number of nodes here.", "Good thing I can reset this tree after a Reflash if something goes wrong, though... I have to toggle the reset first and only then Reflash."],
+            "133": ["Wandering around this huge green castle, I walked up to one of the doors and opened it...", "I saw yet another massive machine...", "Unlike the other rooms, this place has an insanely strong aura...", "If this world is digital, could this computer actually be the core of the world?", "I stepped closer and noticed I could upgrade its components.", "Each component mirrored all the same essential parts of a PC, and it looks like they're the oldest ones imaginable.", "A computer this ancient is running my whole world? These are some of the very first, if not the literal first components in the world...", "Funny though, how I've gotten strong enough to directly influence changes in this world now... Even if I was already doing that before, just by accident."],
+            "134": ["I upgraded one of the components from the absolute worst tier one to... the absolute worst tier two. Guess my world doesn't deserve high-end specs...", "The entire world literally got sharper, like my vision became less blurry. I don't know how to explain it, except the world just looks newer.", "Though what am I even surprised about, I only have bits, not even bytes.", "Maybe if I start collecting bytes, kilobytes, or megabytes, it'll look even brighter. Feels like some kind of god simulator already, hahaha."],
+            "135": ["Wandering around this huge green castle, I walked up to one of the doors and opened it...", "Auto-mechanisms?", "Wait, I already have automation... Is this something else?", "Inside, a bunch of disassembled machines—or mechanisms, I guess—were waiting for me.", "Apparently they can automate things.", "Shard Achievements, buying Fortune Tokens, and so on...", "Can I actually automate literally everything in here?!", "Finally, I won't have to spend years on end buying those tokens, upgrades, and especially pouring Supercrystals...", "What?", "Oh no, there's a cap on active mechanisms here too... except they also slapped a shared power consumption meter on top of it.", "So I'll be able to automate a few processes, definitely not all of them.", "And those other ones over there look like they require a more advanced hard drive—these mechanisms are probably too complex for my current one."],
+            "136": ["I walked up to this weird computer...", "There really was a power button on it... wasn't lit up, I think.", "...", "What if pressing it means I completely wipe my world?", "What if it literally just shuts off?"],
+            "137": ["...", "Nothing happened...", "Oh wait, hold on...", "Something actually popped up on the screen!", "Some kind of window with... player... digital world 42... written at the top.", "This looks a whole lot like... a terminal, or... a console.", "Did turning on the computer trigger the console to launch?", "I can even close the window...", "Oh no, I can't... though I can drag it all around the computer screen, which is kind of fun.", "Welcome to the console, enter help to get a list of all commands..."],
+            "138": ["It actually works!", "It displays a list of commands I can run, even if there are only a few of them.", "There are some files in here—maybe I really can load and activate them.", "Gotta try out the rest of the commands."],
+            "139": ["Yep, a new hypershop really did show up here, where for now all I can do is convert supercoins into hypercoins.", "Man, what an unfair exchange rate..."],
+            "140": ["I spotted a new button that's probably for activating hypercharges... need to see what it does."],
+            "141": ["I can hypercharge every single upgrade??? ", "Okay, just the buyable ones.", "Hypercharges have three ranks: the first keeps the upgrade through a Reflash...", "The second boosts both its effect and its cost... hope that doesn't mean the upgrade just gets more expensive...", "The third adds a new special hypereffect. Very interesting.", "What confuses me, though, is the text saying there are no requirements. Probably means there are none just for the first rank, while the second and beyond actually do have them.", "Either way, I really like these hypercharges."]
+        },
+        "3": {
+            "name": "???",
+            "1": ["You want to pick up these coins.", "Pick them up.", "Come on!"],
+            "2": ["Go Prestige."],
+            "3": ["Congratulations."],
+            "4": ["Time to prove you're worthy of the Challenges..."],
+            "5": ["Take the hammer...", "Take the hammer and break the barrier!"],
+            "6": ["Give it everything you've got this time..."],
+            "7": ["You've reached the limit..."],
+            "8": ["Press the button..."]
+        },
+        "4": {
+            "name": "???",
+            "1": ["Oh...", "You're quite the lucky one, making it this far...", "I'm genuinely surprised you got past that mental barrier and spent whole months grinding these coins.", "You really managed to catch my attention. Looks like you're ready for the next challenge...", "Will your luck hold out?"],
+            "2": ["Welcome to the center of fun and gambling!"]
+        },
+        "5": {
+            "name": "Fortune",
+            "1": ["I'm Fortune, the owner of this mysterious place.", "You're a very interesting ▉▉▉▉▉▉, player. I've been watching you for a few months.", "And you finally made it here—that's some serious progress! Congratulations!"],
+            "2": ["...", "Congratulations, player. You're one of the few who managed to reach this place."],
+            "3": ["You answer the exact same way everyone else does.", "Luckily for me, I don't have time for empty chatter.", "So then...", "You're worthy of entering my Hall of Fortune and testing your luck.", "You could lose everything, or strike it rich. It's all up to you... Good luck."],
+            "4": ["Hahahahhahahahaaahahahahahahaaaha", "hahahahahahahaaahahahah", "hahahah...", "You really did win me over, player.", "Despite all the pressure I put on you, you still made it this far.", "The others just gave up completely and wiped their saves.", "I'm actually starting to like you..."],
+            "5": ["There's no need to be afraid of me... you're the only one who can wipe your own save.", "Oh right, doing that really will erase every single pixel in this world.", "Good luck."]
+        },
+        "6": {
+            "name": "Balance",
+            "1": ["Welcome to the district of neutrality. The strictest balance is upheld here."],
+            "2": ["This information cannot be disclosed. I don't mean to be rude, yet I will not help you.", "Your path must be walked by you alone."],
+            "3": ["Fortune likely wore you out quite a bit, yet you freed me all the same. Congratulations.", "Only because I've told this to everyone else, I can tell you about this place.", "This is my domain, my home, everyone here abides by strict balance.", "Using my special machine, you can completely turn the power of those dreadful, chaotic tokens toward balance.", "You have two options: +coins and -coins.", "One set of coins goes toward boosting your coin gain, and the other boosts your crystal gain.", "Naturally, it comes with balancing. The more coins you place on one side of the Scales of Balance, the stronger not only the positive effects become, but also the negative effects on the opposite side.", "If you boost crystal gain, be ready for your coin gain to drop, and vice versa.", "Fortunately, by keeping the scales balanced, you'll build up the power of this place - Neutral.", "The more neutral you have, the stronger this place's effect becomes.", "And in the future, you'll even be able to generate those very scales.", "That is the true essence of balance, player.", "I'm merely an observer here, so please don't wreck anything if things don't go your way. Remember: only control, balance, and neutrality. May the power of Balance guide you."],
+            "4": ["Yes, everything in this world is truly bound by balance.", "You can't just go and steal upgrades. You can't break this world with a single upgrade. You act the way you are meant to act.", "You're simply following the path. Have you noticed you don't have any \"overpowered\" upgrades that could hand out ridiculous amounts of coins?", "Reaching Infinity coins is merely the result of your journey. With enough persistence, it was bound to happen.", "Coins, upgrades, prestiges, resets, shards, achievements, fortune, balance, challenges...", "You did all of it because you felt it needed to be done.", "Yet... have you ever stopped to think that this world growing to such a scale is progress in itself?", "A button has just appeared on your main panel—go take a look.", "Afterwards, you'll lose all your progress for a while, though that is what MUST happen as this story unfolds.", "Everything you've done up to this point has been right—keep moving in that same direction.", "Don't give up."]
         }
     },
 
@@ -1866,6 +2201,18 @@
             "Supershop Item \"15 Time Warper\"", "Supershop Item \"6 Free U-Powers\"", "Treasure \"Legacy Prestige\"", "Supershop Item \"15 Free U-multipliers\"", "Theme Antimatter",
             "25000 supercoins", "Supershop Item \"30 Time Warper\"", "Supershop Item \"10 Free U-powers\"", "Treasure \"My1stClicker NULL\"", "Coin icon Pixel Coin"
         ] 
+    },
+
+    "remembrance": {
+        "eventName": "Remembrance",
+
+        "eventStarts_1": "Event starts in {{d}}d {{h}}h.",
+        "eventStarts_2": "Event starts in {{h}}h {{m}}m.",
+        "eventStarts_3": "Event starts in {{m}}m {{s}}s.",
+
+        "eventEnds_1": "Event ends in {{d}}d {{h}}h",
+        "eventEnds_2": "Event ends in {{h}}h {{m}}m",
+        "eventEnds_3": "Event ends in {{m}}m {{s}}s"
     },
 
     "eventTreasure": {

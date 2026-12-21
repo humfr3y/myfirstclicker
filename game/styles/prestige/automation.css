@@ -20,14 +20,14 @@
   width: 80%;
 }
 
-.automationUpgrade {
+.automationUpgrade, .automationUpgrade2 {
     border-color: 2px var(--shard) solid;
     background-color: #101010;
     color: var(--shard);
     display: block;
 }
 
-.automationUpgrade:hover, .automationMode:hover {
+.automationUpgrade:hover, .automationUpgrade2:hover, .automationMode:hover {
     /* automationUpgrade2, #autoPrestigeMode */
     background-color: var(--shard);
     color: black
@@ -36,7 +36,7 @@
 .automationMode /* autoPrestigeMode #prestigeModeDiv*/ {
     display: flex;
     max-width: 300px;
-    width: 70%;
+    width: 100%;
     & button { /* autoPrestigeMode */
         border: 2px var(--shard) solid;
         background-color: #101010;
@@ -44,6 +44,11 @@
         cursor: pointer;
         font-size: calc(12px * var(--font-scale));
         border-bottom: 0px;
+        border-radius: 0;
+    }
+    & button:hover { /* autoPrestigeMode */
+        background-color: var(--shard);
+        color: #101010
     }
     & input { /* prestigeModeDiv Input */
         max-width: 300px;

@@ -18,8 +18,13 @@ body, button, select, input, label, div {
     font-family: var(--active-font, 'Poly', sans-serif);
 }
 
+span {
+  pointer-events: none;
+}
+
 * {
   box-sizing: border-box;
+  touch-action: none;
 }
 
 ut { /*title of upgrade */
@@ -85,6 +90,12 @@ rt { /* large reflash text */
   text-shadow: 0 0 5px var(--reflash);
 }
 
+dc { /* large supercoin text */
+  font-size: calc(30px * var(--font-scale));
+  color:var(--digitalcoin);
+  text-shadow: 0 0 5px var(--digitalcoin);
+}
+
 spn {
   color: var(--spirit);
   font-size: calc(30px * var(--font-scale));
@@ -132,8 +143,8 @@ footer {
     width: 100%;
 }
 
-html::-webkit-scrollbar, #versionDiv::-webkit-scrollbar, #helpDiv::-webkit-scrollbar {
-  width:8px;
+html::-webkit-scrollbar, #versionDiv::-webkit-scrollbar, #helpDiv::-webkit-scrollbar, div::-webkit-scrollbar {
+  width:3px;
 }
 html::-webkit-scrollbar-track {
   background-color: #060606;
@@ -144,7 +155,7 @@ html::-webkit-scrollbar-track {
 
 html::-webkit-scrollbar-thumb, #versionDiv::-webkit-scrollbar-thumb, #helpDiv::-webkit-scrollbar-thumb{
   background-color: #3a3a3a;
-  border-radius: 5px;
+  border-radius: 0px;
 }
 html, #versionDiv, #helpDiv {
   overflow-x:hidden;
@@ -154,6 +165,11 @@ html {
   scrollbar-width: thin;
   scrollbar-color: #3a3a3a  transparent;
   overflow-y: hidden;
+}
+
+div {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a  transparent;
 }
 
 hr {
@@ -166,9 +182,37 @@ table {
 th {
   color: white;
   border:white 1px solid;
-  width: 150px;
+  width: 10vw;
+  max-width: 180px;
   font-weight: normal;
   font-size: calc(13px * var(--font-scale));
   padding: 2px;
-  height: 17.5px;
+  height: 25px;
+}
+
+thead th {
+  font-weight: bold;
+}
+
+@keyframes screenShake {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    15% { transform: translate(-6px, 4px) rotate(-0.5deg); }
+    30% { transform: translate(5px, -5px) rotate(0.4deg); }
+    45% { transform: translate(-4px, -3px) rotate(-0.3deg); }
+    60% { transform: translate(4px, 3px) rotate(0.3deg); }
+    75% { transform: translate(-2px, 2px) rotate(-0.1deg); }
+}
+
+.shake-effect {
+    animation: screenShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+#dialogueTextSpan {
+  &.evil {
+    color: red; 
+    font-family: 'PAPYRUS'
+  }
+  &.fortune_text {
+    color: var(--fortune); 
+  }
 }

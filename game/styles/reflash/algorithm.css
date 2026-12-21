@@ -59,13 +59,10 @@
     background-color: black;
     border: 1px solid var(--reflash) !important;
     color: white;
-    font-family: "Poly";
-    font-size: calc(12px * var(--font-scale)) !important;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    text-align: center;
     transition: 0.25s ease-in-out;
     height: 10vh;
     width: 15vw;
@@ -73,20 +70,25 @@
     max-width: 220px;
     border-radius: 0;
 }
+
 .treeNode:hover {
     background-color: var(--reflash) !important;
     color: black;
 }
+
 .treeNode.bought {
     background-color: var(--reflash) !important;
     color: black;
 }
+
 .treeNode:active:enabled {
     transform: scale(0.95); 
 }
+
 .treeNode:disabled{
     background-color: rgb(65, 65, 65) !important; 
 }
+
 .treeNode:disabled:hover{
     background-color: rgb(241, 103, 103)  !important;
     color: black  !important;

@@ -1,10 +1,10 @@
-//PRESTIGE_BUYABLE_UPGRADES
 const PRESTIGE_BUYABLE_UPGRADES = new UniversalBuyablesManager('prestige', [
     {
         id: 1, power: 10, basePrice: 10, elementId: 'pBuyableU1',
-        effect: function(x = PRESTIGE_BUYABLE_UPGRADES.checkAmount(1)) { return Math.pow(2, x); }
+        effect: function(x = PRESTIGE_BUYABLE_UPGRADES.checkAmount(1)) { return Decimal.pow(2, x); }
     },
-])
+]);
+
 //PRESTIGE_SINGLE_UPGRADES
 const PRESTIGE_SINGLE_UPGRADES = new UniversalSinglesManager('prestige', 'singleUpgrades', [
     { id: 11, elementId: 'pSingleU1', basePrice: 1 },
@@ -18,7 +18,10 @@ const PRESTIGE_SINGLE_UPGRADES = new UniversalSinglesManager('prestige', 'single
     { id: 14, elementId: 'pSingleU4', basePrice: 2 },
     { id: 21, elementId: 'pSingleU5', basePrice: 1 },
     { id: 22, elementId: 'pSingleU6', basePrice: 1 },
-    { id: 23, elementId: 'pSingleU7', basePrice: 2 },
+    { id: 23, elementId: 'pSingleU7', basePrice: 2, effect: function(x = this.unl()) {
+        if (x == 0) 1;
+        return 1.15;
+    }},
     { id: 24, elementId: 'pSingleU8', basePrice: 4 },
     { id: 31, elementId: 'pSingleU9', basePrice: 1, effect: function(x = this.unl()) {
         if (x == 0 || checkChallenge_Specific(null, [8])) return 1;
@@ -32,14 +35,14 @@ const PRESTIGE_SINGLE_UPGRADES = new UniversalSinglesManager('prestige', 'single
     }},
     { id: 33, elementId: 'pSingleU11', basePrice: 2 },
     { id: 34, elementId: 'pSingleU12', basePrice: 3, effect: function(x = this.unl()) {
-        if (x == 0) return 1;
-        return LAST_10_AVERAGE.prestige.crystals_per_min()/100
-    } },
+        if (x == 0) return new Decimal(0);
+        return toDecimal(LAST_10_AVERAGE.prestige.crystals_per_min()).div(100);
+    }},
     { id: 41, elementId: 'pSingleU13', basePrice: 10 },
     { id: 42, elementId: 'pSingleU14', basePrice: 100 },
     { id: 43, elementId: 'pSingleU15', basePrice: 1000 },
     { id: 44, elementId: 'pSingleU16', basePrice: 10000 }
-])
+]);
 
 function maxBuyAllPrestige() {
     PRESTIGE_BUYABLE_UPGRADES.buyMax(true)

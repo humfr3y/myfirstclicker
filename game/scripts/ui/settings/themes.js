@@ -8,10 +8,8 @@ function changeProgressBar(val) {
     const bar = document.getElementById("game-progress-bar");
     if (!bar) return;
 
-    // Снимаем любые классы вида progressbar-optionN
     bar.className = bar.className.replace(/\bprogressbar-option\d+\b/g, '').trim();
 
-    // option1 — базовый класс, для остальных просто добавляем класс по значению
     if (val && val !== 'option1') {
         bar.classList.add(`progressbar-${val}`);
     }
@@ -103,18 +101,11 @@ function switchFont(val) {
     changeFont(val);
 }
 
-// Коэффициенты масштабирования только для шрифтов, где scale != 1.
-// Ключи — option1, option2 и т.д.
 const FONT_SCALES = {
     option3: 0.95, option4: 0.9,  option5: 0.85, option6: 0.9,
     option7: 0.85, option8: 0.85, option9: 0.9,  option10: 0.8,
     option12: 0.92, option13: 1.1, option14: 1.25
 };
-
-function switchFont(val) {
-    player.cosmetics.fonts.current = val;
-    changeFont(val);
-}
 
 function changeFont(val = 'option1', isInit = false) {
     const fontIndex = parseInt(val.replace('option', ''), 10) - 1;
@@ -148,14 +139,40 @@ function changeFont(val = 'option1', isInit = false) {
     }
 }
 
-// --- УНИВЕРСАЛЬНЫЙ ФИЛЬТР ДОСТУПНЫХ ОПЦИЙ (вместо 4 разных функций) ---
 function updateCosmeticsSelector(selectId, unlockedKeys) {
     const select = document.getElementById(selectId);
-    if (!select || !unlockedKeys) return;
+    const cfg = SETTINGS_SELECTS_CONFIG[selectId];
+    if (!select || !cfg || !Array.isArray(unlockedKeys)) return;
 
-    for (const opt of select.options) {
-        opt.style.display = unlockedKeys.includes(opt.value) ? '' : 'none';
+    const currentValue = select.value;
+
+    select.innerHTML = cfg.options
+        .map((name, index) => {
+            const val = `option${index + 1}`;
+            if (!unlockedKeys.includes(val)) return '';
+            return `<option value="${val}" class="${cfg.className}">${name}</option>`;
+        })
+        .join('');
+
+    if (unlockedKeys.includes(currentValue)) {
+        select.value = currentValue;
     }
+}
+
+function updateFontSelector() {
+    updateCosmeticsSelector('changeFont', player.cosmetics?.fonts?.styles);
+}
+
+function updateProgressBarSelector() {
+    updateCosmeticsSelector('changeProgressBar', player.cosmetics?.progressBars?.styles);
+}
+
+function updateThemeSelector() {
+    updateCosmeticsSelector('changeTheme', player.cosmetics?.themes?.styles);
+}
+
+function updateCoinSelector() {
+    updateCosmeticsSelector('changeCoinIcon', player.cosmetics?.coins?.styles);
 }
 
 function switchNotation(val) {
@@ -173,17 +190,25 @@ function changeNotation(val) {
     }
 }
 
-// Обёртки для обратной совместимости вызовов:
-function updateFontSelector() {
-    updateCosmeticsSelector('changeFont', player.cosmetics.fonts.styles);
-}
-function updateProgressBarSelector() {
-    updateCosmeticsSelector('changeProgressBar', player.cosmetics.progressBars.styles);
-}
-function updateThemeSelector() {
-    updateCosmeticsSelector('changeTheme', player.cosmetics.themes.styles);
-}
-function updateCoinSelector() {
-    updateCosmeticsSelector('changeCoinIcon', player.cosmetics.coins.styles);
+// Слушатели событий изменения в селекторах настроек
+function initCosmeticsListeners() {
+    document.getElementById('changeFont')?.addEventListener('change', (e) => switchFont(e.target.value));
+    document.getElementById('changeProgressBar')?.addEventListener('change', (e) => switchProgressBar(e.target.value));
+    document.getElementById('changeTheme')?.addEventListener('change', (e) => switchTheme(e.target.value));
+    document.getElementById('changeCoinIcon')?.addEventListener('change', (e) => switchCoin(e.target.value));
+    document.getElementById('changeNotation')?.addEventListener('change', (e) => switchNotation(e.target.value));
 }
 
+// Применяет текущую косметику из сохранения игрока
+function applyCurrentCosmetics() {
+    if (player.cosmetics?.fonts?.current) changeFont(player.cosmetics.fonts.current, true);
+    if (player.cosmetics?.progressBars?.current) changeProgressBar(player.cosmetics.progressBars.current);
+    if (player.cosmetics?.themes?.current) changeTheme(player.cosmetics.themes.current);
+    if (player.cosmetics?.coins?.current) changeCoin(player.cosmetics.coins.current);
+    if (player.settings?.notation) changeNotation(player.settings.notation);
+
+    updateFontSelector();
+    updateProgressBarSelector();
+    updateThemeSelector();
+    updateCoinSelector();
+}

@@ -4,8 +4,7 @@ const GAIN_SHARD_CLICK = {
         const mults = [
             [true, SHARD_BUYABLE_UPGRADES[1].effect()],
             [true, SUPERCRYSTAL_UPGRADES[33].effect()],
-            [true, ALGORITHM_TREE.effect(91)],
-            [true, SHARD_EFFECT.effect()]
+            [true, GAIN_SHARD.effect()]
         ]
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });
         return Decimal.min(effect, new Decimal("1.79e308"))
@@ -22,13 +21,13 @@ const GAIN_SHARD_SECOND = {
             [ACHS.has(39), 1.337],
             [true, ACHS.effect.shard()],
             [player.shard.achievements[4], SHARD_ACHIEVEMENTS[4].effect()],
-            [true, SHARD_EFFECT.effect()]
+            [true, GAIN_SHARD.effect()]
         ]
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });
         return Decimal.min(effect, new Decimal("1.79e308"))
     },
     offline(x, y) {
-        if (x === undefined) x = calculateOfflineTime();
+        if (x === undefined) x = calculateOfflineTime().gameTime;
         if (y === undefined) y = this.effect();
         return x * y;
     }
@@ -46,9 +45,12 @@ const GAIN_SHARD = {
             [true, ALGORITHM_TREE.effect(91)],
             [true, TREASURES.event.digitalization[5].permanent.effect()],
             [true, TREASURES.event.digitalization[5].temporary.effect()],
+            [true, DIGITAL_BUYABLE_UPGRADES[2].effect()],
+            [true, REFLASH_SINGLES_UPGRADES[13].effect()],
             [true, virusBoost(3)],
         ]
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });
+        return effect
     }
 }
 
@@ -60,7 +62,7 @@ const GAIN_SHARD_BREAK = {
         const mults = [
             [true, SUPERCRYSTAL_UPGRADES[33].effect()],
             [true, SHOP_BUYABLE_UPGRADES[19].effect()],
-            [true, SHARD_EFFECT.effect()]
+            [true, GAIN_SHARD.effect()]
         ]
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });
         return Decimal.min(effect, new Decimal("1.79e308")) 
@@ -92,7 +94,9 @@ const SHARD_EFFECT = {
         return SHOP_PERMANENT_UPGRADES[3].effect()
     },
     post_softcap_effect() {
-        return CHALLENGE[7].effect()
+        let effect = 1 
+        effect *= DIGITAL_BUYABLE_UPGRADES[2].effect()
+        return effect * CHALLENGE[7].effect()
     },
     effect() {
         let baseEffect = this.base_effect()
@@ -146,8 +150,8 @@ const SHARD_SINGLE_UPGRADES = new UniversalSinglesManager('shard', 'singleUpgrad
         let safeTotal = Math.min(player.shard.currency || 0, 1e308);
         return x == 0 ? 1 : 1 + Math.pow(safeTotal + 1, 0.04) * 6; } 
     },
-    { id: 12, elementId: 'shSingleU2', basePrice: 1e12, effect: function(x = this.unl()) { return x == 0 ? 1 : 1 + Math.pow(player.prestige.broken_currency + 1, 0.055) * 3 } },
-    { id: 13, elementId: 'shSingleU3', basePrice: 1e18, effect: function(x = this.unl()) { return x == 0 ? 1 : 1 + Math.pow(player.prestige.currency + 1, 0.0515) * 4; } },
+    { id: 12, elementId: 'shSingleU2', basePrice: 1e12, effect: function(x = this.unl()) { return x == 0 ? 1 : Decimal.pow(new Decimal(player.prestige.broken_currency).add(1), 0.055).mul(3) } },
+    { id: 13, elementId: 'shSingleU3', basePrice: 1e18, effect: function(x = this.unl()) { return x == 0 ? 1 : Decimal.pow(new Decimal(player.prestige.currency).add(1), 0.0515).mul(4); } },
     { id: 21, elementId: 'shSingleU4', basePrice: 1e24, effect: function(x = this.unl()) {
         if (x == 0) return 1;
         let eff = 1 + Math.pow(player.rune.total_currency, 1.5);
@@ -155,10 +159,15 @@ const SHARD_SINGLE_UPGRADES = new UniversalSinglesManager('shard', 'singleUpgrad
         return eff;
     } },
     { id: 22, elementId: 'shSingleU5', basePrice: 1e100, effect: function(x = this.unl()) { return x == 0 ? 1 : 1 + player.supercrystal.total_currency * 0.0005; } },
-    { id: 23, elementId: 'shSingleU6', basePrice: 1e200, effect: function(x = this.unl()) {
-        if (x == 0) return 1
-        let r = 1 + player.rune.total_currency * 1.25, s = 1 + player.supercrystal.total_currency * 1.75, p = 1 + Math.pow(player.prestige.resets, 0.225), c = 1 + Math.log10(player.prestige.this_reflash_currency+10)/1.2
-        return r*s*p*c} 
+    { id: 23, elementId: 'shSingleU6', basePrice: 1e200, 
+        effect: function(x = this.unl()) {
+            if (x == 0) return 1;
+            let r = 1 + player.rune.total_currency * 1.25;
+            let s = 1 + player.supercrystal.total_currency * 1.75;
+            let p = 1 + Math.pow(player.prestige.resets, 0.225);
+            let c = 1 + new Decimal(player.prestige.this_reflash_currency).add(10).log10() / 1.2;
+            return r * s * p * c;
+        }
     }
 ])
 
@@ -200,9 +209,7 @@ const SHARD_UNLOCKABLES = {
                 player.shard.currency -= amount;
                 player.shard.consumed[item.key] += amount;
 
-                // Проверяем завершение
                 if (this.percent(id) >= 100) {
-                    // Возврат излишка
                     const refund = player.shard.consumed[item.key] - item.cost;
                     if (refund > 0) player.shard.currency += refund;
                     player.shard.consumed[item.key] = item.cost;
@@ -252,250 +259,7 @@ const SHARD_UNLOCKABLES = {
     }
 };
 
-//SHARD_ACHIEVEMENTS
-const SHARD_ACHIEVEMENTS = {
-    checkUnlocked(id) {
-        return player.shard_achievements.includes(id)
-    },
-    max() {
-        return ALGORITHM_TREE.checkAmount(93) ? 100 : 10
-    },
-    // это функция прибавления ДОСТИЖЕНИЯ ОСКОЛКОВ
-    upgrade(x) {
-        if (player.shard.achievements[x] >= this.max() || !SHOP_SPECIAL_UPGRADES.checkAmount(3)) return 0
-        if (this[x].current() >= this[x].goal()) player.shard.achievements[x]++
-    },
-    _barsCache: null,
-    check() {
-        if (!this._barsCache) this._barsCache = document.getElementsByClassName('shardAchBar');
-        let decimalAchs = [true, false, true, true, false, false, false, false, false, false]
-        for (let i = 1; i <= 10; i++) {
-            this.upgrade(i);
-            if (this._barsCache[i - 1]) this._barsCache[i - 1].style.clipPath = `inset(0 ${100 - this.ratio(i, decimalAchs[i-1])}% 0 0)`;
-        }
-    },
-    effectCalculation(id, baseEffect, isAdditive) {
-        let unlockableLevel = Math.ceil(id / 2)
-        if (!(SHOP_SPECIAL_UPGRADES.checkAmount(3) && this.checkUnlocked(unlockableLevel))) return 1;
-        let effect = 1
-        const mults = [
-            [true, FORTUNE_BOOSTS[9].effect()],
-            [true, SHARD_ACHIEVEMENTS[10].effect()],
-            [true, virusBoost(5)],
-            [true, ALGORITHM_TREE.effect(92)]
 
-        ]
-        mults.forEach(([cond, val]) => { if (cond) effect *= val; });
-        return isAdditive ? 1 + effect : effect
-    },
-    goal(isDecimal=false, x, isMultiplicative=false) {
-        let base = this[x].base(), scale = this[x].scale()
-        let amount = player.shard.achievements[this[x].id]
-        switch (true) {
-            case isDecimal:
-                return (base.mul(scale.pow(amount))).pow(ALGORITHM_TREE.effect(93))
-            case isMultiplicative:
-                return base + scale * amount
-            default:
-                return Math.pow(base * Math.pow(scale, amount), ALGORITHM_TREE.effect(93))
-                break;
-        }
-    },
-    ratio(x, isDecimal=false) { 
-        if (isDecimal) return findRatioDecimal(this[x].current(), this[x].goal())
-        return findRatio(this[x].current(), this[x].goal())
-    },
-    1: {
-        id: 1,
-        current() { return player.coin.this_reflash_currency },
-        base() {
-            return new Decimal("1e50")
-        },
-        scale() {
-            return new Decimal("1e20")
-        },
-        goal() {
-            return SHARD_ACHIEVEMENTS.goal(true, this.id)
-        },
-        effect() {
-            let amount = player.shard.achievements[this.id]
-            let baseEffect = Math.pow(8, amount)
-            let effect = SHARD_ACHIEVEMENTS.effectCalculation(this.id, this.baseEffect, false)
-            return checkChallenge_Specific(null, [8]) ? 1 : Math.pow(effect, ALGORITHM_TREE.effect(92))
-        }
-    },
-    2: {
-        id: 2,
-        current() { return player.supercoin.this_reflash_currency },
-        base() {
-            return 1000
-        },
-        scale() {
-            return 2
-        },
-        goal() {
-            return SHARD_ACHIEVEMENTS.goal(false, this.id)
-        },
-        effect() {
-            let amount = player.shard.achievements[this.id]
-            let baseEffect = amount / 50
-            let effect = SHARD_ACHIEVEMENTS.effectCalculation(this.id, this.baseEffect, true)
-            return checkChallenge_Specific(null, [8]) ? 1 : Math.pow(effect, ALGORITHM_TREE.effect(92))
-        }
-    },
-    3: {
-        id: 3,
-        current() { return player.prestige.this_reflash_currency },
-        base() {
-            return new Decimal("1e10")
-        },
-        scale() {
-            return new Decimal("1e10")
-        },
-        goal() {
-            return SHARD_ACHIEVEMENTS.goal(true, this.id)
-        },
-        effect() {
-            let amount = player.shard.achievements[this.id]
-            let baseEffect = Math.pow(4.33, amount)
-            let effect = SHARD_ACHIEVEMENTS.effectCalculation(this.id, this.baseEffect, false)
-            return checkChallenge_Specific(null, [8]) ? 1 : Math.pow(effect, ALGORITHM_TREE.effect(92))
-        }
-    },
-    4: {
-        id: 4,
-        current() { return player.shard.currency },
-        base() {
-            return new Decimal("1e25")
-        },
-        scale() {
-            return new Decimal("1e25")
-        },
-        goal() {
-            return SHARD_ACHIEVEMENTS.goal(true, this.id)
-        },
-        effect() {
-            let amount = player.shard.achievements[this.id]
-            let baseEffect = Math.pow(10, amount)
-            let effect = SHARD_ACHIEVEMENTS.effectCalculation(this.id, this.baseEffect, false)
-            return checkChallenge_Specific(null, [8]) ? 1 : Math.pow(effect, ALGORITHM_TREE.effect(92))
-        }
-    },
-    5: {
-        id: 5,
-        current() { return player.achievements.length },
-        base() {
-            return 10
-        },
-        scale() {
-            return 10
-        },
-        goal() {
-            return SHARD_ACHIEVEMENTS.goal(false, this.id, true)
-        },
-        effect() {
-            let amount = player.shard.achievements[this.id]
-            let baseEffect = Math.pow(1.95, amount)
-            let effect = SHARD_ACHIEVEMENTS.effectCalculation(this.id, this.baseEffect, true)
-            return checkChallenge_Specific(null, [8]) ? 1 : Math.pow(effect, ALGORITHM_TREE.effect(92))
-        }
-    },
-    6: {
-        id: 6,
-        current() { return player.time.real.total.days },
-        base() {
-            return 1
-        },
-        scale() {
-            return 2
-        },
-        goal() {
-            return SHARD_ACHIEVEMENTS.goal(false, this.id)
-        },
-        effect() {
-            let amount = player.shard.achievements[this.id]
-            let baseEffect = 0.002 * amount
-            let effect = SHARD_ACHIEVEMENTS.effectCalculation(this.id, this.baseEffect, true)
-            return checkChallenge_Specific(null, [8]) ? 1 : Math.pow(effect, ALGORITHM_TREE.effect(92))
-        }
-    },
-    7: {
-        id: 7,
-        current() { return player.prestige.resets },
-        base() {
-            return 1e6
-        },
-        scale() {
-            return 10
-        },
-        goal() {
-            return SHARD_ACHIEVEMENTS.goal(false, this.id)
-        },
-        effect() {
-            let amount = player.shard.achievements[this.id]
-            let baseEffect = Math.pow(2.1, amount)
-            let effect = SHARD_ACHIEVEMENTS.effectCalculation(this.id, this.baseEffect, true)
-            return checkChallenge_Specific(null, [8]) ? 1 : Math.pow(effect, ALGORITHM_TREE.effect(92))
-        }
-    },
-    8: {
-        id: 8,
-        current() { return player.clicks.simulated },
-        base() {
-            return 1000
-        },
-        scale() {
-            return 2
-        },
-        goal() {
-            return SHARD_ACHIEVEMENTS.goal(false, this.id)
-        },
-        effect() {
-            let amount = player.shard.achievements[this.id]
-            let baseEffect = 0.04 * amount
-            let effect = SHARD_ACHIEVEMENTS.effectCalculation(this.id, this.baseEffect, true)
-            return checkChallenge_Specific(null, [8]) ? 1 : Math.pow(effect, ALGORITHM_TREE.effect(92))
-        }
-    },
-    9: {
-        id: 9,
-        current() { return player.clicks.critical },
-        base() {
-            return 100
-        },
-        scale() {
-            return 2
-        },
-        goal() {
-            return SHARD_ACHIEVEMENTS.goal(false, this.id)
-        },
-        effect() {
-            let amount = player.shard.achievements[this.id]
-            let baseEffect = Math.pow(1.25, amount)
-            let effect = SHARD_ACHIEVEMENTS.effectCalculation(this.id, this.baseEffect, true)
-            return checkChallenge_Specific(null, [8]) ? 1 : Math.pow(effect, ALGORITHM_TREE.effect(92))
-        }
-    },
-    10: {
-        id: 10,
-        current() { let sum = 0; for (let i = 1; i <= 10; i++) sum += player.shard.achievements[i]; return sum },
-        base() {
-            return 10
-        },
-        scale() {
-            return 10
-        },
-        goal() {
-            return SHARD_ACHIEVEMENTS.goal(false, this.id, true)
-        },
-        effect() {
-            let amount = player.shard.achievements[this.id]
-            let baseEffect = Math.pow(1.1, amount)
-            let effect = SHARD_ACHIEVEMENTS.effectCalculation(this.id, this.baseEffect, true)
-            return checkChallenge_Specific(null, [8]) ? 1 : Math.pow(effect, ALGORITHM_TREE.effect(92))
-        }
-    },
-}
 
 function maxBuyAllShards() {
     SHARD_BUYABLE_UPGRADES.buyMax(true)
@@ -514,62 +278,85 @@ function submitTheBreak() {
         document.getElementById('falseBrokeCrystals').innerHTML = i18next.t('didNotBreakCrystal');
         openWindow('falseSubmit', true);
     }
-    function breakSuccess() {
+    function breakSuccess(broken_crystals, gain) {
         document.getElementById('brokeCrystals').innerHTML = i18next.t('didBreakCrystal', {
             crystals: formatNumber(broken_crystals),
             shards: formatNumber(gain)
         });
         openWindow('submit', true);
-        if (checkActiveVirus(3)) player.virus.current++
+        if (checkActiveVirus(3)) player.virus.current++;
     }
+
     const rawValue = howMuchCrystalsInput.value.trim();
-    const amount = rawValue.includes('e') ? convert(rawValue) : parseInt(parseFloat(rawValue));
-    let broken_crystals = amount, temp = 0, gain = 0
-
-    // Проверяем: поле не пустое, спарсилось число, число конечное и строго больше нуля
-    const isValid = rawValue !== '' && Number.isFinite(amount) && amount > 0 && amount > player.prestige.currency;
-    if (!isValid) {
+    if (rawValue === '') {
         breakError();
-        return; 
-    }
-    
-    const type = rawValue.includes('%') ? 'percent' : 'number'
-
-    // БЛОК ПРОВЕРКИ СМОЖЕМ ЛИ МЫ ОТНЯТЬ КРИСТАЛЛЫ, ЕСЛИ ДА ТО ОТНИМАЕМ
-    // ТУТ МЫ ВЫЧЛЕНЯЕМ КОЛИЧЕСТВО КРИСТАЛЛОВ КОТОРЫЕ МЫ РАЗБИЛИ
-    if (type === 'percent' && amount <= 100) {
-        temp = Math.floor(player.prestige.currency - (player.prestige.currency * (amount / 100)));
-        broken_crystals = player.prestige.currency - temp;
-        player.prestige.currency = Math.floor(temp);
-    }
-    else if (type === 'number' && amount <= player.prestige.currency) {
-        player.prestige.currency -= amount
-    }
-    else {
-        breakError()
-        return
+        return;
     }
 
-    // БЛОК НАЧИСЛЕНИЯ ДОХОДА ОСКОЛКОВ
-    // ТУТ КАЖДЫЙ РАЗБИТЫЙ КРИСТАЛЛ ГЕНЕРИРУЕТ СЛУЧАЙНОЕ ЧИСЛО ОСКОЛКОВ И СУММИРУЕТСЯ
-    if (broken_crystals < 1e4) {
-        for (let i = 0; i < broken_crystals; i++) {
-            gain += randomNumber(GAIN_SHARD_BREAK.min(), GAIN_SHARD_BREAK.max());
-            if (player.prestige.broken_currency === 0) gain += 100;
+    const isPercent = rawValue.includes('%');
+    const cleanStr = rawValue.replace('%', '').trim();
+    const amountDec = isPercent
+        ? new Decimal(parseFloat(cleanStr) || 0)
+        : (cleanStr.includes('e') ? convert(cleanStr) : new Decimal(Math.floor(parseFloat(cleanStr) || 0)));
+
+    const curCrystals = new Decimal(player.prestige.currency);
+
+    if (amountDec.lte(0) || !Number.isFinite(amountDec.mantissa)) {
+        breakError();
+        return;
+    }
+
+    let broken_crystals = new Decimal(0);
+
+    if (isPercent) {
+        if (amountDec.gt(100)) {
+            breakError();
+            return;
         }
-    } 
-    else {
-        gain = ((GAIN_SHARD_BREAK.min() + GAIN_SHARD_BREAK.max()) / 2) * broken_crystals;
+        const remaining = curCrystals.sub(curCrystals.mul(amountDec.div(100))).floor();
+        broken_crystals = curCrystals.sub(remaining);
+        if (broken_crystals.lte(0)) {
+            breakError();
+            return;
+        }
+        player.prestige.currency = remaining;
+    } else {
+        if (amountDec.gt(curCrystals)) {
+            breakError();
+            return;
+        }
+        broken_crystals = amountDec;
+        player.prestige.currency = curCrystals.sub(broken_crystals).floor();
     }
 
-    gain *= GAIN_SHARD_BREAK.effect()
-    breakSuccess();
-    player.shard.currency += gain;
-    player.prestige.broken_currency += broken_crystals;
+    let gain = new Decimal(0);
+    const minBreak = GAIN_SHARD_BREAK.min();
+    const maxBreak = GAIN_SHARD_BREAK.max();
+
+    if (broken_crystals.lt(1e4)) {
+        const count = broken_crystals.toNumber();
+        for (let i = 0; i < count; i++) {
+            gain = gain.add(randomNumber(minBreak, maxBreak));
+            if (new Decimal(player.prestige.broken_currency).eq(0) && i === 0) gain = gain.add(100);
+        }
+    } else {
+        const avg = new Decimal(minBreak).add(maxBreak).div(2);
+        gain = avg.mul(broken_crystals);
+        if (new Decimal(player.prestige.broken_currency).eq(0)) gain = gain.add(100);
+    }
+
+    const CAP = 1.79e308;
+    gain = Decimal.min(gain.mul(GAIN_SHARD_BREAK.effect()), CAP);
+
+    breakSuccess(broken_crystals, gain);
+
+    const add = Math.min(Number(gain) || CAP, CAP);
+    player.shard.currency = Math.min((Number(player.shard.currency) || 0) + add, CAP);
+    player.prestige.broken_currency = new Decimal(player.prestige.broken_currency).add(broken_crystals);
 }
 
 function getShardPerClick(e) {
-    if (clicksPerSecond >= 10 || SHARD_UNLOCKABLES.checkUnlockable(2)) return;
+    if (clicksPerSecond >= 10 || !SHARD_UNLOCKABLES.checkUnlockable(2)) return;
 
     const shardClicker = document.getElementById('shardClicker')
 
@@ -578,22 +365,23 @@ function getShardPerClick(e) {
         shardClicker.addEventListener("keydown", (evt) => { if (evt.key === "Enter") evt.preventDefault(); });
     }
     
-    player.clicks.real++; clicksPerSecond++;
+    player.clicks.real++; clicksPerSecond++; player.clicks.prestige++;
+
+    let shardGain = Number(GAIN_SHARD_CLICK.effect())
     
     for (let i = 1; i <= SIMULATION.effect(); i++) {
         player.clicks.simulated++;
-        let shardGain = GAIN_SHARD_CLICK.effect();
         let getCrit = false;
         
         if (getCriticalClick() && SUPERCRYSTAL_UPGRADES.checkAmount(32)) {
-            shardGain = shardGain.mul(CRITICAL_MULTIPLIER.effect()); 
+            shardGain = shardGain * CRITICAL_MULTIPLIER.effect(); 
             getCrit = true; 
             player.clicks.critical++;
         }
 
         player.shard.currency = Math.min(player.shard.currency + shardGain, 1.79e308)
 
-        spawnFloatingText(e, "+" + formatNumber(shardGain), getCrit, 'shardText');
+        spawnFloatingText(e, "+" + formatNumber(shardGain), getCrit, null, 'shardText');
     }
 }
 

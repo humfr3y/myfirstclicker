@@ -18,45 +18,108 @@ function maxOrNo(type) {
 }
 
 /**
- * Считает, сколько уровней улучшения можно купить на текущую валюту.
- * (Параметр currentUpgrades оставлен для совместимости с вызовами в classes.js)
+ * Считает, сколько уровней улучшения можно купить на текущую валюту (поддерживает Decimal любого размера).
  */
 function upgradesPurchasableCustom(currentUpgrades, currencyAmount, costPerUpgrade, increaseRate) {
-    if (currencyAmount < costPerUpgrade || costPerUpgrade <= 0) return 1; // Возвращаем 1 для отображения [+1] в UI
-    if (increaseRate <= 1) return Math.floor(currencyAmount / costPerUpgrade);
+    const cur = toDecimal(currencyAmount);
+    const cost = toDecimal(costPerUpgrade);
+    const rate = typeof increaseRate === 'number' ? increaseRate : toDecimal(increaseRate).toNumber();
 
-    // Считаем отношение (currency * (rate - 1) / cost) безопасно, чтобы не пробить 1.79e308
-    let ratio = (currencyAmount / costPerUpgrade) * (increaseRate - 1);
-    if (!isFinite(ratio)) return 0;
+    // Если не хватает даже на 1 уровень — возвращаем 0 (или 1 для отображения базовой цены, если требуется)
+    if (cur.lt(cost) || cost.lte(0)) return 0;
 
-    // Math.log1p(x) считает ln(1 + x), а +1e-12 защищает от бага 2.9999999999999996 -> 2
-    let bulk = Math.floor((Math.log1p(ratio) / Math.log(increaseRate)) + 1e-12);
+    // Если цена не растёт (линейная)
+    if (rate <= 1) {
+        const count = cur.div(cost).floor().toNumber();
+        return Number.isFinite(count) ? Math.max(0, count) : 0;
+    }
 
-    return isFinite(bulk) ? Math.max(bulk, 1) : 0;
+    // Считаем n по формуле суммы геометрической прогрессии: cost * (rate^n - 1) / (rate - 1) <= cur
+    const rateDec = new Decimal(rate);
+    const ratio = cur.div(cost).mul(rateDec.sub(1)).add(1);
+    let bulk = Math.floor(ratio.log10() / Math.log10(rate));
+
+    if (!Number.isFinite(bulk) || bulk < 1) bulk = 1;
+
+    // Точная корректировка на +-1 уровень через реальную сумму прогрессии (убирает погрешность float логарифмов)
+    if (toDecimal(totalCost(bulk, cost, rate)).gt(cur)) {
+        bulk = Math.max(0, bulk - 1);
+    } else if (toDecimal(totalCost(bulk + 1, cost, rate)).lte(cur)) {
+        bulk += 1;
+    }
+
+    return bulk;
 }
 
 /**
- * Считает суммарную стоимость покупки numUpgrades штук.
+ * Считает суммарную стоимость покупки numUpgrades штук (работает и с Number, и с Decimal > 1e308).
  */
 function totalCost(numUpgrades, firstCost, ratio) {
-    if (numUpgrades <= 0) return 0;
+    const isDec = (firstCost instanceof Decimal);
+    if (numUpgrades <= 0) return isDec ? new Decimal(0) : 0;
     if (numUpgrades === 1) return firstCost;
-    if (ratio === 1) return firstCost * numUpgrades;
 
-    let cost = firstCost * ((Math.pow(ratio, numUpgrades) - 1) / (ratio - 1));
-    return isFinite(cost) ? cost : 1.79e308;
+    const costDec = toDecimal(firstCost);
+    const ratioDec = new Decimal(ratio);
+
+    let totalDec;
+    if (ratioDec.lte(1)) {
+        totalDec = costDec.mul(numUpgrades);
+    } else {
+        // firstCost * (ratio^numUpgrades - 1) / (ratio - 1)
+        totalDec = costDec.mul(ratioDec.pow(numUpgrades).sub(1)).div(ratioDec.sub(1));
+    }
+
+    // Если исходная цена была Decimal или сумма перевалила за 1.79e308 — возвращаем Decimal
+    if (isDec || totalDec.gte("1.79e308")) {
+        return totalDec;
+    }
+    return totalDec.toNumber();
 }
 
 /**
- * Считает стоимость прокачки от уровня currentUpgrades до totalUpgrades
- * без вычитания гигантских чисел (через сдвиг стартовой цены).
+ * Считает стоимость прокачки от уровня currentUpgrades до totalUpgrades.
  */
 function totalCostFromCurrent(currentUpgrades, totalUpgrades, baseCost, ratio) {
     let count = totalUpgrades - currentUpgrades;
-    if (count <= 0) return 0;
-    let currentFirstCost = baseCost * Math.pow(ratio, currentUpgrades);
-    return totalCost(count, currentFirstCost, ratio);
+    if (count <= 0) return (baseCost instanceof Decimal) ? new Decimal(0) : 0;
+
+    const baseDec = toDecimal(baseCost);
+    const currentFirstCost = baseDec.mul(Decimal.pow(ratio, currentUpgrades));
+    const res = totalCost(count, currentFirstCost, ratio);
+
+    if (!(baseCost instanceof Decimal) && res instanceof Decimal && res.lt("1.79e308")) {
+        return res.toNumber();
+    }
+    return res;
 }
+
+/**
+ * Безопасно вычитает стоимость из свойства объекта (поддерживает Decimal и number).
+ */
+function deductFromState(targetObj, propKey, cost) {
+    if (!targetObj || targetObj[propKey] === undefined) return;
+    const cur = targetObj[propKey];
+    const costDec = (cost instanceof Decimal) ? cost : new Decimal(cost || 0);
+
+    if (cur instanceof Decimal) {
+        targetObj[propKey] = Decimal.max(0, cur.sub(costDec));
+    } else {
+        const res = new Decimal(cur || 0).sub(costDec);
+        targetObj[propKey] = Math.max(0, res.toNumber());
+    }
+}
+
+/**
+ * Безопасное сравнение: хватает ли валюты currency на сумму cost.
+ */
+function checkAffordable(currency, cost) {
+    const curDec = (currency instanceof Decimal) ? currency : new Decimal(currency || 0);
+    const costDec = (cost instanceof Decimal) ? cost : new Decimal(cost || 0);
+    return curDec.gte(costDec);
+}
+
+
 /**
  * Обновление страницы игры после сброса игры.
  */
@@ -117,9 +180,7 @@ function updateBitToByteUI() {
  * @param {Number} number - Проверяет число (к примеру стоимость в БИТах), если оно >= 8, то возвращает Байты
  */
 function getBitOrByteKey(number) {
-    const isComputerUnlocked = player && player.reflash && player.reflash.computer && player.reflash.computer[3] >= 1;
-    
-    if (isComputerUnlocked && number >= 8) {
+    if (number >= 8) {
         return 'currency_bits.byte'; // Вернет "Bytes" / "Байтов"
     }
     return 'currency_bits.bit'; // Вернет "BITs" / "БИТов"
@@ -144,9 +205,11 @@ function restoreSavedUtils(level) {
             44: () => { player.umultipliers = Math.max(player.umultipliers, 4); player.upowers = Math.max(player.upowers, 1) },
         };
 
-        if (PRESTIGE_SINGLE_UPGRADES.checkAmount(id) && actions[id]) {
-            actions[id]();
-        }
+        [41, 42, 43, 44].forEach(id => {
+            if (PRESTIGE_SINGLE_UPGRADES.checkAmount(id)) {
+                actions[id]();
+            }
+        });
     }
 }
 
@@ -154,18 +217,18 @@ function restoreSavedUtils(level) {
  * Функция сбрасывает а затем выдаёт стартовые монеты в зависимости от условий
  */
 function restoreCoins() {
-    player.coin.currency = 10;
+    player.coin.currency = new Decimal("10");
     if (checkChallenge_AtAll()) return;
 
     switch (true) {
         case PRESTIGE_SINGLE_UPGRADES.checkAmount(11):
-            player.coin.currency = 1000;
+            player.coin.currency = new Decimal("1000");
             break;
         case MILESTONES.has(7):
-            player.coin.currency = 1e6;
+            player.coin.currency = new Decimal("1e6");
             break;
         case MILESTONES.has(14):
-            player.coin.currency = 1e9;
+            player.coin.currency = new Decimal("1e9");
             break;
         default:
             break;
@@ -178,7 +241,7 @@ function restoreCoins() {
 function restoreCoinUpgrades() {
     let keepCoins = PRESTIGE_SINGLE_UPGRADES.checkAmount(21) && !checkChallenge_AtAll();
     for (let i = 1; i <= 5; i++) {
-        player.coin.upgrades(i) = keepCoins ? 1 : 0;
+        player.coin.upgrades[i] = keepCoins ? 1 : 0;
     }
     
     if (!MILESTONES.has(9) || checkChallenge_AtAll()) {
@@ -211,12 +274,16 @@ function layerReset(level) { // doForceReset() НО там есть форсир
 
             // СБРОС ОВЕРДРАЙВА С УСЛОВИЯМИ
             if (!ACHS.has(55)) {
-                player.overdrive.consumed.type1 = ACHS.has(40) ? Math.sqrt(player.overdrive.consumed.type1) : 0;
+                player.overdrive.consumed.type1 = ACHS.has(40) ? Decimal.sqrt(player.overdrive.consumed.type1) : new Decimal(0);
             }
+
+            if (checkChallenge_AtAll()) player.overdrive.consumed.type1 = new Decimal(0)
 
             // СБРОС ВРЕМЕНИ В ПРЕСТИЖЕ
             player.time.game.prestige.timer = 0;
             player.time.real.prestige.timer = 0;
+
+            player.clicks.prestige = 0
 
             // СБРОС ТАЙМ ВАРПЕРОВ 
             player.shop.items.used[3] = 0;
@@ -232,14 +299,14 @@ function layerReset(level) { // doForceReset() НО там есть форсир
             player.clicks.prestige = 0;
 
             // СБРОС МОНЕТ И УЛУЧШЕНИЙ МОНЕТ (В ТОМ ЧИСЛЕ И СУПЕРУЛУЧШЕНИЙ)
-            player.coin.currency = 10;
-            player.coin.this_reflash_currency = 10;
-            for (let i = 1; i <= 5; i++) player.coin.upgrades(i) = 0;
+            player.coin.currency = new Decimal("10");
+            player.coin.this_reflash_currency = new Decimal("10");
+            for (let i = 1; i <= 5; i++) player.coin.upgrades[i] = 0;
             player.coin.singleUpgrades = [];
             player.coin.superUpgrades = [];
 
             // СБРОС И СОХРАНЕНИЕ СУПЕРМОНЕТ ЕСЛИ ЕСТЬ ОПРЕДЕЛЕННЫЙ УЗЕЛ В ДРЕВЕ
-            const keepSuperCoins = player.supercoin.this_reflash_currency * ALGORITHM_TREE.effect(8)
+            const keepSuperCoins = player.supercoin.this_reflash_currency * ALGORITHM_TREE.effect(34)
             player.supercoin.currency = keepSuperCoins
             player.supercoin.this_reflash_currency = keepSuperCoins;
             player.supercoin.spent_currency = 0;
@@ -251,9 +318,9 @@ function layerReset(level) { // doForceReset() НО там есть форсир
             }
 
             // СБРОС ПРЕСТИЖНЫХ ВАЛЮТ, УЛУЧШЕНИЙ
-            player.prestige.currency = 0;
-            player.prestige.this_reflash_currency = 0;
-            player.prestige.broken_currency = 0;
+            player.prestige.currency = new Decimal(0);
+            player.prestige.this_reflash_currency = new Decimal(0);
+            player.prestige.broken_currency = new Decimal(0);
             player.prestige.table_resets = 0
             player.prestige.prestigeTable = getPrestigeTable()
             player.prestige.resets = 0;
@@ -279,7 +346,7 @@ function layerReset(level) { // doForceReset() НО там есть форсир
             player.supercrystal.total_currency = 0;
             player.supercrystal.spent_currency_on_fortune_upgrades = 0;
             player.supercrystal.consumedShards = 0;
-            SUPERCRYSTAL_UPGRADES.checkAmount = [];
+            player.supercrystal.upgrades = [];
 
             // СБРОС РУН И МИНЕРАЛОВ
             player.rune.currency = 0;
@@ -321,13 +388,14 @@ function layerReset(level) { // doForceReset() НО там есть форсир
             }
 
             // СБРОС ОВЕРДРАЙВОВ
-            player.overdrive.consumed = { type1: 0, type2: 0, type3: 0 };
+            player.overdrive.consumed = { type1: new Decimal(0), type2: new Decimal(0), type3: new Decimal(0) };
 
             // СБРОС АВТОМАТИЗАЦИИ
             const autoTypes = ACHS.has(75) ? [] : ACHS.has(66) ? ['uadder', 'ureducer'] : ['single', 'buyable', 'umultiplier', 'upower', 'prestige', 'uadder', 'ureducer'];
             autoTypes.forEach(type => {
                 player.automation.checkbox[type] = false;
                 player.automation.upgrades[type] = 0;
+                const checkboxId = `auto${type.charAt(0).toUpperCase() + type.slice(1)}${type === 'single' || type === 'buyable' ? 'Upgrade' : ''}Checkbox`
                 const checkboxEl = document.getElementById(checkboxId);
                 if (checkboxEl) checkboxEl.checked = false;
                 if (AUTOMATION[type] && AUTOMATION[type].stop) AUTOMATION[type].stop(); 
@@ -348,6 +416,7 @@ function layerReset(level) { // doForceReset() НО там есть форсир
 
             // ТАК КАК ПРЕСТИЖЕЙ 0 ЧЕКАЕМ И ДЕАКТИВИРУЕМ ЭТАПЫ 
             MILESTONES.checkMilestones()
+            checkCompletedChallenges()
 
             // СБРОС ВРЕМЕНИ В ПЕРЕПРОШИВАНИИ
             // player.time.game.reflash.timer = 0;
@@ -356,18 +425,19 @@ function layerReset(level) { // doForceReset() НО там есть форсир
         default:
             break;
     }
+    updateUtilsTitles()
 }
 
 /**
  * Функция проверяет наличие NaN значений, если находит его то заменяет на начальное значение.
  */
 function checkNaNs() {
-    if (isNaN(player.coin.currency)) player.coin.currency = 10;
-    if (isNaN(player.coin.total_currency) || player.coin.total_currency < 0) player.coin.total_currency = 10;
-    if (isNaN(player.prestige.currency)) { player.prestige.total_currency = 0; player.prestige.currency = 0; }
+    if (isNaN(player.coin.currency)) player.coin.currency = new Decimal("10");
+    if (isNaN(player.coin.total_currency)) player.coin.total_currency = new Decimal("10");
+    if (isNaN(player.prestige.currency)) { player.prestige.total_currency = new Decimal(0); player.prestige.currency = new Decimal(0); }
     if (isNaN(player.shard.currency) || player.shard.currency < 0) player.shard.currency = 0;
 
-    if (player.supercoin.total_currency > 1e7) {
+    if (player.supercoin.total_currency > 1e10) {
         player.supercoin.total_currency = player.supercoin.spent_currency + player.supercoin.currency;
     }
 }
@@ -536,27 +606,49 @@ function bindHoldButton(elId, startFn, stopFn) {
  * @param {String} cssClass - название класса стиля основного текста для отображения (типа "supercoin").
  * @returns 
  */
-function spawnFloatingText(e, text, isCrit, cssClass) {
-    if (player.cosmetics.fonts.current === 'option11') { return 0 }
-    const evt = e || window.event;
+function spawnFloatingText(e, text, isCrit, type, cssClass) {
+    if (player.cosmetics.fonts.current === 'option11') return 0;
 
+    const evt = e || window.event;
     const x = (evt && evt.clientX !== undefined) ? evt.clientX : window.innerWidth / 2;
     const y = (evt && evt.clientY !== undefined) ? evt.clientY : window.innerHeight / 2;
 
     const el = document.createElement('div');
-    el.classList.add("floatingText")
-    el.style.left = (x - 50 - randomNumber(-30, 30)) + "px";
-    el.style.top = (y - 20 - randomNumber(-30, 30)) + "px";
-    el.classList.add(isCrit ? 'criticalText' : cssClass);
-    el.innerHTML = text;
+    el.classList.add('floatingText');
+
+    // Небольшой разброс вокруг курсора, чуть выше него
+    el.style.left = `${x + randomNumber(-25, 25)}px`;
+    el.style.top  = `${y - 30 + randomNumber(-15, 15)}px`;
+
+    const resolvedClass = isCrit
+        ? (type === 'super' ? 'supercriticalText' : 'criticalText')
+        : cssClass;
+    if (resolvedClass) el.classList.add(resolvedClass);
+
+    el.textContent = text;
     document.body.appendChild(el);
-    setTimeout(() => {
+
+    requestAnimationFrame(() => {
         el.classList.add('show');
         setTimeout(() => {
             el.classList.replace('show', 'hide');
             setTimeout(() => el.remove(), 300);
-        }, 0);
-    }, 0);
+        }, 500);
+    });
+}
+
+function convertToDecimals() {
+    player.coin.currency = toDecimal(player.coin.currency)
+    player.coin.total_currency = toDecimal(player.coin.total_currency)
+    player.coin.this_reflash_currency = toDecimal(player.coin.this_reflash_currency)
+
+    player.prestige.currency = toDecimal(player.prestige.currency)
+    player.prestige.total_currency = toDecimal(player.prestige.total_currency)
+    player.prestige.this_reflash_currency = toDecimal(player.prestige.this_reflash_currency)
+    player.prestige.broken_currency = toDecimal(player.prestige.broken_currency)
+
+    player.overdrive.consumed.type1 = toDecimal(player.overdrive.consumed.type1)
+    player.overdrive.consumed.type2 = toDecimal(player.overdrive.consumed.type2)
 }
 
 // function separateTooltipGeneration() {
@@ -596,3 +688,72 @@ function spawnFloatingText(e, text, isCrit, cssClass) {
 
 // COIN_BUYABLE_UPGRADES.checkAmount(1) => эта функция по идее подсчитывает количетсов улучшений (писать вместо player.coin.upgrades)
 // COIN_SINGLE_UPGRADES.checkAmount(11) => эта функция по идее чекает купили ли улучшение или нет
+
+function shakeScreen(duration = 400) {
+    if (!player.settings.shake) return 0
+    const target = document.getElementById('wholeGame');
+    if (!target) return;
+
+    target.classList.remove('shake-effect');
+    void target.offsetWidth; 
+    target.style.animationDuration = `${duration}ms`;
+    target.classList.add('shake-effect');
+
+    clearTimeout(target._shakeTimer);
+    target._shakeTimer = setTimeout(() => {
+        target.classList.remove('shake-effect');
+    }, duration);
+}
+
+function scaledLogCost(baseLog, stepLog, x, { capLog = null, mode = 'none', mult = 1, step = 0, maxMult = 1e6 } = {}) {
+    if (x <= 0) return baseLog;
+
+    const factor = (n) => {
+        if (mode === 'linear') return Math.min(mult + step * n, maxMult);
+        if (mode === 'exp')    return Math.min(mult * Math.pow(step || 1, n), maxMult);
+        if (mode === 'pow')    return Math.min(mult * Math.pow(n + 1, step || 1), maxMult);
+        return mult;
+    };
+
+    if (capLog == null || stepLog <= 0) {
+        return baseLog + x * stepLog * factor(x);
+    }
+
+    const capLevel = Math.floor((capLog - baseLog) / stepLog);
+    if (x <= capLevel) return baseLog + x * stepLog;
+
+    const over = x - capLevel;
+    return (baseLog + capLevel * stepLog) + over * stepLog * factor(over);
+}
+
+function bulkByLogCost(costLogFn, currency, level, maxSteps = 1e6) {
+    const curDec = (typeof toDecimal === 'function') ? toDecimal(currency) : new Decimal(currency);
+    const curLog = curDec.lte(0) ? -Infinity : Number(curDec.log10());
+
+    if (!Number.isFinite(curLog) || costLogFn(level) > curLog) return 0;
+
+    let lo = 0, hi = 1;
+    while (hi < maxSteps && costLogFn(level + hi) <= curLog) {
+        lo = hi;
+        hi *= 2;
+    }
+    hi = Math.min(hi, maxSteps);
+
+    while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (costLogFn(level + mid) <= curLog) lo = mid;
+        else hi = mid - 1;
+    }
+
+    return lo + 1;
+}
+
+function totalLogCost(costLogFn, level, bulk) {
+    if (bulk <= 0) return new Decimal(0);
+    let maxLog = -Infinity;
+    for (let i = 0; i < bulk; i++) {
+        const l = costLogFn(level + i);
+        if (l > maxLog) maxLog = l;
+    }
+    return Decimal.pow(10, maxLog);
+}

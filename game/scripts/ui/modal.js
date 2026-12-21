@@ -63,7 +63,7 @@ function openWindow(name, isFlex = false, number = 0) {
         document.getElementById('presetName').innerText = preset.name;
         document.getElementById('nodeOrderInput').value = preset.ids.join(', ');
       }
-      showModal('modalPresetEditor');
+      showModal('modalPresetEditor', isFlex);
       break;
 
     case 'mineralsAutomationEditor':
@@ -74,20 +74,27 @@ function openWindow(name, isFlex = false, number = 0) {
       showModal('itemsAutomationEditor', isFlex);
       break;
 
-    case 'treasureDetails':
+    case 'treasureDetails': {
       const i = number;
       const icon = document.getElementById('treasureIconBig');
       if (icon) {
-        icon.style.backgroundImage = `url("assets/images/treasure/event_treasure_${i}.png")`;
+        icon.style.backgroundImage = `url("/game/assets/images/icons/treasure/event_treasure_${i}.png")`;
       }
       document.getElementById('treasureDetailsName').textContent = i18next.t(`eventTreasure.${i}.name`);
       document.getElementById('treasureDetailsPermEffect').textContent = i18next.t(`eventTreasure.${i}.effect.permanent`);
       document.getElementById('treasureDetailsTempEffect').textContent = i18next.t(`eventTreasure.${i}.effect.temporary`);
       document.getElementById('treasureDescriptionText').textContent = i18next.t(`eventTreasure.${i}.desc`);
-      document.getElementById('treasureDescriptionDate').textContent = 
-        i18next.t('eventTreasure.date') + (player.treasure?.digitalization?.[i]?.date ?? '');
+
+      const date = i <= 5
+        ? player.treasure?.digitalization?.[i]?.date
+        : player.treasure?.remembrance?.[i - 5]?.date;
+
+      document.getElementById('treasureDescriptionDate').textContent =
+        i18next.t('eventTreasure.date') + (date ?? '');
+
       showModal('modalTreasureDetails');
       break;
+    }
 
     case 'code':
     case 'daily':

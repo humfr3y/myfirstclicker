@@ -7,52 +7,44 @@
 const ACCELERATOR = new AcceleratorManager('reflash', [
     {
         id: 1, power: 3, basePrice: 4, elementId: 'acceleratorU1',
-        effect: function(x = player.reflash.acceleratorUpgrades[1], y = ACCELERATOR[3].effect()) { return x*0.2*y; }
+        effect: function(x = player.reflash.acceleratorUpgrades[1], y = ACCELERATOR[3].effect()) { return x * 0.175 * y * ALGORITHM_TREE.effect(112); }
     },
     {
         id: 2, power: 3, basePrice: 4, elementId: 'acceleratorU2',
-        effect: function(x = player.reflash.acceleratorUpgrades[2], y = ACCELERATOR[3].effect()) { return x*0.25*y; }
+        effect: function(x = player.reflash.acceleratorUpgrades[2], y = ACCELERATOR[3].effect()) { return x * 0.225 * y * ALGORITHM_TREE.effect(112); }
     },
     {
         id: 3, power: 3, basePrice: 4, elementId: 'acceleratorU3',
-        effect: function(x = player.reflash.acceleratorUpgrades[3]) { return 1+x*0.25; }
+        effect: function(x = player.reflash.acceleratorUpgrades[3]) { return 1 + x * 0.2 * ALGORITHM_TREE.effect(112); }
     },
     {
         id: 4, power: 3, basePrice: 4, elementId: 'acceleratorU4',
-        effect: function(x = player.reflash.acceleratorUpgrades[4]) { return 1+x*0.125; }
+        effect: function(x = player.reflash.acceleratorUpgrades[4]) { return 1 + x * 0.125 * ALGORITHM_TREE.effect(112); }
     },
     {
         id: 5, power: 1.5, basePrice: 50, elementId: 'acceleratorU5',
         effect: function(x = player.reflash.acceleratorUpgrades[5]) {
             if (x === 0) return 1;
-            // 1. Получаем случайный множитель текущего забега (от 0.1 до 0.25)
-            let basePower = getAcceleratorPower(); 
-            // 2. Получаем бонус 4-го улучшения (+10% за каждый уровень)
-            let bonusU4 = ACCELERATOR[4].effect(); 
-            // 3. Считаем: 1 + (Кол-во аксов * Силу) * Бонус 4-го улучшения
-            return 1 + (x * basePower * bonusU4); 
+            const min = this.min_effect();
+            const max = this.max_effect();
+            return min + getAcceleratorSeedFloat() * (max - min);
         },
-        min_effect: function(x=ACCELERATOR[1].effect(), y=ACCELERATOR[4].effect(), z=player.reflash.acceleratorUpgrades[5]) {
-            x *= z
-            return (1+1*(z+x))*y
+        min_effect: function(x = ACCELERATOR[1].effect(), y = ACCELERATOR[4].effect(), z = player.reflash.acceleratorUpgrades[5]) {
+            const mult = y * DIGITAL_BUYABLE_UPGRADES[6].effect() * ALGORITHM_TREE.effect(112) * REFLASH_SINGLES_UPGRADES[21].effect();
+            return 1 + z * (1 + x) * mult;
         },
-        max_effect: function(x=ACCELERATOR[2].effect(), y=ACCELERATOR[4].effect(), z=player.reflash.acceleratorUpgrades[5]) {
-            x *= z
-            return (1+3*(z+x))*y
+        max_effect: function(x = ACCELERATOR[2].effect(), y = ACCELERATOR[4].effect(), z = player.reflash.acceleratorUpgrades[5]) {
+            const mult = y * DIGITAL_BUYABLE_UPGRADES[6].effect() * ALGORITHM_TREE.effect(112) * REFLASH_SINGLES_UPGRADES[21].effect();
+            return 1 + z * (2.5 + x) * mult;
         }
     },
 ], 'acceleratorUpgrades');
 
-/**
- * Генерирует случайное значение эффекта Акселератора
- */
-function getAcceleratorPower() {
+function getAcceleratorSeedFloat() {
     if (!player.reflash.seed) {
         player.reflash.seed = Math.floor(Math.random() * 4294967296);
     }
-    let randomFloat = player.reflash.seed / 4294967296;
-    
-    return (1 + ACCELERATOR[1].effect()) + randomFloat * (2 + ACCELERATOR[2].effect()); // Returns a value between 1 and 3
+    return player.reflash.seed / 4294967296;
 }
 /**
  * Каждое Перепрошивание генерирует сид для эффекта Акселератора (функции getAcceleratorPower())

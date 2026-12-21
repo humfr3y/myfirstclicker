@@ -54,6 +54,8 @@ const UTILS_EFFECTS = {
                 [true, FORTUNE_BOOSTS[11].effect()], // Аналогичный фикс
             ];
             mults.forEach(([cond, val]) => { if (cond) effect *= val; });
+
+            return effect
         },
         effect_umulti(x = player.uadders) {
             let effect = this.base_umulti() * (x + FREE_UTILS.uadder())
@@ -89,6 +91,13 @@ const UTILS_EFFECTS = {
     }
 }
 
+const elements_utils = {
+    umultiplier: document.getElementById('umultiplier_title'),
+    upower: document.getElementById('upower_title'),
+    uadder: document.getElementById('uadder_title'),
+    ureducer: document.getElementById('ureducer_title'),
+}
+
 const UTILS_RESETS = { //LAYERS
     umultiplier: {
         doReset() {
@@ -108,16 +117,24 @@ const UTILS_RESETS = { //LAYERS
                 layerReset(0);
             }
             resetAutomationTimer('umultiplier');
+
+            updateUtilsTitles()
         },
+        
         cost() {
             const amount = checkChallenge_Specific(null, [6]) ? totalUtilsAmount() : player.umultipliers;
             const eff24 = BREAKPRESTIGE_SINGLE_UPGRADES[24].effect();
             const mult = comCh(12) ? 40 : 50;
             
-            let cost = applyUtilsCostScaling(100, amount, mult, 20+eff24, 80)
+            const s1 = UTILS_TITLES_CONFIG.umultiplier.s1();
+            const s2 = UTILS_TITLES_CONFIG.umultiplier.s2();
+            let cost = applyUtilsCostScaling(100, amount, mult, s1, 80);
+            if (amount >= s2) {
+                cost = Math.pow(cost, 1 + (amount - (s2 - 1)) / 80);
+            }
                 
             if (checkChallenge_Specific([12], [2, 7])) { //([12], [2, 7])
-                cost = 9 + Math.pow((5 * scaler), scaler / 13.5);
+                cost = 9 + Math.pow((5 * amount), amount / 13.5);
             }
 
             let finalCost = Math.pow(applyUtilsCostModifiers(cost), ALGORITHM_TREE.tree[23].effect()) 
@@ -153,17 +170,24 @@ const UTILS_RESETS = { //LAYERS
             }
             
             resetAutomationTimer('upower');
+
+            updateUtilsTitles()
         },
         cost() {
             const amount = checkChallenge_Specific(null, [6]) ? totalUtilsAmount() : player.upowers;
             const mult = comCh(12) ? 130 : 150;
             
-            let cost = applyUtilsCostScaling(250, amount, mult, 10, 50)
+            const s1 = UTILS_TITLES_CONFIG.upower.s1();
+            const s2 = UTILS_TITLES_CONFIG.upower.s2();
+            let cost = applyUtilsCostScaling(250, amount, mult, s1, 50);
+            if (amount >= s2) {
+                cost = Math.pow(cost, 1 + (amount - (s2 - 1)) / 50);
+            }
 
             if (ACHS.has(24)) cost -= 10 * player.upowers;
 
             if (checkChallenge_Specific([12], [2, 7])) { //([12], [2, 7])
-                cost = 24 + Math.pow((10 * scaler), scaler / 23);
+                cost = 24 + Math.pow((10 * amount), amount / 23);
             }
 
             let finalCost = Math.pow(applyUtilsCostModifiers(cost), ALGORITHM_TREE.tree[23].effect()) 
@@ -185,11 +209,18 @@ const UTILS_RESETS = { //LAYERS
                 restoreSavedUtils(2);
             }
             resetAutomationTimer('uadder');
+
+            updateUtilsTitles()
         },
         cost() {
             const amount = checkChallenge_Specific(null, [6]) ? totalUtilsAmount() : player.uadders;
             
-            let cost = applyUtilsCostScaling(250, amount, 80, 10, 60)
+            const s1 = UTILS_TITLES_CONFIG.uadder.s1();
+            const s2 = UTILS_TITLES_CONFIG.uadder.s2();
+            let cost = applyUtilsCostScaling(250, amount, 80, s1, 60);
+            if (amount >= s2) {
+                cost = Math.pow(cost, 1 + (amount - (s2 - 1)) / 60);
+            }
 
             let finalCost = Math.pow(applyUtilsCostModifiers(cost), ALGORITHM_TREE.tree[23].effect()) 
             return finalCost
@@ -208,11 +239,18 @@ const UTILS_RESETS = { //LAYERS
             layerReset(0);
             restoreSavedUtils(3);
             resetAutomationTimer('ureducer');
+
+            updateUtilsTitles()
         },
         cost() {
             const amount = checkChallenge_Specific(null, [6]) ? totalUtilsAmount() : player.ureducers;
             
-            let cost = applyUtilsCostScaling(650, amount, 250, 10, 60)
+            const s1 = UTILS_TITLES_CONFIG.ureducer.s1();
+            const s2 = UTILS_TITLES_CONFIG.ureducer.s2();
+            let cost = applyUtilsCostScaling(650, amount, 250, s1, 60);
+            if (amount >= s2) {
+                cost = Math.pow(cost, 1 + (amount - (s2 - 1)) / 60);
+            }
 
             let finalCost = Math.pow(applyUtilsCostModifiers(cost, "ureducer"), ALGORITHM_TREE.tree[23].effect()) 
             return finalCost
@@ -236,6 +274,7 @@ const FREE_UTILS = {
     },
     uadder() {
         let effect = player.shop.items.used[6]
+        effect += SHOP_BUYABLE_UPGRADES[6].hyper_effect()
         return checkChallenge_Specific(null, [8]) ? 0 : effect
     },
 }
@@ -255,6 +294,7 @@ function applyUtilsCostModifiers(cost, type="none") {
         cost -= UTILS_EFFECTS.ureducer.effect();
         cost -= SHOP_BUYABLE_UPGRADES[12].effect()
     }
+    cost /= SHOP_BUYABLE_UPGRADES[12].hyper_effect()
     cost = Math.max(cost, 0);
     return cost;
 }

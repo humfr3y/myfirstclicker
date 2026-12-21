@@ -49,6 +49,29 @@ function getCriticalClick() {
     return randomNumber(0, (100 / CRITICAL_CHANCE.effect()) - 1) === 0;
 }
 
+const SUPERCRITICAL_MULTIPLIER = {
+    effect() {
+        let effect = 1e100
+        return effect * SHOP_BUYABLE_UPGRADES[18].hyper_effect()
+    }
+}
+
+const SUPERCRITICAL_CHANCE = {
+    base() {
+        let effect = 1
+        return effect + SHOP_BUYABLE_UPGRADES[17].hyper_effect()
+    },
+    effect() {
+        let effect = this.base()
+        return effect
+    }
+}
+
+function getSupercriticalClick() {
+    if (SHOP_BUYABLE_UPGRADES[17].hyper_effect() === 0) return 
+    return Math.random() * 100 < SUPERCRITICAL_CHANCE.effect();
+}
+
 const SIMULATION = {
     effect() {
         let effect = 1
@@ -72,7 +95,12 @@ function calculateOfflineTime(x = player.time.savedTime, y = Date.now()) { //MIS
     let max = ACHS.has(22) ? 28800 : 21600
     let time = Math.max(Math.min((y - x) / 1000, max), 0);
     //* ACCELERATOR[5].effect()
-    let gameTime = SUPERCRYSTAL_UPGRADES.checkAmount(31) ? time * 2 : time, realTime = time
+    let gameTime = time, realTime = Math.max((y - x) / 1000, 0)
+    const mults = [
+        [SUPERCRYSTAL_UPGRADES.checkAmount(31), 2], // Аналогичный фикс
+        [true, ACCELERATOR[5].effect()],
+    ];
+    mults.forEach(([cond, val]) => { if (cond) gameTime *= val; });
     return { gameTime, realTime }
 }
 
@@ -84,22 +112,32 @@ function offlineGain(isWarp = false, timeVal) {
     const shardGain = GAIN_SHARD_SECOND.offline(offlineGameTime)
     const crystalGain = GAIN_PRESTIGE_CRYSTALS.offline(offlineGameTime)
     const prestigeGain = GAIN_PRESTIGE_RESETS.offline(offlineGameTime)
-    const superCoinGain = isWarp ? 0 : GAIN_SUPERCOIN.offline(offlineGameTime);
+    const superCoinGain = GAIN_SUPERCOIN.offline(offlineGameTime);
 
-    const balanceNeutral = isWarp ? this.balance.offline(undefined, timeVal) : this.balance.offline();
-    const balanceScales = isWarp ? this.balance.sob_offline(undefined, timeVal) : this.balance.scales_of_balance();
-    // Начисляем валюты
-    player.coin.currency = player.coin.currency.add(coinGain);
-    // if (player.coin.currency > 1.79e308) player.coin.currency = 1.79e308;
-    player.coin.total_currency = player.coin.total_currency.add(coinGain);
-    // if (player.coin.total_currency > 1.79e308) player.coin.total_currency = 1.79e308;
-    player.coin.this_reflash_currency = player.coin.this_reflash_currency.add(coinGain);
+    const balanceNeutral = GAIN_BALANCE_NEUTRAL.offline(offlineGameTime)
+    const balanceScales = GAIN_BALANCE_SCALES.offline(offlineGameTime)
 
-    player.shard.currency += shardGain;
-    if (player.shard.currency > 1.79e308) player.shard.currency = 1.79e308;
-    player.prestige.currency += crystalGain;
-    player.prestige.total_currency += crystalGain;
-    player.prestige.this_reflash_currency += crystalGain;
+    player.coin.currency = checkChallenge_AtAll() ?
+    checkChallenge_SeparateType('prestige') ? 
+    Decimal.min(player.coin.currency.add(coinGain), PRESTIGE_CHALLENGE.goals[player.prestige.challenge.activated]) :
+    Decimal.min(player.coin.currency.add(coinGain), new Decimal("1e15")) : 
+    player.reflash.console.activation.break_infinity ? 
+    player.coin.currency.add(coinGain) :
+    Decimal.min(player.coin.currency.add(coinGain), new Decimal("1.79e308"))
+
+    player.coin.total_currency = player.reflash.console.activation.break_infinity ? 
+    player.coin.total_currency.add(coinGain) :
+    Decimal.min(player.coin.total_currency.add(coinGain), new Decimal("1.79e308"))
+
+    player.coin.this_reflash_currency = player.reflash.console.activation.break_infinity ? 
+    player.coin.this_reflash_currency.add(coinGain) :
+    Decimal.min(player.coin.this_reflash_currency.add(coinGain), new Decimal("1.79e308"))
+
+    player.shard.currency = Math.min(player.shard.currency + shardGain, 1.79e308)
+
+    player.prestige.currency.add(crystalGain);
+    player.prestige.total_currency.add(crystalGain);
+    player.prestige.this_reflash_currency.add(crystalGain);
 
     player.prestige.resets += prestigeGain;
 
@@ -111,11 +149,11 @@ function offlineGain(isWarp = false, timeVal) {
     player.balance.scales_of_balance += balanceScales;
     
     // Начисляем игровое время
-    player.time.game.total.timer += timeVal;
-    player.time.game.prestige.timer += timeVal;
-    player.time.umultiplier += timeVal;
-    player.time.upower += timeVal;
-    player.time.game.reflash.timer += timeVal
+    player.time.game.total.timer += offlineGameTime;
+    player.time.game.prestige.timer += offlineGameTime;
+    player.time.umultiplier += offlineGameTime;
+    player.time.upower += offlineGameTime;
+    player.time.game.reflash.timer += offlineGameTime
 
     // Реальное время начисляется только при обычном оффлайне (варп не старит нас в реале)
     if (!isWarp) {
@@ -145,88 +183,202 @@ function activeBonusPanel() {
 }
 
 const PROGRESS_DICTIONARY = {
-    1: { layer: "coin", type: "currency", req: () => 1e15 }, //prestige V
-    2: { layer: "coin", type: "currency", req: () => 1e25 }, // auto
-    3: { layer: "coin", type: "currency", req: () => 1e35 }, // auto
-    4: { layer: "prestige", type: "resets", req: () => 100000 }, //auto
-    5: { layer: "prestige", type: "currency", req: () => 1e15 }, // buying 25 bpu
-    6: { layer: "supercrystal", type: "total_currency", req: () => 20 }, // auto
-    7: { layer: "supercrystal", type: "total_currency", req: () => 40 }, //buying 31 fu
-    8: { layer: "prestige", type: "currency", req: () => 1e100 }, // auto
-    9: { current: () => player.prestige.challenge.completed.length, req: () => 4, linear: true }, // completing PC8
-    10: { layer: "coin", type: "currency", req: () => 1.79e308 }, //doing reflash
-    11: { current: () => {
-        const array = player.reflash.algo || []
-        return array.length > 0 ? Math.floor(Math.max(...array) / 10) : 0
-    }, req: () => 5, linear: true }, // buying node 51
-    12: { layer: "relfash", type: "total_currency", req: () => 32, linear: true }, // automechanisms. // auto
-    13: { current: () => player.reflash.computer[3], req: () => 4 },  // Console // auto
-    14: { layer: "relfash", type: "total_currency", req: () => 128, linear: true }, // break_infinity.js file // downloading file
-    15: { layer: "shard", type: "currency", req: () => 1.79e308 },  // shard prestige // doing shard prestige
-    16: { layer: "hypercoin", type: "total_currency", req: () => 100 } // hypershop // auto
-}
+    1: { current: () => player.coin.upgrades[1], req: () => 1, linear: true }, // 1. Начало (1 Небольшая Инвестиция)
+    2: { layer: "coin", type: "currency", req: () => new Decimal(100), linear: true }, // 2. Кнопка настройки
+    3: { layer: "coin", type: "currency", req: () => new Decimal(1000), linear: true }, // 3. Кнопка информация
+    4: { layer: "coin", type: "currency", req: () => new Decimal(5000), linear: true }, // 4. Кнопка достижения
+    5: { layer: "coin", type: "currency", req: () => new Decimal(10000), linear: true }, // 5. Получать супермонеты
+    6: { layer: "supercoin", type: "currency", req: () => 5, linear: true }, // 6. Лавка
+    7: { layer: "coin", type: "currency", req: () => new Decimal(50000), linear: true }, // 7. Овердрайв
+    8: { layer: "coin", type: "currency", req: () => new Decimal(100000), linear: true }, // 8. Единичные улучшения монет
+    9: { layer: "coin", type: "currency", req: () => new Decimal(1e6) }, // 9. События
+    10: { current: () => player.coin.upgrades[1], req: () => 100, linear: true }, // 10. У-множитель (100 небольших инвестиций)
+    11: { current: () => player.umultipliers, req: () => 4, linear: true }, // 11. У-силитель (4 У-множителя)
+    12: { layer: "coin", type: "currency", req: () => new Decimal(1e15) }, // 12. Престиж
+    13: { layer: "prestige", type: "resets", req: () => 2, linear: true }, // 13. Автоматизация (второй престиж)
+    14: { layer: "coin", type: "currency", req: () => new Decimal(1e25) }, // 14. Испытания
+    15: { layer: "coin", type: "currency", req: () => new Decimal(1e35) }, // 15. Суперкристаллы
+    16: { layer: "prestige", type: "resets", req: () => 100000, linear: true }, // 16. Минералы
+    17: { layer: "prestige", type: "currency", req: () => 1e15 }, // 17. Разлом Престижа
+    18: { current: () => player.coin.upgrades[2], req: () => 250, linear: true }, // 18. Усложение (250 продуктивностей)
+    19: { current: () => player.coin.upgrades[2], req: () => 650, linear: true }, // 19. Уразнитель (650 продуктивностей)
+    20: { layer: "supercrystal", type: "total_currency", req: () => 20, linear: true }, // 20. Фортуна
+    21: { layer: "supercrystal", type: "total_currency", req: () => 40, linear: true }, // 21. Баланс
+    22: { layer: "prestige", type: "currency", req: () => 1e100 }, // 22. Испытания Престижа
+    23: { layer: "coin", type: "currency", req: () => new Decimal("1.79e308") }, // 23. Сломать игру?
+    24: { current: () => player.prestige.challenge.completed.length, req: () => 4, linear: true }, // 24. Выполнить Перепрошивание
+    25: { layer: "coin", type: "currency", req: () => new Decimal(1e50) }, // 25. Акселератор
+    26: { current: () => {
+        const array = player.reflash.algo || [];
+        return array.length > 0 ? Math.floor(Math.max(...array) / 10) : 0;
+    }, req: () => 5, linear: true }, // 26. Компьютер (51 узел)
+    27: { current: () => player.reflash.computer[1], req: () => 2, linear: true }, // 27. Автомеханизмы (2 ур. мат. платы)
+    28: { current: () => player.reflash.computer[3], req: () => 3, linear: true }, // 28. Консоль (3 ур. процессора)
+    29: { layer: "reflash", type: "currency", req: () => 128, linear: true }, // 29. break_infinity.js (16 байтов)
+    30: { layer: "reflash", type: "currency", req: () => 256, linear: true }, // 30. Активация гипермонет (32 байта)
+    31: { layer: "shard", type: "currency", req: () => 1.79e308 }, // 31. Осколочный Престиж
+    32: { layer: "hypercoin", type: "total_currency", req: () => 100 } // 32. Гиперлавка
+};
 
-// ТЕПЕРЬ ADD(X) БУДЕТ ВНУТРИ ФУНКЦИЙ. ПОЗАБОТИТЬСЯ ЧТОБЫ ДОБАВЛЕНИЕ ЦЕЛИ
 const PROGRESS = {
     unl(x) { 
-        let current = PROGRESS_DICTIONARY[x].current ? PROGRESS_DICTIONARY[x].current() : player[this[x].layer][this[x].type];
-        return current >= PROGRESS_DICTIONARY[x].req(); 
+        const item = PROGRESS_DICTIONARY[x];
+        if (!item) return false;
+
+        let current = item.current ? item.current() : player[item.layer]?.[item.type];
+        let required = item.req();
+
+        if (current === undefined || required === undefined) return false;
+
+        if ((current instanceof Decimal) || (required instanceof Decimal)) {
+            return toDecimal(current).gte(toDecimal(required));
+        }
+
+        return current >= required; 
     },
-    add(x, forced=false) { if (!player.progressBarGoals.includes(x) && this.unl(x) || forced) player.progressBarGoals.push(x); },
+
+    add(x, forced = false) { 
+        if (!player.progressBarGoals.includes(x) && (this.unl(x) || forced)) {
+            player.progressBarGoals.push(x);
+        }
+    },
 
     update(x = (Math.max(...player.progressBarGoals)) + 1) {
-        if (x > Object.keys(PROGRESS_DICTIONARY).length) return; 
-        const pd = PROGRESS_DICTIONARY
-        let current = pd[x].current ? pd[x].current() : player[pd[x].layer][pd[x].type];
-        let required = pd[x].req();
-        
+        if (x > Object.keys(PROGRESS_DICTIONARY).length && !checkChallenge_AtAll()) return; 
+
+        const c_act = checkChallenge_AtAll()
+        const c_type = checkChallenge_SeparateType('prestige') ? 'prestige' : 'normal'
+
+        const pd = PROGRESS_DICTIONARY[x];
+
+        let current = c_act ? player.coin.currency : pd.current ? pd.current() : player[pd.layer]?.[pd.type] 
+        let required = c_act ? c_type === 'prestige' ? new Decimal(PRESTIGE_CHALLENGE.goals[player.prestige.challenge.activated]) : new Decimal(1e15) : pd.req();
+
         let width = 0;
         let ratio = 0;
-        
-        // Линейный режим для маленьких цифр (как 4 испытания) и логарифмический для огромных
-        if (pd[x].linear) {
-            width = (current / required) * 100;
-            ratio = width;
+
+        const isDec = (current instanceof Decimal) || (required instanceof Decimal);
+
+        if (pd.linear && !c_act) {
+            if (isDec) {
+                const curDec = toDecimal(current);
+                const reqDec = toDecimal(required);
+                if (reqDec.gt(0)) {
+                    ratio = curDec.div(reqDec).mul(100).toNumber();
+                }
+            } else {
+                if (required > 0) {
+                    ratio = (current / required) * 100;
+                }
+            }
+            width = ratio;
         } else {
-            if (current > 0) { // Защита от Math.log(0) = -Infinity
-                width = (Math.log(current) / Math.log(required)) * 100;
-                ratio = findRatio(current, required);
+            if (isDec) {
+                const curDec = toDecimal(current);
+                const reqDec = toDecimal(required);
+
+                if (curDec.gte(reqDec)) {
+                    width = 100;
+                    ratio = 100;
+                } else if (curDec.gt(0)) {
+                    const logCur = curDec.add(1).log10();
+                    const logReq = reqDec.add(1).log10();
+                    if (logReq > 0) {
+                        width = (logCur / logReq) * 100;
+                        ratio = width;
+                    }
+                }
+            } else {
+                if (current >= required) {
+                    width = 100;
+                    ratio = 100;
+                } else if (current > 0 && required > 0) {
+                    const logCur = Math.log10(current + 1);
+                    const logReq = Math.log10(required + 1);
+                    if (logReq > 0) {
+                        width = (logCur / logReq) * 100;
+                        ratio = (typeof findRatio === 'function') ? findRatio(current, required) : width;
+                    }
+                }
             }
         }
-        
-        // Жестко ограничиваем от 0 до 100%
-        width = Math.min(Math.max(width, 0), 100);
-        ratio = Math.min(Math.max(ratio, 0), 100);
-        
-        let name = i18next.t(`progress-bar.unlockable.${x}`)
-        let currency = i18next.t(`progress-bar.currency.${x}`)
-        progressbar.style.width = width + "%";
-        percent.innerHTML = `${name}: ${formatNumber(current)}/${formatNumber(required)} ${currency} (${ratio.toFixed(2)}%)`;
-    },
-}
 
-function checkProgress() {
-    const autoProgressArray = [2, 3, 4, 6, 8, 12, 13, 16]
-    const autoProgressArrayWithCondition = [5, 7, 9, 11]
-    const currentProgressGoal = (Math.max(...player.progressBarGoals)) + 1
-    if (!autoProgressArray.includes(currentProgressGoal) || !autoProgressArrayWithCondition.includes(currentProgressGoal)) return 0;
-    if (autoProgressArray.includes(currentProgressGoal)) {
-        PROGRESS.add(currentProgressGoal)
+        width = Math.min(Math.max(Number.isFinite(width) ? width : 0, 0), 100);
+        ratio = Math.min(Math.max(Number.isFinite(ratio) ? ratio : 0, 0), 100);
+
+        let name = c_act ? i18next.t(`challengeProgressBar`) : i18next.t(`progress-bar.unlockable.${x - 1}`);
+        let currency = c_act ? i18next.t(`progress-bar.currency.1`) : i18next.t(`progress-bar.currency.${x - 1}`);
+        const progressbar = document.getElementById('game-progress-bar__fill');
+        const percent = document.getElementById('game-progress-bar__percent');
+
+        const isReflash = c_act ? '' : PROGRESS_DICTIONARY[x].layer === 'reflash'
+        const reflashCurrency = PROGRESS_DICTIONARY[x].layer === 'reflash' && current < 8 ? ` ${i18next.t(getBitOrByteKey(current))}` : ''
+
+        if (progressbar) {
+            progressbar.style.width = width + "%";
+        }
+        if (percent) {
+            percent.innerHTML = `${name}: ${formatNumber(current, 'boost', null, isReflash)}${reflashCurrency}/${formatNumber(required, 'boost', null, isReflash)} ${currency} (${ratio.toFixed(2)}%)`;
+        }
     }
-    else {
+};
+
+// тут проверить какие прогрессы должны автоматом проходится а какие нет. Также тут есть акселератор который как-то нужно активировать только при наличии 1 перепрошивания.
+function checkProgress() {
+    PROGRESS.update();
+    const autoProgressArray = [1, 2, 3, 4, 5, 6, 7, 8, 9, 14, 15, 16, 20, 22, 23, 27, 28, 32];
+    const autoProgressArrayWithCondition = [10, 11, 12, 13, 17, 18, 19, 21, 24, 25, 26, 29, 30, 31];
+    const currentProgressGoal = (Math.max(...player.progressBarGoals)) + 1;
+    const isItCompleted = (id) => player.progressBarGoals.includes(id);
+
+    if (!autoProgressArray.includes(currentProgressGoal) && !autoProgressArrayWithCondition.includes(currentProgressGoal)) return 0;
+
+    if (autoProgressArray.includes(currentProgressGoal)) {
+        PROGRESS.add(currentProgressGoal);
+    } else {
         switch (true) {
-            case BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(25):
-                PROGRESS.add(5, true)
+            case player.umultipliers > 0 && !isItCompleted(10):
+                PROGRESS.add(10, true);
                 break;
-            case FORTUNE_SINGLE_UPGRADES.checkAmount(31):
-                PROGRESS.add(7, true)
+            case player.upowers > 0 && !isItCompleted(11):
+                PROGRESS.add(11, true);
                 break;
-            case comPch(8):
-                PROGRESS.add(9, true)
+            case player.prestige.resets > 0 && !isItCompleted(12):
+                PROGRESS.add(12, true);
                 break;
-            case ALGORITHM_TREE.checkAmount(51):
-                PROGRESS.add(11, true)
+            case player.prestige.resets >= 2 && !isItCompleted(13):
+                PROGRESS.add(13, true);
                 break;
+            case BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(25) && !isItCompleted(17):
+                PROGRESS.add(17, true);
+                break;
+            case player.uadders > 0 && !isItCompleted(18):
+                PROGRESS.add(18, true);
+                break;
+            case player.ureducers > 0 && !isItCompleted(19):
+                PROGRESS.add(19, true);
+                break;
+            case FORTUNE_SINGLE_UPGRADES.checkAmount(31) && !isItCompleted(21):
+                PROGRESS.add(21, true);
+                break;
+            case player.reflash.resets > 0 && !isItCompleted(24):
+                PROGRESS.add(24, true);
+                break;
+            case player.reflash.resets > 0 && player.coin.this_reflash_currency.gte(1e50) && !isItCompleted(25):
+                PROGRESS.add(25, true);
+                break;
+            case ALGORITHM_TREE.checkAmount(51) && !isItCompleted(26):
+                PROGRESS.add(26, true);
+                break;
+            case player.reflash.console.activation.break_infinity && !isItCompleted(29):
+                PROGRESS.add(29, true);
+                break;
+            case player.reflash.console.activation.hypercoins && !isItCompleted(30):
+                PROGRESS.add(30, true);
+                break;
+            // case player.reflash.console.activation.break_infinity && !isItCompleted(31):
+            //     PROGRESS.add(31, true);
+            //     break;
             default:
                 break;
         }
@@ -264,31 +416,62 @@ function getCoinPerClick(e) {
 
     for (let i = 1; i <= SIMULATION.effect(); i++) {
         player.clicks.simulated++;
-        let getCrit = false, getSupercoinBool = false;
-        if (getCriticalClick()) {
+        let getCrit = false, getSupercoinBool = false, getSupercrit = false, getHypercoinBool = false;
+        let critType = ''
+        if (getSupercriticalClick()) {
+            coinGain = coinGain.mul(SUPERCRITICAL_MULTIPLIER.effect());
+            getSupercrit = true; 
+            player.clicks.supercritical++;
+            critType = 'super'
+            shakeScreen(100)
+        }
+        else if (getCriticalClick()) {
             coinGain = coinGain.mul(CRITICAL_MULTIPLIER.effect()); 
             getCrit = true; 
             player.clicks.critical++;
             player.supercoin.currency += SHOP_PERMANENT_UPGRADES[2].effect();
             player.supercoin.total_currency += SHOP_PERMANENT_UPGRADES[2].effect();
             player.supercoin.this_reflash_currency += SHOP_PERMANENT_UPGRADES[2].effect()
+            critType = 'crit'
         }
-        if (getSupercoin()) getSupercoinBool = true;
+        if (getSupercoin()) getSupercoinBool = true
+        if (getHypercoin()) getHypercoinBool = true
         if (getCrit && getSupercoinBool && !ACHS.has(37)) ACHS.unl(37);
         
-        player.coin.currency = Decimal.min(player.coin.currency.add(coinGain), 1.79e308)
-        player.coin.total_currency = Decimal.min(player.coin.total_currency.add(coinGain), 1.79e308)
-        player.coin.this_reflash_currency = Decimal.min(player.coin.this_reflash_currency.add(coinGain), 1.79e308)
+        player.coin.currency = checkChallenge_AtAll() ?
+        checkChallenge_SeparateType('prestige') ? 
+        Decimal.min(player.coin.currency.add(coinGain), PRESTIGE_CHALLENGE.goals[player.prestige.challenge.activated]) :
+        Decimal.min(player.coin.currency.add(coinGain), new Decimal("1e15")) : 
+        player.reflash.console.activation.break_infinity ? 
+        player.coin.currency.add(coinGain) :
+        Decimal.min(player.coin.currency.add(coinGain), new Decimal("1.79e308"))
+
+        player.coin.total_currency = player.reflash.console.activation.break_infinity ? 
+        player.coin.total_currency.add(coinGain) :
+        Decimal.min(player.coin.total_currency.add(coinGain), new Decimal("1.79e308"))
+
+        player.coin.this_reflash_currency = player.reflash.console.activation.break_infinity ? 
+        player.coin.this_reflash_currency.add(coinGain) :
+        Decimal.min(player.coin.this_reflash_currency.add(coinGain), new Decimal("1.79e308"))
         
         // Спавним текст
-        spawnFloatingText(e, "+" + formatNumber(coinGain), getCrit, 'coinText');
+        const gotCrit = getCrit || getSupercrit
+        spawnFloatingText(e, "+" + formatNumber(coinGain), gotCrit, critType, 'coinText');
 
         if (getSupercoinBool) {
             const scGain = GAIN_SUPERCOIN.multiplier();
             player.supercoin.currency += scGain;
             player.supercoin.total_currency += scGain;
             player.supercoin.this_reflash_currency += scGain;
-            spawnFloatingText(e, "+" + formatNumber(scGain), false, 'supercoinText');
+            spawnFloatingText(e, "+" + formatNumber(scGain), false, null, 'supercoinText');
+        }
+
+        if (getHypercoinBool) {
+            console.log('hyper')
+            const hcGain = 1
+            player.hypercoin.currency += hcGain;
+            player.hypercoin.total_currency += hcGain;
+            spawnFloatingText(e, "+" + formatNumber(hcGain), false, null, 'hypercoinText');
         }
     }
 }

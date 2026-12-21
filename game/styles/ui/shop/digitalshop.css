@@ -1,1 +1,32 @@
+.shopButton.digitalcoin {
+  color: var(--digitalcoin);
+  border-color: var(--digitalcoin);
+  &:disabled {
+    border-color: grey;
+  }
+}
+
+#digitalBuyableU1 {
+  background-image: url('/game/assets/images/icons/shop/digital/novicekit.png')
+}
+
+#digitalBuyableU2 {
+  background-image: url('/game/assets/images/icons/shop/digital/prestigekit.png')
+}
+
+#digitalBuyableU3 {
+  background-image: url('/game/assets/images/icons/shop/digital/advancedkit.png')
+}
+
+#digitalBuyableU4 {
+  background-image: url('/game/assets/images/icons/shop/digital/fightkit.png')
+}
+
+#digitalBuyableU5 {
+  background-image: url('/game/assets/images/icons/shop/digital/challengekit.png')
+}
+
+#digitalBuyableU6 {
+  background-image: url('/game/assets/images/icons/shop/digital/programmerkit.png')
+}
 

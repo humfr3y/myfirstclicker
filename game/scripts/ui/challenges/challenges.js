@@ -3,7 +3,10 @@ const fb8 = () => FORTUNE_BOOSTS[8].effect();
 const vb7 = () => virusBoost(7);
 
 const PENALTIES = {
-    apply1: (eff) => eff.pow(0.8).mul(new Decimal(1 + COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()).pow(new Decimal("1.005").pow(player.clicks.prestige*2))),
+    apply1: (eff) => eff.pow(0.8)
+    .mul(new Decimal(1 + COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount())
+    .pow(new Decimal("1.005")
+    .pow(player.clicks.prestige * 2))),
     apply7: (eff) => COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount() < 50 ? eff.pow(1 - (COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()) / 50) : new Decimal(0),
     apply8: (eff) => eff.div(CHALLENGE.virusCoins_gen()),
     apply12: (eff) => eff.pow(0.1).mul(UTILS_EFFECTS.umultiplier.effect()).pow(UTILS_EFFECTS.upower.effect())
@@ -15,24 +18,25 @@ const CHALLENGE = {
     },
 
     checkCompletion(x) {
-        return !checkChallenge_Specific(null, [8]) || comCh(x);
+        return !checkChallenge_Specific(null, [8]) && comCh(x);
     },
     
-    getEffect(id) {
+    getEffect(id, calcFn) {
         if (!this.checkCompletion(id)) return 1;
-        return this.getBoost();
+        const boost = this.getBoost();
+        return calcFn(boost)
     },
 
-    1: { effect: () => CHALLENGE.getEffect(b => Math.pow(player.challenge.completed.length + 1, 3.5) * b) },
-    2: { effect: () => CHALLENGE.getEffect(b => 1000 * b) },
-    3: { effect: () => CHALLENGE.getEffect(b => Math.pow(1 + player.prestige.resets, 0.35) * b) },
-    4: { effect: () => CHALLENGE.getEffect(b => Math.pow(1.2, player.achievements.length) * b) },
-    5: { effect: () => CHALLENGE.getEffect(() => isChallComp(5) ? 0.9 : 1) },
-    6: { effect: () => CHALLENGE.getEffect(() => 1.1) },
-    7: { effect: () => CHALLENGE.getEffect(b => Math.log2(player.shard.currency + 2) * b) },
-    8: { effect: () => CHALLENGE.getEffect(b => (1 + player.time.real.prestige.timer) * b) },
-    9: { effect: () => CHALLENGE.getEffect(b => Math.pow(1 + player.supercoin.total_currency, 1.5) * b) },
-    10: { effect: () => CHALLENGE.getEffect(b => 1 + ((COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()) / 2) * b) },
+    1: { effect: () => CHALLENGE.getEffect(1, b => Math.pow(player.challenge.completed.length + 1, 3.5) * b) },
+    2: { effect: () => CHALLENGE.getEffect(2, b => 1000 * b) },
+    3: { effect: () => CHALLENGE.getEffect(3, b => Math.pow(1 + player.prestige.resets, 0.35) * b) },
+    4: { effect: () => CHALLENGE.getEffect(4, b => Math.pow(1.2, player.achievements.length) * b) },
+    5: { effect: () => CHALLENGE.getEffect(5, () => 0.9) },
+    6: { effect: () => CHALLENGE.getEffect(6, () => 1.1) },
+    7: { effect: () => CHALLENGE.getEffect(7, b => Math.log2(player.shard.currency + 2) * b) },
+    8: { effect: () => CHALLENGE.getEffect(8, b => (1 + player.time.real.prestige.timer) * b) },
+    9: { effect: () => CHALLENGE.getEffect(9, b => Math.pow(1 + player.supercoin.total_currency, 1.5) * b) },
+    10: { effect: () => CHALLENGE.getEffect(10, b => 1 + ((COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount()) / 2) * b) },
 
     virusCoins_gen() {
         return Math.min(Math.pow(1.1, player.time.real.prestige.timer), 1e100);

@@ -8,12 +8,12 @@ const COIN_BUYABLE_UPGRADES = new UniversalBuyablesManager('coin', [
         elementId: 'buyableU1',
         superCost: 100,
         customCostMod: function() { 
-            // Скидка 4% от ачивки 47 есть ТОЛЬКО у первого апгрейда
             return ACHS.has(47) ? 0.96 : 1; 
         },
-        effect: function(x = COIN_BUYABLE_UPGRADES.checkAmount(1) + FREE_COIN_BUYABLE_UPGRADES[1]()) {
-            let eff = x * COIN_BUYABLE_UPGRADES[2].effect();
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+        effect: function() {
+            let x = new Decimal(COIN_BUYABLE_UPGRADES.checkAmount(1)).add(FREE_COIN_BUYABLE_UPGRADES[1]());
+            let eff = x.mul(COIN_BUYABLE_UPGRADES[2].effect());
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
         effect_super: function(x = this.unl_super(), y = COIN_BUYABLE_UPGRADES.checkAmount(1)) {
@@ -28,21 +28,22 @@ const COIN_BUYABLE_UPGRADES = new UniversalBuyablesManager('coin', [
         basePrice: 100,
         elementId: 'buyableU2',
         superCost: 250,
-        effect: function(x = COIN_BUYABLE_UPGRADES.checkAmount(2) + FREE_COIN_BUYABLE_UPGRADES[2]()) {
-            let eff = 1 + x / 10 * COIN_SINGLE_UPGRADES[14].effect();
-            if (ACHS.has(16)) eff *= 1.1;
-            eff *= this.effect_super();
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+        effect: function(x = new Decimal(COIN_BUYABLE_UPGRADES.checkAmount(2)).add(FREE_COIN_BUYABLE_UPGRADES[2]())) {
+            let eff = new Decimal(x).div(10).mul(COIN_SINGLE_UPGRADES[14].effect()).add(1);
+            if (ACHS.has(16)) eff = eff.mul(1.1);
+            eff = eff.mul(this.effect_super());
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
-        effect2: function(x = COIN_BUYABLE_UPGRADES.checkAmount(2)) {
-            let eff = 1 + x / 10 * COIN_SINGLE_UPGRADES[14].effect();
-            if (ACHS.has(16)) eff *= 1.1;
+        effect2: function() {
+            let x = new Decimal(COIN_BUYABLE_UPGRADES.checkAmount(2));
+            let eff = x.div(10).mul(COIN_SINGLE_UPGRADES[14].effect()).add(1);
+            if (ACHS.has(16)) eff = eff.mul(1.1);
             return eff;
         },
         effect_super: function(x = this.unl_super(), y = this.effect2()) {
-            if (x == 0) return 1;
-            return 1 + Math.log10(y + 1);
+            if (x == 0) return new Decimal(1);
+            return new Decimal(1 + new Decimal(y).add(1).log10());
         }
     },
     {
@@ -52,9 +53,10 @@ const COIN_BUYABLE_UPGRADES = new UniversalBuyablesManager('coin', [
         basePrice: 500,
         elementId: 'buyableU3',
         superCost: 500,
-        effect: function(x = COIN_BUYABLE_UPGRADES.checkAmount(3)) {
-            let eff = Math.pow(2, x);
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+        effect: function() {
+            let x = COIN_BUYABLE_UPGRADES.checkAmount(3);
+            let eff = Decimal.pow(2, x);
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
         effect_super: function(x = this.unl_super(), y = COIN_BUYABLE_UPGRADES.checkAmount(3)) {
@@ -69,16 +71,18 @@ const COIN_BUYABLE_UPGRADES = new UniversalBuyablesManager('coin', [
         basePrice: 1000,
         elementId: 'buyableU4',
         superCost: 750,
-        effect: function(x = COIN_BUYABLE_UPGRADES.checkAmount(4) + FREE_COIN_BUYABLE_UPGRADES[4]()) {
-            let base = PRESTIGE_SINGLE_UPGRADES.checkAmount(22) ? 1.075 : 1.05, eff = Math.pow(base, x);
-            eff *= COIN_SINGLE_UPGRADES[15].effect();
-            eff *= this.effect_super();
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+        effect: function() {
+            let x = new Decimal(COIN_BUYABLE_UPGRADES.checkAmount(4)).add(FREE_COIN_BUYABLE_UPGRADES[4]());
+            let base = PRESTIGE_SINGLE_UPGRADES.checkAmount(22) ? 1.075 : 1.05;
+            let eff = Decimal.pow(base, x);
+            eff = eff.mul(COIN_SINGLE_UPGRADES[15].effect());
+            eff = eff.mul(this.effect_super());
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
         effect_super: function(x = this.unl_super()) {
-            if (x == 0) return 1;
-            return Math.pow(1.2, player.umultipliers);
+            if (x == 0) return new Decimal(1);
+            return Decimal.pow(1.2, player.umultipliers);
         }
     },
     {
@@ -88,46 +92,44 @@ const COIN_BUYABLE_UPGRADES = new UniversalBuyablesManager('coin', [
         basePrice: 10000,
         elementId: 'buyableU5',
         superCost: 1000,
-        effect: function(x = COIN_BUYABLE_UPGRADES.checkAmount(5)) {
-            let eff = x;
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+        effect: function() {
+            let x = COIN_BUYABLE_UPGRADES.checkAmount(5);
+            let eff = new Decimal(x);
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
         effect_super: function(x = this.unl_super()) {
-            if (x == 0) return 1;
-            return Math.pow(this.effect(), 2);
+            if (x == 0) return new Decimal(1);
+            return Decimal.pow(this.effect(), 2);
         }
     }
-])
+]);
+
 //COIN_SINGLE_UPGRADES
 const COIN_SINGLE_UPGRADES = new UniversalSinglesManager('coin', 'singleUpgrades', [
     {
         id: 11, super_id: 21, elementId: 'singleU1', basePrice: 100000, cost_super: 1500,
         effect: function(x = this.unl()) {
-            if (x == 0) return 1;
-
-            let safeTotal = Math.min(player.coin.this_reflash_currency || 0, 1e308);
-            let eff = 1 + (Math.log10(safeTotal + 10));
-            
-            eff *= this.effect_super();
-            eff = Math.pow(eff, COIN_SINGLE_UPGRADES[24].effect());
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+            if (x == 0) return new Decimal(1);
+            let eff = new Decimal(1 + new Decimal(player.coin.this_reflash_currency || 0).add(10).log10());
+            eff = eff.mul(this.effect_super());
+            eff = eff.pow(COIN_SINGLE_UPGRADES[24].effect());
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
         effect_super: function(x = this.unl_super() && this.unl()) {
-            if (x == 0) return 1;
-            let safeCurrency = Math.min(player.coin.currency || 0, 1e308);
-            return 1 + (Math.log10(safeCurrency + 10));
+            if (x == 0) return new Decimal(1);
+            return new Decimal(1 + new Decimal(player.coin.currency || 0).add(10).log10());
         }
     },
     {
         id: 12, super_id: 22, elementId: 'singleU2', basePrice: 3e6, cost_super: 2000,
         base: function() { return ACHS.has(19) ? 1.135 : 1.125; },
         effect: function(x = this.unl()) {
-            if (x == 0) return 1;
-            let eff = Math.log1p(Math.pow(Math.pow(player.clicks.simulated, 2.8), this.base()));
-            eff *= this.effect_super();
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+            if (x == 0) return new Decimal(1);
+            let eff = new Decimal(Math.log1p(Math.pow(Math.pow(player.clicks.simulated, 2.8), this.base())));
+            eff = eff.mul(this.effect_super());
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
         effect_super: function(x = this.unl_super() && this.unl()) {
@@ -148,41 +150,41 @@ const COIN_SINGLE_UPGRADES = new UniversalSinglesManager('coin', 'singleUpgrades
     {
         id: 14, super_id: 24, elementId: 'singleU4', basePrice: 2.5e7, cost_super: 3000,
         effect: function(x = this.unl()) {
-            if (x == 0) return 1;
-            let eff = 1 + Math.pow(Math.log10(COIN_BUYABLE_UPGRADES.checkAmount(1) + 10), 2);
-            eff *= this.effect_super();
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+            if (x == 0) return new Decimal(1);
+            let eff = new Decimal(1 + Math.pow(Math.log10(COIN_BUYABLE_UPGRADES.checkAmount(1) + 10), 2));
+            eff = eff.mul(this.effect_super());
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
         effect_super: function(x = this.unl_super() && this.unl()) {
             if (x == 0) return 1;
-            return 1 + Math.pow((Math.log10(COIN_BUYABLE_UPGRADES.checkAmount(2) + 10)), 2.15);
+            return 1 + Math.pow(Math.log10(COIN_BUYABLE_UPGRADES.checkAmount(2) + 10), 2.15);
         }
     },
     {
         id: 15, super_id: 25, elementId: 'singleU5', basePrice: 6.5e8, cost_super: 4000,
         effect: function(x = this.unl()) {
-            if (x == 0) return 1;
-            let eff = Math.pow(Math.log10(COIN_BUYABLE_UPGRADES.checkAmount(4) + 10), 2);
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+            if (x == 0) return new Decimal(1);
+            let eff = new Decimal(Math.pow(Math.log10(COIN_BUYABLE_UPGRADES.checkAmount(4) + 10), 2));
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
         effect_super: function(x = this.unl_super() && this.unl()) {
-            if (x == 0) return 0;
-            return this.effect() * 33; 
+            if (x == 0) return new Decimal(0);
+            return new Decimal(this.effect()).mul(33);
         }
     },
     {
         id: 21, super_id: 31, elementId: 'singleU6', basePrice: 5e9, cost_super: 5000,
         effect: function(x = this.unl()) {
-            if (x == 0) return 1;
-            let eff = new Decimal((GAIN_COIN_CLICK.effect().add(10)).log10()).mul(1.09);
+            if (x == 0) return new Decimal(1);
+            let eff = new Decimal(new Decimal(GAIN_COIN_CLICK.effect()).add(10).log10()).mul(1.09);
             eff = eff.mul(this.effect_super());
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
         effect_super: function(x = this.unl_super() && this.unl()) {
-            if (x == 0) return 1;
+            if (x == 0) return new Decimal(1);
             return new Decimal(CRITICAL_MULTIPLIER.effect());
         }
     },
@@ -190,22 +192,27 @@ const COIN_SINGLE_UPGRADES = new UniversalSinglesManager('coin', 'singleUpgrades
         id: 22, super_id: 32, elementId: 'singleU7', basePrice: 5e10, cost_super: 7500,
         softcap_start: function() { return this.unl_super() ? this.effect_super() : 100; },
         effect: function(x = this.unl()) {
-            if (x == 0) return 1;
-            let eff = Math.pow(COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount() + 1, 0.85);
-            if (ACHS.has(17)) eff *= 1 + (0.2 * player.time.game.total.timer / 86400);
-            eff *= PRESTIGE_SINGLE_UPGRADES[21].effect();
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
-            return !PRESTIGE_SINGLE_UPGRADES.checkAmount(23) || checkChallenge_Specific(null, [8]) ? Math.min(eff, 100) : softCap(eff, this.softcap_start(), 0.5);
+            if (x == 0) return new Decimal(1);
+            let eff = new Decimal(COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount() + 1).div(50);
+            let power = PRESTIGE_SINGLE_UPGRADES[23].effect()
+            eff = eff.mul(this.effect_super());
+            eff = eff.pow(power)
+            if (ACHS.has(17)) eff = eff.mul(1 + (0.2 * player.time.game.total.timer / 86400));
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
+            return eff
         },
-        effect_super: function(x = this.unl_super() && this.unl()) { return x == 0 ? 1 : 1000000; }
+        effect_super: function(x = this.unl_super() && this.unl()) { 
+            if (x == 0) return 1;
+            return 1 + Math.pow(totalUtilsAmount(), 2)
+        }
     },
     {
         id: 23, super_id: 33, elementId: 'singleU8', basePrice: 7e11, cost_super: 10000,
         effect: function(x = this.unl()) {
-            if (x == 0) return 1;
-            let eff = Math.pow(player.achievements.length * 50, 0.4);
-            eff = Math.pow(eff, this.effect_super());
-            if (checkChallenge_Specific(null, [5])) eff = Math.pow(eff, 0.1);
+            if (x == 0) return new Decimal(1);
+            let eff = Decimal.pow(player.achievements.length * 50, 0.4);
+            eff = eff.pow(this.effect_super());
+            if (checkChallenge_Specific(null, [5])) eff = eff.pow(0.1);
             return eff;
         },
         effect_super: function(x = this.unl_super() && this.unl()) {
@@ -234,17 +241,17 @@ const COIN_SINGLE_UPGRADES = new UniversalSinglesManager('coin', 'singleUpgrades
         },
         effect_super: function(x = this.unl_super() && this.unl()) { return x == 0 ? 1 : 1; }
     }
-])
+]);
 
 const FREE_COIN_BUYABLE_UPGRADES = {
     1() {
-        let effect = CHALLENGE[4].effect()
+        let effect = comCh(4) ? CHALLENGE[4].effect() : 0
         effect += COIN_BUYABLE_UPGRADES[1].effect_super();
         effect += MINERALS[2].effect3();
         return checkChallenge_Specific(null, [8]) ? 0 : effect * MINERALS[4].effect2()
     },
     2() {
-        let effect = PRESTIGE_CHALLENGE[4].effect()
+        let effect = comPch(4) ? PRESTIGE_CHALLENGE[4].effect() : 0
         return checkChallenge_Specific(null, [8]) ? 0 : effect * MINERALS[4].effect2()
     },
     4() {
@@ -279,7 +286,8 @@ const FREE_COIN_BUYABLE_UPGRADES = {
 const UPGRADE_REGISTRY = {
     coinBuyable:   { manager: () => COIN_BUYABLE_UPGRADES,             maxKey: 'buy_max_activate',                 supportsSuper: true     },
     coinSingle:    { manager: () => COIN_SINGLE_UPGRADES,                                                          supportsSuper: true     },
-    shop:          { manager: () => SHOP_BUYABLE_UPGRADES,             alwaysMax: true                                                     },
+    shop:          { manager: () => SHOP_BUYABLE_UPGRADES,             alwaysMax: true,                             supportsHypercharge: true },
+    digital:       { manager: () => DIGITAL_BUYABLE_UPGRADES                                                                                },
     shard:         { manager: () => SHARD_BUYABLE_UPGRADES,            maxKey: 'shard_buy_max_activate'                                    },
     breakPrestige: { manager: () => BREAKPRESTIGE_BUYABLE_UPGRADES,   maxKey: 'breakprestige_buy_max_activate'                            },
     balance:       { manager: () => BALANCE_BUYABLE_UPGRADES,          maxKey: 'balance_buy_max_activate'                                  }
@@ -297,7 +305,10 @@ function buyUpgrade(category, x) {
     const manager = config.manager();
 
     // 1. Если включена супер-модернизация и менеджер её поддерживает
-    if (config.supportsSuper && player.settings.modernization_activated && typeof manager.buy_super === 'function') {
+    if (config.supportsHypercharge && player.settings.hypercharge_activated && typeof manager.buy_hypercharge === 'function') {
+        manager.buy_hypercharge(x);
+    }
+    else if (config.supportsSuper && player.settings.modernization_activated && typeof manager.buy_super === 'function') {
         manager.buy_super(x);
     } 
     // 2. Если включен режим «Купить макс» для этой вкладки или это магазин
@@ -310,13 +321,15 @@ function buyUpgrade(category, x) {
     }
 }
 
-// Короткие обертки для обратной совместимости с твоим кодом
-// const buyUpgrade            = (x) => buyUpgradeUniversal('coinBuyable', x);
-// const buySingleUpgrade      = (x) => buyUpgradeUniversal('coinSingle', x);
-// const buyShopUpgrade        = (x) => buyUpgradeUniversal('shop', x);
-// const buyShardUpgrade       = (x) => buyUpgradeUniversal('shard', x);
-// const buyBreakPrestigeUpgrade = (x) => buyUpgradeUniversal('breakPrestige', x);
-// const buyBalanceUpgrade     = (x) => buyUpgradeUniversal('balance', x);
+function maxBuyCoinUpgradesAll() {
+    for (let i = 1; i <= 2; i++) {
+        for (let j = 1; j <= 5; j++) {
+            let id = i * 10 + j;
+            COIN_SINGLE_UPGRADES.buy(id);
+        }
+    }
+    COIN_BUYABLE_UPGRADES.buyMax(true)
+}
 
 let modernizeBlink = '';
 

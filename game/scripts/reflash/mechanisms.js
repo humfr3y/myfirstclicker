@@ -105,7 +105,7 @@ const AUTOMECHANISMS = {
         consumation: 4, 
         rom_req: 0,
         activated() { return document.getElementsByClassName('automechanismCheckbox')[this.id-1].checked },
-        finished_work() { return player.prestige.currency < FORTUNE_CONVERT_COST.crystal() && player.coin.currency < FORTUNE_CONVERT_COST.coin()},
+        finished_work() { return player.prestige.currency.lt(FORTUNE_CONVERT_COST.crystal()) && player.coin.currency.lt(FORTUNE_CONVERT_COST.coin())},
         work() { 
             if (this.finished_work()) return 0;
             convertToFortuneTokens('coin')
@@ -117,12 +117,12 @@ const AUTOMECHANISMS = {
         consumation: 2, 
         rom_req: 0,
         activated() { return document.getElementsByClassName('automechanismCheckbox')[this.id-1].checked },
-        finished_work() { return SUPERCRYSTAL_UPGRADES.checkAmount.length == 9 },
+        finished_work() { return SUPERCRYSTAL_UPGRADES.totalAmount() == 9 },
         work() { 
             if (this.finished_work()) return 0;
             let ids = [11,12,13,21,22,23,31,32,33]
             ids.forEach(id => {
-                SUPERCRYSTAL_UPGRADESbuy(id)
+                SUPERCRYSTAL_UPGRADES.buy(id)
             })
         }
     },
@@ -131,7 +131,7 @@ const AUTOMECHANISMS = {
         consumation: 4, 
         rom_req: 0,
         activated() { return document.getElementsByClassName('automechanismCheckbox')[this.id-1].checked },
-        finished_work() { return player.prestige.currency < RUNES.cost() },
+        finished_work() { return player.prestige.currency.lt(RUNES.cost()) },
         work() { 
             if (this.finished_work()) return 0;
             generateRune(999)
@@ -244,13 +244,13 @@ const AUTOMECHANISMS = {
             return document.getElementsByClassName('automechanismCheckbox')[this.id-1].checked;
         },
         after_work() { 
-            stopSuperCrystalGen();
+            SUPERCRYSTAL_BAR.stop();
         },
         finished_work() { 
             return false; 
         },
         work() { 
-            startSuperCrystalGen(); 
+            SUPERCRYSTAL_BAR.start(); 
         }
     },
     11: { //auto balance upgs
@@ -378,7 +378,7 @@ const AUTOMECHANISMS = {
         consumation: 8, 
         rom_req: 3,
         activated() { return document.getElementsByClassName('automechanismCheckbox')[this.id-1].checked },
-        finished_work(x = player.shop.items.amount, y = SHOP_ITEMS_limit()) { 
+        finished_work(x = player.shop.items.amount, y = SHOP_ITEMS.items_limit()) { 
             let buy_array = this.current_preset().amount_to_buy
             let order_array = this.current_preset().order, completed_array = []
             order_array.forEach(item => {
@@ -393,7 +393,7 @@ const AUTOMECHANISMS = {
 
             let order_array = this.current_preset().order, completed_array = []
             order_array.forEach(item => {
-                if (SHOP_ITEMS_limit()) return 0
+                if (SHOP_ITEMS.items_limit()) return 0
                 for (let j = player.shop.items.amount[item]; j < buy_array[item]; j++) {
                     SHOP_ITEMS.buy(item)
                 }
@@ -436,7 +436,7 @@ const AUTOMECHANISMS = {
 
             cost = 1e200 * Math.pow(1e10, y)
             //buy plus coins
-            if (x >= cost && y != 8) {
+            if (x.gte(cost) && y != 8) {
                 player.prestige.challenge.completed.push(y+1)
                 updateTimeObject(player.prestige.challenge.time[y+1], 0.05)
             }
@@ -445,148 +445,5 @@ const AUTOMECHANISMS = {
     },
 };
 
-document.querySelectorAll('.automechanismCheckbox').forEach((checkbox, index) => {
-    checkbox.addEventListener('change', function() {
-        let clickedIndex = index+1; 
-        AUTOMECHANISMS.run(clickedIndex);
-    });
-});
-
-const mech = player.automation.mechanism_conditions;
-
-function bindBlur(id, handler) {
-    const el = document.getElementById(id);
-    if (el) {
-        el.addEventListener("blur", () => handler(parseFloat(el.value) || 0));
-    }
-}
-
-bindBlur('autoBPCInput', val => {
-    mech[12].presets[mech[12].preset][0] = val;
-});
-bindBlur('autoBMCInput', val => {
-    mech[12].presets[mech[12].preset][1] = val;
-});
-
-bindBlur('autoFortuneBoostsInput', val => {
-    mech[13].tokens = val;
-});
-
-const prestigeCounters = [
-    { id: 'autoBCPrestigesInput', mechId: 12 },
-    { id: 'autoMineralsPrestigesInput', mechId: 14 },
-    { id: 'autoItemsPrestigesInput', mechId: 15 }
-];
-
-prestigeCounters.forEach(({ id, mechId }) => {
-    bindBlur(id, val => {
-        mech[mechId].change_preset_per_x_prestiges = val;
-        mech[mechId].cppxp_diff = val;
-    });
-});
-
-for (let i = 1; i <= 4; i++) {
-    bindBlur(`mineralInput${i}`, val => {
-        mech[14].presets[mech[14].preset].amount_to_buy[i] = val;
-    });
-}
-
-for (let i = 1; i <= 6; i++) {
-    bindBlur(`itemInput${i}`, val => {
-        mech[15].presets[mech[15].preset].amount_to_buy[i] = val;
-    });
-}
-
-const respecCheckbox = document.getElementById('respecItemsCheckbox');
-if (respecCheckbox) {
-    respecCheckbox.addEventListener('change', function() {
-        mech[15].respec_after_changing_preset = this.checked;
-    });
-}
-
-const sortableConfig = {
-    group: 'mineralsGroup',
-    animation: 150,
-    // ВАЖНО для мобилок: даем задержку в 100мс и порог смещения, 
-    // чтобы браузер отличал скролл страницы от перетаскивания элемента
-    delay: 100, 
-    delayOnTouchOnly: true,
-    touchStartThreshold: 5,
-    onEnd: function (evt) {
-        updateMineralOrderArray();
-    }
-};
-
-// Применяем к обоим контейнерам
-new Sortable(document.getElementById('orderContainer'), sortableConfig);
-new Sortable(document.getElementById('poolContainer'), sortableConfig);
-
-new Sortable(document.getElementById('itemOrderContainer'), sortableConfig);
-new Sortable(document.getElementById('itemPoolContainer'), sortableConfig);
-
-function updateMineralOrderArray() {
-    const orderContainer = document.getElementById('orderContainer');
-    const items = orderContainer.querySelectorAll('.mineral-item');
-    
-    // Превращаем элементы в массив чисел по их data-id
-    const mineralOrderArray = Array.from(items).map(item => {
-        return parseInt(item.getAttribute('data-id'));
-    });
-
-    let preset = player.automation.mechanism_conditions[14].preset
-    player.automation.mechanism_conditions[14].presets[preset].order = mineralOrderArray 
-}
-function updateItemOrderArray() {
-    const orderContainer = document.getElementById('itemOrderContainer');
-    const items = orderContainer.querySelectorAll('.item-item');
-    
-    // Превращаем элементы в массив чисел по их data-id
-    const itemOrderArray = Array.from(items).map(item => {
-        return parseInt(item.getAttribute('data-item-id'));
-    });
-
-    let preset = player.automation.mechanism_conditions[15].preset
-    player.automation.mechanism_conditions[15].presets[preset].order = itemOrderArray 
-}
-
-function initDoubleTapTransfer() {
-    const orderContainer = document.getElementById('orderContainer');
-    const poolContainer = document.getElementById('poolContainer');
-    const orderContainer2 = document.getElementById('itemOrderContainer');
-    const poolContainer2 = document.getElementById('itemPoolContainer');
-
-    document.addEventListener('dblclick', (e) => {
-        const item = e.target.closest('.mineral-item');
-        if (!item) return;
-
-        const currentParent = item.parentElement;
-
-        if (currentParent === poolContainer) {
-            orderContainer.appendChild(item);
-        } else if (currentParent === orderContainer) {
-            poolContainer.appendChild(item);
-        }
-
-        if (typeof updateMineralOrderArray === 'function') {
-            updateMineralOrderArray();
-        }
-    });
-    document.addEventListener('dblclick', (e) => {
-        const item = e.target.closest('.item-item');
-        if (!item) return;
-
-        const currentParent = item.parentElement;
-
-        if (currentParent === poolContainer2) {
-            orderContainer2.appendChild(item);
-        } else if (currentParent === orderContainer2) {
-            poolContainer2.appendChild(item);
-        }
-
-        if (typeof updateItemOrderArray === 'function') {
-            updateItemOrderArray();
-        }
-    });
-}
 
 

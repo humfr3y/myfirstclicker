@@ -2,7 +2,7 @@
                                 -= BUTTONS =-
 \ =========================================================================== */
 
-button, label {
+button:where(:not(.remembranceVersion *)), label {
   border: solid 1px white;
   color: white;
   background-color: black;
@@ -26,7 +26,11 @@ button, label {
     height: 40px;
     width: 80px;
   }
-  &.sub /* subButton */ {
+  &.bigButton {
+    height: 40px;
+    width: 130px;
+  }
+  &.subtab /* subButton */ {
     height: 32px;
     opacity: 0.85;
     padding: 5px
@@ -34,6 +38,7 @@ button, label {
   &.tab { /* #supershopButtons button */
     height: 38px;
     border-radius: 3px;
+    padding: 7px
   }
   &.micro /* narrowHeight text averageThin .useButton #submitBreak*/  {
     border-radius: 0;
@@ -100,6 +105,7 @@ button, label {
     width: 96px;
     height: 96px;
     aspect-ratio: 1 / 1;
+    position: relative;
     &:disabled { /* .shopButton:disabled */
       box-shadow: 0 0 0;
       cursor: not-allowed;
@@ -120,8 +126,19 @@ button, label {
   }
 }
 
-button:hover { /* маленькая квадратная кнопка (как в журнале изменений)*/
-    /* normalButton:hover .versionButton:hover*/
+label.tab {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+label.subtab {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+button:hover:not(.hypercoin, .shopButton, .hypercoin_border, .hypercharge-mode, :where(#remembranceView button)) {
     background-color: #2c2c2c;
     &.force {
       color: black;
@@ -187,6 +204,9 @@ button:hover { /* маленькая квадратная кнопка (как �
   &.medium { /* whiteText subButton narrowHeight text averageThin .ghostSettingsText #crystalCount, #bitsCount */
     font-size: calc(15px * var(--font-scale));
   }
+  &.standard {
+    font-size: calc(16px * var(--font-scale));
+  }
   &.average { /* normalButton tabButton narrowHeight text average settingButton #coinsCount, 
     #fortuneTokensCount, #fortuneTokensCount2, .currencyCount, #fortuneTokensCount3  
     #superCrystalCount #welcomeToDigitalGodб .treasuneName #treasureDescriptionDate .computerComponentName
@@ -204,8 +224,11 @@ button:hover { /* маленькая квадратная кнопка (как �
     font-size: calc(30px * var(--font-scale));
   }
   &.grey {
-    color: var(--grey-text) !important;
+    color: var(--grey-text)
   }
+  /* &.windowTitle {
+    margin-block: 10px;
+  } */
   color: white; 
 }
 
@@ -242,7 +265,7 @@ input:-webkit-autofill:active {
 }
 
 .floatingText {
-  position: absolute; 
+  position: fixed; 
   color: black;
   z-index: 9999;
   /* text-shadow: 1px 1px white, -1px -1px white, 1px -1px white, -1px 1px white; */
@@ -267,6 +290,9 @@ input:-webkit-autofill:active {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
+  }
+  &.ghostSettingsText, &#superCrystalPour {
+    position: absolute; 
   }
 }
 
@@ -350,8 +376,8 @@ input:-webkit-autofill:active {
     padding: 0 10px;
     gap: 5px;
     position: relative;
-    &.prestige {
-      border-color: var(--crystal)
+    &.prestigeChallenge {
+      border-color: var(--shard)
     }
     justify-content: flex-start;
   }
@@ -364,11 +390,11 @@ input:-webkit-autofill:active {
     background-color: black;
   }
   &.prestigeContainer {
-    border-color: var(--shard)
+    border-color: var(--shard);
+    max-height: 200px;
   }
   & input {
     max-width: 300px;
-    width: 80%;
   }
 }
 
@@ -379,7 +405,7 @@ input:-webkit-autofill:active {
   left: 50%;
   transform: translate(-50%, -50%);
   text-align: left;
-  z-index: 9989;
+  z-index: 9999;
   max-width: 750px;
   max-height: 550px;
   width: 80vw;
@@ -387,6 +413,8 @@ input:-webkit-autofill:active {
   background-color: #000000;
   border: solid 3px #ffffff;
   border-radius: 10px;
+  padding: 10px;
+  gap: 5px;
 }
 
 .backdrop /*.myPopupBackdrop, .myPopupBackdropSub, #superPopupBackdrop  */{

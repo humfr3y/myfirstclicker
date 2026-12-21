@@ -21,7 +21,7 @@ document.addEventListener("keydown", function(event) {
 
 // Выполняет сброс Престижа
 document.addEventListener("keydown", function(event) {
-    if ((event.key === "P" || event.key === "p" || event.key === "з" || event.key === "З") && player.prestige.total_currency >= 1 && !TabManager.isTabActive('consoleTab') && !TabManager.isTabActive('settingsOtherTab')) {
+    if ((event.key === "P" || event.key === "p" || event.key === "з" || event.key === "З") && player.prestige.total_currency.gte(new Decimal(1)) && !TabManager.isTabActive('consoleTab') && !TabManager.isTabActive('settingsOtherTab')) {
         PRESTIGE.doReset();
     }
 });
@@ -35,6 +35,6 @@ document.addEventListener("keydown", function(event) {
 
 document.addEventListener("keydown", function(event) {
     if ((event.key == "M" || event.key == "m" || event.key == "ь" || event.key == "Ь") && player.clicks.real >= 1000 && !TabManager.isTabActive('consoleTab') && !TabManager.isTabActive('settingsOtherTab')) {
-        maxBuyAll();
+        maxBuyCoinUpgradesAll();
     }
 });

@@ -56,8 +56,8 @@ const ACHS = {
 
     conditions: {
         11() { return GAIN_COIN_SECOND.effect() >= 1 },
-        12() { return player.coin.currency >= 1000 },
-        13() { return GAIN_COIN_CLICK.effect() >= GAIN_COIN_SECOND.effect() * 2.01 && GAIN_COIN_SECOND.effect() > 0 },
+        12() { return player.coin.currency.gte(1000) },
+        13() { return GAIN_COIN_CLICK.effect().gte((GAIN_COIN_SECOND.effect()).mul(2.01)) && GAIN_COIN_SECOND.effect().gt(0) },
         14() { return player.umultipliers >= 1 },
         15() { return player.clicks.real >= 1000 },
         16() { return COIN_BUYABLE_UPGRADES[2].effect() >= 6.66 },
@@ -67,7 +67,7 @@ const ACHS = {
         20() { return COIN_SINGLE_UPGRADES.checkAmount(25)},
 
         22() { return player.time.game.total.days >= 1 },
-        23() { return player.prestige.broken_currency >= 100 },
+        23() { return player.prestige.broken_currency.gte(100) },
         25() { return player.umultipliers >= 10 },
         26() { return SHARD_UNLOCKABLES.checkUnlockable(1) && SHARD_UNLOCKABLES.checkUnlockable(2) },
         27() { return player.time.real.fastestPrestige.timer <= 10 },
@@ -88,7 +88,7 @@ const ACHS = {
         43() { return SHARD_ACHIEVEMENTS[10].current() >= 10 && SHARD_ACHIEVEMENTS.checkUnlocked(5)},
         44() { return player.coin.superUpgrades.length == 15},
         45() { return player.supercoin.total_currency >= 10000},
-        46() { return player.challenge.activated == 8 && player.time.game.prestige.timer >= 7200},
+        46() { return checkChallenge_Specific([8]) && player.time.game.prestige.timer >= 7200},
         48() { return player.shard.currency >= 1e100},
         49() { return player.prestige.resets >= 1e8},
         50() { return totalUtilsAmount() >= 100},
@@ -102,7 +102,7 @@ const ACHS = {
         57() { return player.prestige.challenge.completed.length >= 1},
         58() { return player.challenge.time[12].timer < 10},
         59() { return player.prestige.challenge.completed.length >= 8 },
-        60() { return player.coin.currency >= 1.79e308},
+        60() { return player.coin.currency.gte(1.79e308)},
         
         63() { return ACCELERATOR[5].effect() >= 3},
         64() { return player.reflash.currency >= 8 },
@@ -117,6 +117,10 @@ const ACHS = {
         74() { return player.prestige.challenge.time[1].timer <= 0.05 && player.prestige.challenge.time[2].timer <= 0.05 && player.prestige.challenge.time[3].timer <= 0.05 && player.prestige.challenge.time[4].timer <= 0.05 && player.prestige.challenge.time[5].timer <= 0.05 && player.prestige.challenge.time[6].timer <= 0.05 && player.prestige.challenge.time[7].timer <= 0.05 && player.prestige.challenge.time[8].timer <= 0.05 },
         75() { return player.time.real.fastestReflash.timer <= 300 },
         76() { return player.supercrystal.total_currency >= 100 },
+        77() { return player.reflash.computer[3] >= 3 },
+        78() { return player.reflash.console.activation.break_infinity },
+        79() { return GAIN_SUPERCOIN.chance() >= 100 },
+        80() { return Object.values(player.shop.hypercharges || {}).reduce((sum, val) => sum + (Number(val) || 0), 0); },
     },
 
     // --- УНИВЕРСАЛЬНАЯ ФУНКЦИЯ ДЛЯ ЭФФЕКТОВ АЧИВОК ---
@@ -130,7 +134,8 @@ const ACHS = {
         if (COIN_SINGLE_UPGRADES.checkAmount(25)) eff = Math.pow(eff, COIN_SINGLE_UPGRADES[25].effect());
         if (BREAKPRESTIGE_SINGLE_UPGRADES.checkAmount(22)) eff *= BREAKPRESTIGE_SINGLE_UPGRADES[22].effect();
         if (player.shard.achievements[5]) eff *= SHARD_ACHIEVEMENTS[5].effect();
-        if (player.prestige.challenge.activated == 8) eff = Math.pow(eff, 0.1);
+        eff = Math.pow(eff, ALGORITHM_TREE.effect(131))
+        if (checkChallenge_Specific(null, [8])) eff = Math.pow(eff, 0.1);
         
         return eff;
     },
@@ -146,6 +151,14 @@ const ACHS = {
         shard() {
             if (!player.coin.superUpgrades.includes(35)) return 1;
             return ACHS.getBoost(0.05, 0.6, 0.075, 1);
+        },
+        prestige() {
+            if (!ALGORITHM_TREE.effect(132)) return 1;
+            return ACHS.getBoost(0.0175, 0.25, 0.0175, 0.35);
+        },
+        neutral() {
+            if (!ALGORITHM_TREE.effect(132)) return 1;
+            return ACHS.getBoost(0.01, 0.15, 0.005, 0.15);
         }
     },
 };

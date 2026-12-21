@@ -32,8 +32,12 @@
   --tab-active-bg: var(--reflash);
 }
 
+.radio-tabs-container label.event {
+  --tab-active-bg: var(--event);
+}
+
 /* 2. Общее правило для чекнутого радио */
-.radio-tabs-container input[type="radio"]:checked + label {
+.radio-tabs-container input[type="radio"]:checked + label:not(.hypercoin) {
   background-color: var(--tab-active-bg);
   color: black !important;
 }
@@ -56,55 +60,6 @@
 .button-wrapper {
     position: relative;
     display: inline-block;
-}
-
-/* Specific active styles for special-colored tab buttons */
-.tabButton.prestigeButton.active,
-.tabButton.prestigeButton[aria-selected="true"] {
-  /* make the aqua color the background and use dark text */
-  background-color: var(--crystal) !important;
-  color: black !important;
-  border-color: var(--crystal) !important;
-}
-.tabButton.prestigeButton.active:hover,
-.tabButton.prestigeButton[aria-selected="true"]:hover {
-  background-color: var(--crystal) !important;
-}
-
-.tabButton.fortuneButton2.active,
-.tabButton.fortuneButton2[aria-selected="true"] {
-  /* use a stronger pink for fortune active */
-  background-color: var(--fortune) !important;
-  color: black !important;
-  border-color: var(--fortune) !important;
-}
-.tabButton.fortuneButton2.active:hover,
-.tabButton.fortuneButton2[aria-selected="true"]:hover {
-  background-color: rgba(255, 105, 180, 0.9) !important;
-}
-
-.tabButton#eventSelect.active,
-.tabButton#eventSelect[aria-selected="true"] {
-  /* use a stronger pink for fortune active */
-  background-color: red;
-  color: black;
-  border-color: red;
-}
-.tabButton#eventSelect.active:hover,
-.tabButton#eventSelect[aria-selected="true"]:hover {
-  background-color: rgba(255, 0, 0, 0.9);
-}
-
-.tabButton.reflashButton.active,
-.tabButton.reflashButton[aria-selected="true"] {
-  background-color: var(--reflash) !important;
-  color: black !important;
-  border-color: var(--reflash) !important;
-}
-
-.tabButton.reflashButton.active:hover,
-.tabButton.reflashButton[aria-selected="true"]:hover {
-  background-color: var(--reflash) !important;
 }
 
 /* =========================================================================== \
@@ -210,20 +165,18 @@
   gap: 5px;
 }
 
-#topValues {
-    max-height: 150px;
-    height: 25vw;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    display: flex;
-    .currencySection { 
-        width: 33%;
-        text-align: center;
-        display:flex;
-        flex-direction: column;
-        gap: 20px;
-        margin-top: 10px;
-    }
+.tab, .subtab {
+  &:not(.force, .hypercoin):hover {
+    background-color: rgba(254, 255, 255, 0.144);
+  }
+}
+
+.event {
+  color: var(--event);
+  border-color:var(--event);
+  &:not(.force):hover { /* .prestigeButton:hover  */
+    background-color: rgba(255, 0, 0, 0.144);
+  }
 }
 
 .prestige { /* #doPrestige .prestigeButton */
@@ -262,6 +215,7 @@
   display: flex;
   align-items: center;
   text-align: center;
+  height: 90px;
   &.base {
     width: 100%;
     background-color: gray;
@@ -286,6 +240,10 @@
     pointer-events: none;
     cursor: default;
     color: black;
+    transform: translateX(-50%);
+    white-space: normal;
+    line-height: 1.2;
+    word-break: break-word;
   }
 }
 
@@ -377,6 +335,19 @@
   padding: 0 10px;
 }
 
+.skipDialogueBtn {
+  position: absolute;
+  right: 12px;
+  cursor: pointer;
+  z-index: 2;
+  background-color: transparent;
+  border: none;
+  font-size: 30px;
+  &:hover{
+    background-color: transparent !important;
+  }
+}
+
 #temporaryBonuses {
   display: flex;
   flex-direction: column;
@@ -423,4 +394,10 @@
   align-content: center;
   flex-direction: column;
   gap: 20px;
+}
+
+.invisibleKochBratan {
+  background-color: transparent;
+  width: 100%;
+  height: 205px;
 }
