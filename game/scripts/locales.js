@@ -5,14 +5,16 @@ async function initLocalization() {
         await import('../../node_modules/i18next/i18next.min.js');
     }
 
-    const [resEn, resRu] = await Promise.all([
+    const [resEn, resRu, resZh] = await Promise.all([
         fetch('./locales/en.json'),
-        fetch('./locales/ru.json')
+        fetch('./locales/ru.json'),
+        fetch('./locales/zh.json')
     ]);
 
-    const [translationsEnData, translationsRuData] = await Promise.all([
+    const [translationsEnData, translationsRuData, translationsZhData] = await Promise.all([
         resEn.json(),
-        resRu.json()
+        resRu.json(),
+        resZh.json()
     ]);
 
     // Если язык ещё не задан в сохранении — определяем по браузеру
@@ -22,7 +24,8 @@ async function initLocalization() {
             : [navigator.language || navigator.userLanguage || 'en'];
 
         const hasRussian = langs.some(lang => lang.toLowerCase().startsWith('ru'));
-        player.settings.currentLanguage = hasRussian ? 'ru' : 'en';
+        const hasChinese = langs.some(lang => lang.toLowerCase().startsWith('zh'));
+        player.settings.currentLanguage = hasChinese ? 'zh' : hasRussian ? 'ru' : 'en';
     }
 
     await i18next.init({
@@ -30,7 +33,8 @@ async function initLocalization() {
         fallbackLng: 'en',
         resources: {
             en: { translation: translationsEnData },
-            ru: { translation: translationsRuData }
+            ru: { translation: translationsRuData },
+            zh: { translation: translationsZhData }
         },
         interpolation: { escapeValue: false }
     });
@@ -1585,8 +1589,12 @@ function getGlobalNumbers() {
     };
 }
 
+// Языки в порядке переключения кнопкой (en -> ru -> zh -> en)
+const availableLanguages = ['en', 'ru', 'zh'];
+
 document.getElementById('changingLanguage').addEventListener('click', () => {
-    const nextLang = i18next.language === 'ru' ? 'en' : 'ru';
+    const currentIndex = availableLanguages.indexOf(i18next.language);
+    const nextLang = availableLanguages[(currentIndex + 1) % availableLanguages.length];
     player.settings.currentLanguage = nextLang;
     
     i18next.changeLanguage(nextLang, () => {

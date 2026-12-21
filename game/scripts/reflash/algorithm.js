@@ -238,14 +238,16 @@ function renamePresets() {
  * @param {Number} number - Порядковый номер пресета.
  */
 function presetRename(number) {
-    let promptMsg = player.settings.currentLanguage === 'ru' 
-        ? "Введите новое название набора (максимум 8 символов):" 
-        : "Enter a new name for the preset (max 8 characters):";
-    
+    let promptMsg = player.settings.currentLanguage === 'ru'
+        ? "Введите новое название набора (максимум 8 символов):"
+        : player.settings.currentLanguage === 'zh'
+            ? "输入新预设名称（最多 8 个字符）："
+            : "Enter a new name for the preset (max 8 characters):";
+
     let newName = prompt(promptMsg, player.reflash.presets[number].name);
-    if (newName === null) return; 
+    if (newName === null) return;
     if (newName.length > 8) {
-        alert(player.settings.currentLanguage === 'ru' ? "Слишком длинное название!" : "Name is too long!");
+        alert(player.settings.currentLanguage === 'ru' ? "Слишком длинное название!" : player.settings.currentLanguage === 'zh' ? "名称过长！" : "Name is too long!");
         return; 
     }
     player.reflash.presets[number].name = newName || player.reflash.presets[number].name;   
@@ -268,9 +270,11 @@ function copyPreset(number) {
  * @param {Number} number - Порядковый номер пресета.
  */
 async function pastePreset(number) {
-    let alertMsg = player.settings.currentLanguage === 'ru' 
+    let alertMsg = player.settings.currentLanguage === 'ru'
         ? "Неверный формат (нужно: 11, 21, 31...)"
-        : "Wrong format (should be: 11, 21, 31...)";
+        : player.settings.currentLanguage === 'zh'
+            ? "格式错误（应为：11, 21, 31...）"
+            : "Wrong format (should be: 11, 21, 31...)";
     const paste = await navigator.clipboard.readText();
     const regex = /^(\d+)(,\s*\d+)*$/;
 
@@ -300,9 +304,11 @@ function resetPreset(number) {
  * @param {Number} number - Порядковый номер пресета.
  */
 function savePreset(number) {
-    let alertMsg = player.settings.currentLanguage === 'ru' 
+    let alertMsg = player.settings.currentLanguage === 'ru'
         ? "Неверный формат (нужно: 11, 21, 31...)"
-        : "Wrong format (should be: 11, 21, 31...)";
+        : player.settings.currentLanguage === 'zh'
+            ? "格式错误（应为：11, 21, 31...）"
+            : "Wrong format (should be: 11, 21, 31...)";
     const paste = document.getElementById('nodeOrderInput').value;
     const regex = /^(\d+)(,\s*\d+)*$/;
     if (regex.test(paste.trim())) {
@@ -346,9 +352,11 @@ async function importTree() {
     let ids = [] //то что будет куплено из буфера обмена
     let raw = ''
 
-    let alertMsg = player.settings.currentLanguage === 'ru' 
+    let alertMsg = player.settings.currentLanguage === 'ru'
         ? "Неверный формат (нужно: 11, 21, 31...)"
-        : "Wrong format (should be: 11, 21, 31...)";
+        : player.settings.currentLanguage === 'zh'
+            ? "格式错误（应为：11, 21, 31...）"
+            : "Wrong format (should be: 11, 21, 31...)";
     const paste = await navigator.clipboard.readText();
     const regex = /^(\d+)(,\s*\d+)*$/;
     if (regex.test(paste.trim())) {

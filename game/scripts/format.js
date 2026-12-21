@@ -107,7 +107,7 @@ function formatNumber(number, mode = 'number', x = 3, isReflash = false) {
     const threshold = notation === 'option2' ? 1000000 : 1000;
     if (number < threshold) return formatSmallNumber(number, mode, x);
 
-    const isEn = player.settings.currentLanguage === 'en';
+    const isEn = player.settings.currentLanguage !== 'ru';
     const index = Math.floor(Math.log10(number) / 3);
     const scaled = (number / Math.pow(10, index * 3)).toFixed(2);
 
@@ -155,7 +155,7 @@ function formatDecimal(value, mode = 'number', x = 3, isReflash = false) {
     }
 
     const notation = player.settings.notation;
-    const isEn = player.settings.currentLanguage === 'en';
+    const isEn = player.settings.currentLanguage !== 'ru';
 
     if (notation === 'option5') return dec.gt(0) ? "TRUE" : "FALSE";
     if (notation === 'option6') return "";

@@ -82,9 +82,11 @@ function editSaveName(slotNum) {
 
     let currentName = (savedObj && savedObj.saveName) ? savedObj.saveName : "";
 
-    let promptMsg = player.settings.currentLanguage === 'ru' 
-        ? "Введите новое название сохранения (оставьте пустым для сброса):" 
-        : "Enter a new name for the save (leave blank to reset):";
+    let promptMsg = player.settings.currentLanguage === 'ru'
+        ? "Введите новое название сохранения (оставьте пустым для сброса):"
+        : player.settings.currentLanguage === 'zh'
+            ? "输入新存档名称（留空以重置）："
+            : "Enter a new name for the save (leave blank to reset):";
         
     let newName = prompt(promptMsg, currentName);
     if (newName === null) return;
