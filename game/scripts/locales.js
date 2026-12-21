@@ -749,7 +749,7 @@ function loadTranslationsInfo() {
     document.getElementById('stat_clicks_crit').textContent = formatNumber(player.clicks.critical);
 
     let offText = '';
-    if (PRESTIGE_SINGLE_UPGRADES.checkAmount(34) || MILESTONES.has(16)) {
+    if ((PRESTIGE_SINGLE_UPGRADES.checkAmount(34) || MILESTONES.has(16)) && player.settings.offline) {
         let presStr = MILESTONES.has(16) ? i18next.t('offlinePrestige', {prestiges: formatNumber(GAIN_PRESTIGE_RESETS.offline(60), 'boost')}) : '';
         let crysStr = PRESTIGE_SINGLE_UPGRADES.checkAmount(34) ? i18next.t('offlineCrystal', {crystals: formatNumber(GAIN_PRESTIGE_CRYSTALS.offline(60), 'boost')}) : ''
         offText = i18next.t('offlinePrestigesStats', {prestiges: presStr, crystals: crysStr});

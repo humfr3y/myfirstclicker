@@ -172,8 +172,8 @@ function init() {
     initChangelogUI()
     initHelpUI()
 
-    initOfflineWindow();
-    offlineGain()
+    if (player.settings.offline) initOfflineWindow();
+    if (player.settings.offline) offlineGain()
 
     updateStaticTranslations()
     initCosmeticsListeners()

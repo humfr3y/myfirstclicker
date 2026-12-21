@@ -465,7 +465,7 @@ function initBadges() {
         // openWindow('welcome', false);
         toggleBadges(['badge-settings-1', 'badge-misc-1', 'badge-h2p'], !player.checked.h2p);
     }
-    else showOfflineGain()
+    else if (player.settings.offline) showOfflineGain()
 }
 
 /**
