@@ -78,7 +78,7 @@ function openWindow(name, isFlex = false, number = 0) {
       const i = number;
       const icon = document.getElementById('treasureIconBig');
       if (icon) {
-        icon.style.backgroundImage = `url("/game/assets/images/icons/treasure/event_treasure_${i}.png")`;
+        icon.style.backgroundImage = `url("./assets/images/icons/treasure/event_treasure_${i}.png")`;
       }
       document.getElementById('treasureDetailsName').textContent = i18next.t(`eventTreasure.${i}.name`);
       document.getElementById('treasureDetailsPermEffect').textContent = i18next.t(`eventTreasure.${i}.effect.permanent`);

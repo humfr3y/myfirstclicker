@@ -10,7 +10,7 @@
   width: 100vw;
   max-width: 824px;
   aspect-ratio: 2 / 1; 
-  background-image: url('/game/assets/images/ui/characters/mrsuper/MrSuper.png');
+  background-image: url('../../../assets/images/ui/characters/mrsuper/MrSuper.png');
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center bottom; 
@@ -18,7 +18,7 @@
 }
 
 .shopCharacter.active { /* #mrSuperChar when you open him */
-  background: url('/game/assets/images/ui/characters/mrsuper/');
+  background: url('../../../assets/images/ui/characters/mrsuper/MrSuperChar.png');
   position: relative;
   z-index: 10001;
 }

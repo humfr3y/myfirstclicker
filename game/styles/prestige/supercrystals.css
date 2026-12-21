@@ -20,7 +20,7 @@
 
 /* Переделать в классы */
 #superCrystalBarBase{
-  background-image: url('/game/assets/images/ui/shard/supercrystaloff.png');
+  background-image: url('../../assets/images/ui/shard/supercrystaloff.png');
   background-size: contain;
   background-repeat: no-repeat;
   align-items: center;
@@ -32,7 +32,7 @@
   font-size: calc(24px * var(--font-scale));
 }
 #superCrystalBar{
-  background-image: url('/game/assets/images/ui/shard/supercrystalon.png');
+  background-image: url('../../assets/images/ui/shard/supercrystalon.png');
   background-size: contain;
   background-repeat: no-repeat;
   height: 100%;

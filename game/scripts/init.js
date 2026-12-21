@@ -36,7 +36,7 @@ function initAchievements() {
     });
     for (let i = 11; i <= 80; i++) {
         const el = document.getElementById(`ach${i}`);
-        if (el) el.style.backgroundImage = `url("/game/assets/images/icons/achievements/ach${i}.jpg")`;
+        if (el) el.style.backgroundImage = `url("./assets/images/icons/achievements/ach${i}.jpg")`;
     }
 }
 

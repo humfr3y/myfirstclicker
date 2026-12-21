@@ -273,7 +273,7 @@ function initEventTreasures() {
                 `;
                 container.insertAdjacentHTML('beforeend', html);
                 document.getElementById(`eventTreasure${globalId}`).style.backgroundImage =
-                    `url("/game/assets/images/icons/treasure/event_treasure_${globalId}.png")`;
+                    `url("./assets/images/icons/treasure/event_treasure_${globalId}.png")`;
             }
         }
     });

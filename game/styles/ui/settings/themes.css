@@ -60,7 +60,7 @@
         }
         text-shadow: 1px 1px black, -1px -1px black, 1px -1px black, -1px 1px black;
         #game-progress-bar__fill {
-            background-image: url('/game/assets/images/icons/svg/misc/two-key-arrow-right-svgrepo-com.svg');
+            background-image: url('../../../assets/images/icons/svg/misc/two-key-arrow-right-svgrepo-com.svg');
             background-size: contain;
             background-repeat: repeat;
             background-color: black;
@@ -206,12 +206,12 @@ body.theme-option2 input[name="shopBulkGroup"]:checked + label.bulkBuySelection 
 #coinClicker {
     /* === Option 2: Pixel coin === */
     &.coin-option2 {
-        background-image: url("/game/assets/images/ui/coin/Coin2Off.png");
+        background-image: url("../../../assets/images/ui/coin/Coin2Off.png");
         filter: drop-shadow(0 0 15px var(--coin));
         image-rendering: pixelated;
 
         &:hover {
-            background-image: url("/game/assets/images/ui/coin/Coin2On.png");
+            background-image: url("../../../assets/images/ui/coin/Coin2On.png");
             filter: drop-shadow(0 0 15px var(--crystal));
         }
     }

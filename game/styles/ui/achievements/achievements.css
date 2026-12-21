@@ -1,4 +1,4 @@
-@import "/game/styles/colors.css";
+@import "../../colors.css";
 
 .achRow {
     position: relative; /* установить позицию для контейнера */

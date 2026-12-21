@@ -51,7 +51,7 @@ function unlockHyperCharge(id) {
 
     const img = element.querySelector('img');
     if (img) {
-        img.src = `/game/assets/images/icons/shop/hypercharge/rank${hyperLevel}_no_outline.png`;
+        img.src = `./assets/images/icons/shop/hypercharge/rank${hyperLevel}_no_outline.png`;
     }
 
     if (titleCont) {

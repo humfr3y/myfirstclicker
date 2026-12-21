@@ -14,7 +14,7 @@
     width: 1152px; 
     max-height: 768px;
     height: 768px;
-    background: url('/game/assets/images/ui/lore/Book\ png.png');
+    background: url('../../../assets/images/ui/lore/Book\ png.png');
     display: none;
     justify-content: center; 
     align-items: center; 
@@ -69,19 +69,19 @@
     image-rendering: pixelated;
 }
 .left-arrow  { 
-    background-image: url('/game/assets/images/ui/lore/RightArrow.png'); 
+    background-image: url('../../../assets/images/ui/lore/RightArrow.png'); 
     background-color: transparent;
     left: 30px; 
 }
 .right-arrow { 
-    background-image: url('/game/assets/images/ui/lore/LeftArrow.png'); 
+    background-image: url('../../../assets/images/ui/lore/LeftArrow.png'); 
     background-color: transparent;
     right: 30px; 
 }
 
 /* Кнопка закрытия */
 .close-btn { 
-    background-image: url('/game/assets/images/ui/lore/BackArrow.png'); 
+    background-image: url('../../../assets/images/ui/lore/BackArrow.png'); 
     background-color: transparent;
     position: absolute; 
     top: 50px; 
@@ -102,10 +102,10 @@
     background-size: cover;
 }
 
-.paper-type-1 { background-image: url('/game/assets/images/ui/lore/Piece1.png'); }
-.paper-type-2 { background-image: url('/game/assets/images/ui/lore/Piece2.png'); }
-.paper-type-3 { background-image: url('/game/assets/images/ui/lore/Piece3.png'); }
-.paper-type-4 { background-image: url('/game/assets/images/ui/lore/Piece4.png'); }
+.paper-type-1 { background-image: url('../../../assets/images/ui/lore/Piece1.png'); }
+.paper-type-2 { background-image: url('../../../assets/images/ui/lore/Piece2.png'); }
+.paper-type-3 { background-image: url('../../../assets/images/ui/lore/Piece3.png'); }
+.paper-type-4 { background-image: url('../../../assets/images/ui/lore/Piece4.png'); }
 
 .leftLoreTitle, .rightLoreTitle {
     margin-top: 80px;
@@ -115,7 +115,7 @@
 
 /* Окно развернутой бумаги */
 #paperWindow {
-    background: url('/game/assets/images/ui/lore/BigPiece1.png') no-repeat; 
+    background: url('../../../assets/images/ui/lore/BigPiece1.png') no-repeat; 
     background-size: cover; 
     color: #fff;
     text-align: center;

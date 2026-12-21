@@ -1,5 +1,5 @@
 #acceleratorSpeedometerIcon {
-  background: url('/game/assets/images/ui/misc/accelerator_speedometer.png') no-repeat center; 
+  background: url('../../assets/images/ui/misc/accelerator_speedometer.png') no-repeat center; 
   background-size: cover; 
   image-rendering: pixelated;
   height: 100px;

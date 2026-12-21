@@ -26,13 +26,13 @@
 } */
 
 #modernizeButton {
-  background-image: url('/game/assets/images/icons/shop/super/special/modernize.webp');
+  background-image: url('../../assets/images/icons/shop/super/special/modernize.webp');
 }
 
 #coinClicker { /* #coinGain */
-    background-image: url("/game/assets/images/ui/coin/CoinOff.png");
+    background-image: url("../../assets/images/ui/coin/CoinOff.png");
     &:hover {
-        background-image: url("/game/assets/images/ui/coin/CoinOn.png");
+        background-image: url("../../assets/images/ui/coin/CoinOn.png");
     }
 }
 

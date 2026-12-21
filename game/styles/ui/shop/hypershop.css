@@ -32,7 +32,7 @@ hp, .hypercharge_text {
 }
 
 #hyperChargeShop {
-    background-image: url('/game/assets/images/icons/shop/hypercharge/h_arrow2.png');
+    background-image: url('../../../assets/images/icons/shop/hypercharge/h_arrow2.png');
 }
 
 /* Базовый каркас для всех элементов с гипер-рамкой и режимами */

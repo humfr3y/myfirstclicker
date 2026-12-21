@@ -16,7 +16,7 @@
 }
 
 #mrSuperChar {
-    background: url('/game/assets/images/ui/characters/mrsuper/MrSuperChar.png') no-repeat;
+    background: url('../../../assets/images/ui/characters/mrsuper/MrSuperChar.png') no-repeat;
     background-size: contain; 
     position: relative;
     z-index: 10001;

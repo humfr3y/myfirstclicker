@@ -137,7 +137,7 @@
 .rem-upgradeButtons-lvl-3 .remembranceBuyableUpgrade:nth-child(3) { background-color: #1d9617; }
 
 .rem-clickerButton-lvl-1 .remembranceClicker {
-    background: url('/game/assets/images/notused/oldcoin6.png') center/contain no-repeat transparent;
+    background: url('../../../assets/images/notused/oldcoin6.png') center/contain no-repeat transparent;
     border: none;
     width: 180px;
     height: 180px;
@@ -293,7 +293,7 @@
 }
 
 .rem-background-lvl-1 {
-    background: url('/game/assets/images/icons/event/remembrance/0.2/BG.png') center/cover no-repeat;
+    background: url('../../../assets/images/icons/event/remembrance/0.2/BG.png') center/cover no-repeat;
     min-height: 100%;
     padding: 12px;
 }
@@ -308,7 +308,7 @@
 }
 
 .rem-clickerButton-lvl-2 .remembranceClicker, .rem-clickerButton-lvl-3 .remembranceClicker {
-    background: url('/game/assets/images/icons/event/remembrance/0.2/coin6.png') center/contain no-repeat transparent;
+    background: url('../../../assets/images/icons/event/remembrance/0.2/coin6.png') center/contain no-repeat transparent;
     border: none;
     width: 200px;
     height: 200px;
@@ -441,7 +441,7 @@
 }
 
 .rem-clickerButton-lvl-4 .remembranceClicker {
-    background: url('/game/assets/images/ui/coin/CoinOff.png') center/contain no-repeat transparent;
+    background: url('../../../assets/images/ui/coin/CoinOff.png') center/contain no-repeat transparent;
     border: none;
     width: 200px;
     height: 200px;
@@ -453,7 +453,7 @@
 }
 
 .rem-clickerButton-lvl-4 .remembranceClicker:hover {
-    background: url('/game/assets/images/ui/coin/CoinOn.png') center/contain no-repeat transparent;
+    background: url('../../../assets/images/ui/coin/CoinOn.png') center/contain no-repeat transparent;
     
 }
 

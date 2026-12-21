@@ -8,7 +8,7 @@
 }
 
 #computerLogo {
-  background-image: url('/game/assets/images/icons/computer/os/1.png');
+  background-image: url('../../assets/images/icons/computer/os/1.png');
   height: 100%;
   width: 50%;
 }

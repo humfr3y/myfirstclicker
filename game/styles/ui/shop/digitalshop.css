@@ -7,26 +7,26 @@
 }
 
 #digitalBuyableU1 {
-  background-image: url('/game/assets/images/icons/shop/digital/novicekit.png')
+  background-image: url('../../../assets/images/icons/shop/digital/novicekit.png')
 }
 
 #digitalBuyableU2 {
-  background-image: url('/game/assets/images/icons/shop/digital/prestigekit.png')
+  background-image: url('../../../assets/images/icons/shop/digital/prestigekit.png')
 }
 
 #digitalBuyableU3 {
-  background-image: url('/game/assets/images/icons/shop/digital/advancedkit.png')
+  background-image: url('../../../assets/images/icons/shop/digital/advancedkit.png')
 }
 
 #digitalBuyableU4 {
-  background-image: url('/game/assets/images/icons/shop/digital/fightkit.png')
+  background-image: url('../../../assets/images/icons/shop/digital/fightkit.png')
 }
 
 #digitalBuyableU5 {
-  background-image: url('/game/assets/images/icons/shop/digital/challengekit.png')
+  background-image: url('../../../assets/images/icons/shop/digital/challengekit.png')
 }
 
 #digitalBuyableU6 {
-  background-image: url('/game/assets/images/icons/shop/digital/programmerkit.png')
+  background-image: url('../../../assets/images/icons/shop/digital/programmerkit.png')
 }
 

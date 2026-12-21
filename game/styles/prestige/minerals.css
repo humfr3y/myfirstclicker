@@ -26,16 +26,16 @@
 }
 
 #mineral1 {
-  background-image: url('/game/assets/images/icons/minerals/opalfinished.webp');
+  background-image: url('../../assets/images/icons/minerals/opalfinished.webp');
 }
 #mineral2 {
-  background-image: url('/game/assets/images/icons/minerals/topazfinished.webp');
+  background-image: url('../../assets/images/icons/minerals/topazfinished.webp');
 }
 #mineral3 {
-  background-image: url('/game/assets/images/icons/minerals/jadeshiny.webp');
+  background-image: url('../../assets/images/icons/minerals/jadeshiny.webp');
   background-position: -1px -1px;
 }
 #mineral4 {
-  background-image: url('/game/assets/images/icons/minerals/aquamarine.png');
+  background-image: url('../../assets/images/icons/minerals/aquamarine.png');
   background-position: -1px -1px;
 }
