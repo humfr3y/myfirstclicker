@@ -23,153 +23,153 @@
 }
 
 #shopBuyableU1 {
-  background-image: url('game/assets/images/icons/shop/super/buyable/goldengloves.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/goldengloves.png')
 }
 #shopBuyableU2 {
-  background-image: url('game/assets/images/icons/shop/super/buyable/goldenwatch.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/goldenwatch.png')
 }
 #shopBuyableU3 {
-  background-image: url('game/assets/images/icons/shop/super/buyable/goldenkey.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/goldenkey.png')
 }
 #shopBuyableU4 {
-  background-image: url('game/assets/images/icons/shop/super/buyable/clover.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/clover.png')
 }
 #shopBuyableU5 {
-  background-image: url('game/assets/images/icons/shop/super/buyable/shardrain.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/shardrain.png')
 }
 #shopBuyableU6 {
-  background-image: url('game/assets/images/icons/shop/super/buyable/P.webp')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/P.webp')
 }
 #shopBuyableU7 {
-  background-image: url('game/assets/images/icons/shop/super/buyable/energymaybe10.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/energymaybe10.png')
 }
 #shopBuyableU8 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/goldengloves2.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/goldengloves2.png')
 }
 #shopBuyableU9 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/goldenwatch2.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/goldenwatch2.png')
 }
 #shopBuyableU10 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/goldenkey2.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/goldenkey2.png')
 }
 #shopBuyableU11 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/goldenclover.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/goldenclover.png')
 }
 #shopBuyableU12 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/MiniUReducer.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/MiniUReducer.png')
 }
 #shopBuyableU13 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/tarotcards.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/tarotcards.png')
 }
 #shopBuyableU14 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/minisob.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/minisob.png')
 }
 #shopBuyableU15 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/adrenaline.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/adrenaline.png')
 }
 #shopBuyableU16 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/diamondpersV3.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/diamondpersV3.png')
 }
 #shopBuyableU17 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/cursorwhitepercent.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/cursorwhitepercent.png')
 }
 #shopBuyableU18 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/cursorredX.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/cursorredX.png')
 }
 #shopBuyableU19 {
-  background-image: url('/game/assets/images/icons/shop/super/buyable/shardhammer.png')
+  background-image: url('../../../assets/images/icons/shop/super/buyable/shardhammer.png')
 }
 
 #shopPermanentU1 {
-  background-image: url('/game/assets/images/icons/shop/super/permanent/creditcard.png')
+  background-image: url('../../../assets/images/icons/shop/super/permanent/creditcard.png')
 }
 #shopPermanentU2 {
-  background-image: url('/game/assets/images/icons/shop/super/permanent/glowhand.webp')
+  background-image: url('../../../assets/images/icons/shop/super/permanent/glowhand.webp')
 }
 #shopPermanentU3 {
-  background-image: url('/game/assets/images/icons/shop/super/permanent/lightningcrystalfinish.webp')
+  background-image: url('../../../assets/images/icons/shop/super/permanent/lightningcrystalfinish.webp')
 }
 #shopPermanentU4 {
-  background-image: url('/game/assets/images/icons/shop/super/permanent/swordcrystal.webp')
+  background-image: url('../../../assets/images/icons/shop/super/permanent/swordcrystal.webp')
 }
 #shopPermanentU5 {
-  background-image: url('/game/assets/images/icons/shop/super/permanent/fortuneTicket.png')
+  background-image: url('../../../assets/images/icons/shop/super/permanent/fortuneTicket.png')
 }
 #shopPermanentU6 {
-  background-image: url('/game/assets/images/icons/shop/super/permanent/creditcardplus.png');
+  background-image: url('../../../assets/images/icons/shop/super/permanent/creditcardplus.png');
   background-position: -0.75px -4px;
   image-rendering: pixelated;
 }
 #shopPermanentU7 {
-  background-image: url('/game/assets/images/icons/shop/super/permanent/reaper.png');
+  background-image: url('../../../assets/images/icons/shop/super/permanent/reaper.png');
   background-position: -0.75px -0.5px;
   image-rendering: pixelated;
 }
 #shopPermanentU8 {
-  background-image: url('/game/assets/images/icons/shop/super/permanent/winnerheadband.png')
+  background-image: url('../../../assets/images/icons/shop/super/permanent/winnerheadband.png')
 }
 
 #shopSingleU1 {
-  background-image: url('/game/assets/images/icons/shop/super/special/crystalactualspeedometer.webp');
+  background-image: url('../../../assets/images/icons/shop/super/special/crystalactualspeedometer.webp');
   background-position: -0.5px -0.5px;
   image-rendering: pixelated;
 }
 #shopSingleU2 {
-  background-image: url('/game/assets/images/icons/shop/super/special/modernize.webp');
+  background-image: url('../../../assets/images/icons/shop/super/special/modernize.webp');
   background-position: -0.5px -0.5px;
   image-rendering: pixelated;
 }
 #shopSingleU3 {
-  background-image: url('/game/assets/images/icons/shop/super/special/trophy.webp');
+  background-image: url('../../../assets/images/icons/shop/super/special/trophy.webp');
   background-position: -0.5px -0.5px;
   image-rendering: pixelated;
 }
 #shopSingleU4 {
-  background-image: url('/game/assets/images/icons/shop/super/special/crystalclock.webp');
+  background-image: url('../../../assets/images/icons/shop/super/special/crystalclock.webp');
   background-position: -0.5px -0.5px;
   image-rendering: pixelated;
 }
 #shopSingleU5 {
-  background-image: url('/game/assets/images/icons/shop/super/special/aqua_pickaxe.png');
+  background-image: url('../../../assets/images/icons/shop/super/special/aqua_pickaxe.png');
   background-position: -0.5px -0.5px;
   image-rendering: pixelated;
 }
 #shopSingleU6 {
-  background-image: url('/game/assets/images/icons/shop/super/special/Paper.png');
+  background-image: url('../../../assets/images/icons/shop/super/special/Paper.png');
   background-position: -2px -0.5px;
   image-rendering: pixelated;
 }
 #shopSingleU7 {
-  background-image: url('/game/assets/images/icons/shop/super/special/overdriveexpansion1.png');
+  background-image: url('../../../assets/images/icons/shop/super/special/overdriveexpansion1.png');
   image-rendering: pixelated;
 }
 #shopSingleU8 {
-  background-image: url('/game/assets/images/icons/shop/super/special/goldenspeedomoter.png');
+  background-image: url('../../../assets/images/icons/shop/super/special/goldenspeedomoter.png');
   background-position: -0.5px -0.5px;
   image-rendering: pixelated;
 }
 
 #shopItem1 {
-  background-image: url('/game/assets/images/icons/shop/super/item/Uxtotallydonenow.bmp');
+  background-image: url('../../../assets/images/icons/shop/super/item/Uxtotallydonenow.bmp');
   background-position: -1.5px;
   image-rendering: pixelated;
 }
 #shopItem2 {
-  background-image: url('/game/assets/images/icons/shop/super/item/U1totallydonenow.bmp');
+  background-image: url('../../../assets/images/icons/shop/super/item/U1totallydonenow.bmp');
   background-position: -1.5px;
   image-rendering: pixelated;
 }
 #shopItem3 {
-  background-image: url('/game/assets/images/icons/shop/super/item/TW1m.bmp');
+  background-image: url('../../../assets/images/icons/shop/super/item/TW1m.bmp');
   image-rendering: pixelated;
 }
 #shopItem4 {
-  background-image: url('/game/assets/images/icons/shop/super/item/coinrain.png');
+  background-image: url('../../../assets/images/icons/shop/super/item/coinrain.png');
   image-rendering: pixelated;
 }
 #shopItem5 {
-  background-image: url('/game/assets/images/icons/shop/super/item/crystalrain.png');
+  background-image: url('../../../assets/images/icons/shop/super/item/crystalrain.png');
 }
 #shopItem6 {
-  background-image: url('/game/assets/images/icons/shop/super/item/FreeUAdder.png');
+  background-image: url('../../../assets/images/icons/shop/super/item/FreeUAdder.png');
 }
