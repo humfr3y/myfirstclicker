@@ -16,7 +16,7 @@ const PRESTIGE_CHALLENGE = {
     4: { effect: () => PRESTIGE_CHALLENGE.getEffect(4, b => b * 13 * player.supercrystal.total_currency) },
     5: { effect: () => PRESTIGE_CHALLENGE.getEffect(5, b => 1 + b * (Math.pow(player.balance.scales_of_balance + 1, 0.005) - 1)) },
     6: { effect: () => PRESTIGE_CHALLENGE.getEffect(6, b => 1e12 * b) },
-    7: { effect: () => PRESTIGE_CHALLENGE.getEffect(7, b => b * (player.challenge.time[12].times_completed + 1)) },
+    7: { effect: () => PRESTIGE_CHALLENGE.getEffect(7, b => Math.pow(player.challenge.time[12].times_completed+1, 2.5) * b) },
 
     goals: {
         1: 1e26, 2: 1e24, 3: 1e89, 4: 1e89, 5: 1e76, 6: 1e95, 7: 5e21, 8: 1e15,

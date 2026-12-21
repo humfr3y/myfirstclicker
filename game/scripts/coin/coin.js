@@ -91,6 +91,7 @@ const GAIN_COIN_CLICK = { // GAIN_COIN_CLICK
         const mults = [
             [true, ALGORITHM_TREE.effect(11)],
             [true, TREASURES.event.digitalization[1].permanent.effect()],
+            [true, PRESTIGE_CHALLENGE[7].effect()],
             [true, TREASURES.event.digitalization[1].temporary.effect()],
             [true, TREASURES.event.digitalization[2].permanent.effect()],
             [true, TREASURES.event.digitalization[5].permanent.effect()],
@@ -195,6 +196,7 @@ const GAIN_COIN_SECOND = {
         let effect = new Decimal("1")
         const mults = [
             [true, ALGORITHM_TREE.effect(11)],
+            [true, PRESTIGE_CHALLENGE[7].effect()],
             [true, TREASURES.event.digitalization[1].permanent.effect()],
             [true, TREASURES.event.digitalization[1].temporary.effect()],
             [true, TREASURES.event.digitalization[2].permanent.effect()],
@@ -251,8 +253,7 @@ const GAIN_COIN = {
             [true, FORTUNE_BOOSTS[1].effect()],
             [true, BALANCE_EFFECTS.plus.buff.coinBuff()],
             [true, SHOP_BUYABLE_UPGRADES[10].effect()],
-            [true, SHOP_BUYABLE_UPGRADES[3].hyper_effect()],
-            [true, PRESTIGE_CHALLENGE[7].effect()]
+            [true, SHOP_BUYABLE_UPGRADES[3].hyper_effect()]
         ];
         mults.forEach(([cond, val]) => { if (cond) effect = effect.mul(val); });
 

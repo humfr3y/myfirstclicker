@@ -1873,7 +1873,7 @@
     "cp_rew_4": "Reward: Supercrystals give free Productivities. Currently: +",
     "cp_rew_5": "Reward: All Balance Scales increase maximum effects of Fortune Boosts except Blessings: Challenge, Simulation, Fortune. Currently: х",
     "cp_rew_6": "Reward: Reduce Supercrystals cost. Currently: /",
-    "cp_rew_7": "Reward: Challenge 12 have completion count. Every completion gives bonus for α-coin gain. Currently: х",
+    "cp_rew_7": "Reward: Challenge 12 have completion count. Every completion gives bonus for α-coins per click and per second (not affected by softcap). Currently: х",
 
     "challengePGoal": "Goal: Collect {{x}} α-coins.",
 

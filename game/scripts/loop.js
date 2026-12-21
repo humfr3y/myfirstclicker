@@ -375,11 +375,7 @@ function updateCurrencies(time) {
 
     const coinGain = (GAIN_COIN_SECOND.effect()).mul(acceleratedTime)
 
-    player.coin.currency = checkChallenge_AtAll() ?
-    checkChallenge_SeparateType('prestige') ? 
-    Decimal.min(player.coin.currency.add(coinGain), PRESTIGE_CHALLENGE.goals[player.prestige.challenge.activated]) :
-    Decimal.min(player.coin.currency.add(coinGain), new Decimal("1e15")) : 
-    player.reflash.console.activation.break_infinity ? 
+    player.coin.currency = player.reflash.console.activation.break_infinity ? 
     player.coin.currency.add(coinGain) :
     Decimal.min(player.coin.currency.add(coinGain), new Decimal("1.79e308"))
 

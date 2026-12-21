@@ -85,7 +85,7 @@ const PRESTIGE = { //LAYERS.prestige
                 }
                 
                 if (checkChallenge_Specific([9]) && COIN_BUYABLE_UPGRADES.totalAmount() + COIN_SINGLE_UPGRADES.totalAmount() === 0 && !ACHS.has(38)) ACHS.unl(38);
-                if (checkChallenge_Specific([12]) && PRESTIGE_CHALLENGE[7].completed()) player.challenge.time[12].times_completed++;
+                if (checkChallenge_Specific([12]) && PRESTIGE_CHALLENGE.checkCompletion(7)) player.challenge.time[12].times_completed++;
                 startChallenge(13, true);
             }
 
