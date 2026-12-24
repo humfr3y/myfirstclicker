@@ -1,5 +1,5 @@
 const REMEMBRANCE = {
-    start: new Date("2026-12-24T00:00:00Z").getTime(),
+    start: new Date("2026-12-28T00:00:00Z").getTime(),
     end: new Date("2027-01-17T23:59:00Z").getTime(),
 
     rewardData: {
