@@ -126,48 +126,108 @@
       <div class="monitor-screen">
         <div id="remembranceView" class="remembranceVersion">
           <div class="rem-tabs">
-              <button type="button" data-rem-tab="settings">Settings</button>
-              <button type="button" data-rem-tab="main">Clicker</button>
-              <button type="button" data-rem-tab="goal">???????</button>
-              <button type="button" data-rem-tab="stats">Info</button>
+            <button type="button" data-rem-tab="settings">Settings</button>
+            <button type="button" data-rem-tab="main">Clicker</button>
+            <button type="button" data-rem-tab="goal">???????</button>
+            <button type="button" data-rem-tab="automation" style="display: none;">Automation</button>
+            <button type="button" data-rem-tab="fortune" style="display: none;">Fortune</button>
+            <button type="button" data-rem-tab="achievements" style="display: none;">Achievements</button>
+            <button type="button" data-rem-tab="stats">Info</button>
           </div>
 
           <div class="rem-panel" data-rem-panel="main">
               <span class="rem-coin-text">Dollars: 0</span>
               <span class="rem-coin-gain"></span>
               <button class="remembranceClicker">Get a dollar</button>
-              <div class="rem-upgrades">
-                  <button class="remembranceBuyableUpgrade">Increase amount of dollars per click</button>
-                  <button class="remembranceBuyableUpgrade">Increase bonus of first upgrade by 10%</button>
-                  <button class="remembranceBuyableUpgrade rem-upg-3">Unlock new upgrade! Cost: 1000 coins.</button>
+              <button type="button" class="rem-btn-buymax" style="display: none;">Buy Max</button>
+              <div class="rem-upgrades rem-upgrades-buyables">
+                <button class="remembranceBuyableUpgrade">Small Investment</button>
+                <button class="remembranceBuyableUpgrade">Productivity</button>
+                <button class="remembranceBuyableUpgrade rem-upg-3">Golden Pouch</button>
+                <button class="remembranceBuyableUpgrade rem-upg-4" style="display: none;">Doubler</button>
+                <button class="remembranceBuyableUpgrade rem-upg-5" style="display: none;">Alpha-Particle</button>
               </div>
+
               <div class="rem-upgrades rem-upgrades-single">
-                  <button class="remembranceSingleUpgrade" data-single="1">Unlock upgrade for 100000 coins. Increases coins per click based on total coins.</button>
-                  <button class="remembranceSingleUpgrade" data-single="2">Unlock upgrade for 1200000 coins. Doubles your coin gain per click.</button>
-                  <button class="remembranceSingleUpgrade" data-single="3">Unlock upgrade for 5000000 coins. Increases second upgrade bonus based on amount of first upgrades.</button>
+                <button class="remembranceSingleUpgrade" data-single="1">Single 1</button>
+                <button class="remembranceSingleUpgrade" data-single="2">Single 2</button>
+                <button class="remembranceSingleUpgrade" data-single="3">Single 3</button>
+                <button class="remembranceSingleUpgrade rem-single-extra" data-single="4" style="display: none;">Single 4</button>
+                <button class="remembranceSingleUpgrade rem-single-extra" data-single="5" style="display: none;">Single 5</button>
+                <button class="remembranceSingleUpgrade rem-single-extra" data-single="6" style="display: none;">Single 6</button>
+                <button class="remembranceSingleUpgrade rem-single-extra" data-single="7" style="display: none;">Single 7</button>
+                <button class="remembranceSingleUpgrade rem-single-extra" data-single="8" style="display: none;">Single 8</button>
+                <button class="remembranceSingleUpgrade rem-single-extra" data-single="9" style="display: none;">Single 9</button>
+                <button class="remembranceSingleUpgrade rem-single-extra" data-single="10" style="display: none;">Single 10</button>
+              </div>
+              <div class="rem-utils-box" style="display: none;">
+                <b>U-tils</b><br>
+                Multiplier from Small Investment: <span id="remUtilsMult">x1.00</span>
               </div>
               <p class="rem-warning">Refreshing the page resets game!</p>
               <div data-slot="main-bottom">
                   <p class="rem-total-coins">Total: 0</p>
                   <div class="rem-settings-row">
-                      <button class="rem-btn-save" type="button">Сохранить игру / Save the game</button>
-                      <button class="rem-btn-load" type="button">Загрузить игру / Load the game</button>
-                      <button class="rem-btn-autosave" type="button">Автосохранение: выкл / Auto-save: off</button>
-                      <button class="rem-btn-changelog" type="button">Журнал изменений / Changelog</button>
-                      <button class="rem-btn-hardreset" type="button">Reset the game</button>
-                  </div>
+                    <button class="rem-btn-save" type="button">Сохранить игру / Save the game</button>
+                    <button class="rem-btn-load" type="button">Загрузить игру / Load the game</button>
+                    <button class="rem-btn-autosave" type="button">Автосохранение: выкл / Auto-save: off</button>
+                    <button class="rem-btn-import" type="button">Import</button>
+                    <button class="rem-btn-import-file" type="button" style="display: none;">Import from file</button>
+                    <button class="rem-btn-export" type="button">Export</button>
+                    <button class="rem-btn-lang" type="button">Switch language to russian</button>
+                    <button class="rem-btn-changelog" type="button">Журнал изменений / Changelog</button>
+                    <button class="rem-btn-hardreset" type="button">Reset the game</button>
+                </div>
               </div>
           </div>
 
           <div class="rem-panel" data-rem-panel="settings"></div>
 
           <div class="rem-panel" data-rem-panel="goal">
+          <div class="rem-goal-locked">
               <p class="rem-goal-text">You need 1 billion α-coins to unlock.</p>
           </div>
 
-          <div class="rem-panel" data-rem-panel="stats">
-              <p class="rem-about-text">My 1st Clicker 0.5 — Main goal: 1,000,000,000 α-coins.</p>
+          <div class="rem-goal-prestige" style="display: none;">
+              <div class="rem-prestige-box container prestige">
+                  <p class="rem-prestige-text">
+                      <dm id="remCrystals">0</dm> crystals
+                  </p>
+                  <p class="rem-prestige-info">
+                      Gain from total coins: +<span id="remCrystalGain">0</span><br>
+                      Multiplier to coins: x<span id="remCrystalMulti">1</span>
+                  </p>
+              </div>
           </div>
+      </div>
+
+        <div class="rem-panel" data-rem-panel="automation" style="display: none;">
+          <div class="rem-auto-screen">
+              <div class="rem-auto-container">
+                  <b>Auto-Helper</b>
+                  <p class="autobuy4-6">Buys upgrades &amp; gains (click / 100) per sec</p>
+                  <input type="checkbox" id="remAutoEnabled" />
+              </div>
+          </div>
+      </div>
+
+        <div class="rem-panel" data-rem-panel="fortune" style="display: none;"></div>
+
+        <div class="rem-panel" data-rem-panel="achievements" style="display: none;">
+          <div class="rem-ach-box">
+              <p class="rem-ach-title">Achievements</p>
+              <p class="rem-ach-info">
+                  Time played: <span id="remAchTime">0</span>s<br>
+                  Multiplier to coins: <span id="remAchMult">x1.00</span>
+              </p>
+          </div>
+        </div>
+
+        <div class="rem-panel" data-rem-panel="stats">
+          <p class="rem-stats-time" style="display: none;">Time played: 0s</p>
+          <p class="rem-stats-crystals" style="display: none;">Crystals: 0</p>
+          <p class="rem-about-text">My 1st Clicker 0.5 — Main goal: 1,000,000,000 α-coins.</p>
+        </div>
       </div>
         <div class="floatingButtons remembranceUpgrades">
           <button class="remembranceUpgrade"><ut>Upgrade background</ut><br>Cost: 1000 dollars<br>Reward: 10 digital coins</button>

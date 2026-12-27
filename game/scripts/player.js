@@ -258,6 +258,9 @@ let player = {
             stage: 0, // просто номер текущей версии (0..17) для проверки stage_req
             currency: 0,
             total_currency: 0,
+            crystals: 0,
+            autoEnabled: 0,
+            playTime: 0,
             buyables: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
             singles: [],
             activeQuests: [1, 2, 3],
@@ -287,6 +290,12 @@ let player = {
                 singleUpgrades3: 0,
                 disabledHover: 0,
                 hardResetBtn: 0,
+                automation: 0,
+                fortune: 0,
+                buyMax: 0,
+                buyablesRev: 0,
+                singlesRev: 0,
+                utils: 0
             }
         }
     },
