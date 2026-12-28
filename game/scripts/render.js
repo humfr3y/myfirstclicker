@@ -150,6 +150,7 @@ function init() {
     updateProgressBarSelector();
     updateThemeSelector();
     updateCoinSelector();
+    updateBackgroundSelector()
 
     // Изменяют стили после загрузки всех значений.
     changeTheme(player.cosmetics.themes.current);

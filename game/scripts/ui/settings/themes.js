@@ -158,7 +158,7 @@ function changeBackground(val) {
 }
 
 function updateBackgroundSelector() {
-    updateCosmeticsSelector('changeBackground', player.cosmetics?.backgrounds?.styles);
+    updateCosmeticsSelector('changeBackground', player.cosmetics.backgrounds.styles);
 }
 
 function updateCosmeticsSelector(selectId, unlockedKeys) {
