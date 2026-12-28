@@ -139,6 +139,28 @@ function changeFont(val = 'option1', isInit = false) {
     }
 }
 
+// --- BACKGROUND ---
+function switchBackground(val) {
+    player.cosmetics.backgrounds.current = val;
+    changeBackground(val);
+}
+
+function changeBackground(val) {
+    const body = document.getElementById('background');
+    body.className = body.className.replace(/\bbg-option\d+\b/g, '').trim();
+
+    if (val && val !== 'option1') {
+        body.classList.add(`bg-${val}`);
+    }
+
+    const select = document.getElementById('changeBackground');
+    if (select) select.value = val;
+}
+
+function updateBackgroundSelector() {
+    updateCosmeticsSelector('changeBackground', player.cosmetics?.backgrounds?.styles);
+}
+
 function updateCosmeticsSelector(selectId, unlockedKeys) {
     const select = document.getElementById(selectId);
     const cfg = SETTINGS_SELECTS_CONFIG[selectId];
@@ -197,18 +219,21 @@ function initCosmeticsListeners() {
     document.getElementById('changeTheme')?.addEventListener('change', (e) => switchTheme(e.target.value));
     document.getElementById('changeCoinIcon')?.addEventListener('change', (e) => switchCoin(e.target.value));
     document.getElementById('changeNotation')?.addEventListener('change', (e) => switchNotation(e.target.value));
+    document.getElementById('changeBackground')?.addEventListener('change', (e) => switchBackground(e.target.value));
 }
 
 // Применяет текущую косметику из сохранения игрока
 function applyCurrentCosmetics() {
-    if (player.cosmetics?.fonts?.current) changeFont(player.cosmetics.fonts.current, true);
-    if (player.cosmetics?.progressBars?.current) changeProgressBar(player.cosmetics.progressBars.current);
-    if (player.cosmetics?.themes?.current) changeTheme(player.cosmetics.themes.current);
-    if (player.cosmetics?.coins?.current) changeCoin(player.cosmetics.coins.current);
-    if (player.settings?.notation) changeNotation(player.settings.notation);
+    if (player.cosmetics.fonts.current) changeFont(player.cosmetics.fonts.current, true);
+    if (player.cosmetics.progressBars.current) changeProgressBar(player.cosmetics.progressBars.current);
+    if (player.cosmetics.themes.current) changeTheme(player.cosmetics.themes.current);
+    if (player.cosmetics.coins.current) changeCoin(player.cosmetics.coins.current);
+    if (player.settings.notation) changeNotation(player.settings.notation);
+    if (player.cosmetics.backgrounds.current) changeBackground(player.cosmetics.backgrounds.current)
 
     updateFontSelector();
     updateProgressBarSelector();
     updateThemeSelector();
     updateCoinSelector();
+    updateBackgroundSelector()
 }

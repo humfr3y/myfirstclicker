@@ -256,3 +256,23 @@ body.theme-option2 input[name="shopBulkGroup"]:checked + label.bulkBuySelection 
         }
     }
 }
+
+body {
+
+}
+
+#background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    z-index: -1;
+
+    &.bg-option2 {
+        background-image: url("../../../assets/images/icons/event/remembrance/0.2/BG.png"); /* подставь свой путь */
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+}

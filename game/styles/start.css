@@ -188,6 +188,7 @@ th {
   font-size: calc(13px * var(--font-scale));
   padding: 2px;
   height: 25px;
+  background-color: #060606;
 }
 
 thead th {

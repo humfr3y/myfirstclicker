@@ -136,6 +136,7 @@
     "ghostTheme": "Theme",
     "ghostCoinIcon": "Coin icon",
     "ghostNotation": "Coin notation",
+    "ghostBackground": "Background",
 
     "reflashConfirmTitle": "Warning!",
     "reflashConfirmDesc": "You are going to do Reflash! <br> This will reset ALL your progress except completed achievements, purchased permanent supershop upgrades, unlocked tabs and Special upgrades in supershop. <br> You also lose SUPERCOINS, so we recommend to buy all necessary upgrades and complete missing achievements. <br> After reset you will unlock new Reflash tab, new unique abilities and BITs. <br> Press \"OK\" if you are confident in your choice.",
