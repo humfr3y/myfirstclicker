@@ -54,6 +54,9 @@
 #remembranceView[class*="rem-singleUpgrades3-lvl-1"] {
     zoom: 0.7;
 }
+#remembranceView[class*="rem-singlesRev-lvl-1"] {
+    zoom: 0.6;
+}
 
 .remembranceUpgrade {
     font-size: calc(13px * var(--font-scale));
@@ -334,7 +337,7 @@
     border: none;
     color: #fff;
     font-family: "chest", sans-serif;
-    font-size: large;
+    font-size: 14px;
     padding: 20px 10px;
     cursor: pointer;
     transition: transform 0.1s ease-in-out, filter 0.2s ease-in-out;
@@ -658,7 +661,7 @@
 }
 .rem-buyablesRev-lvl-1 .remembranceBuyableUpgrade {
     width: 100%; height: 95px; border: 2px solid #23e019; border-radius: 10px;
-    background: #000; color: #fff; font: 11px "Poly"; cursor: pointer; padding: 4px;
+    background: #000; color: #fff; font: 14px "Poly"; cursor: pointer; padding: 4px;
 }
 .rem-buyablesRev-lvl-1 .remembranceBuyableUpgrade:hover:enabled {
     background: #23e019; box-shadow: 0 0 10px #23e019; color: #000;
@@ -670,7 +673,7 @@
 }
 .rem-singlesRev-lvl-1 .remembranceSingleUpgrade {
     width: 100%; height: 85px; border: 2px solid #0c1bc4; border-radius: 10px;
-    background: #000; color: #fff; font: 11px "Poly"; cursor: pointer; padding: 4px;
+    background: #000; color: #fff; font: 14px "Poly"; cursor: pointer; padding: 4px;
 }
 .rem-singlesRev-lvl-1 .remembranceSingleUpgrade:hover:enabled,
 .rem-singlesRev-lvl-1 .remembranceSingleUpgrade.is-bought {

@@ -1,10 +1,4 @@
 async function initLocalization() {
-    try {
-        await import('https://cdn.jsdelivr.net/npm/i18next@23/i18next.min.js');
-    } catch {
-        await import('../../node_modules/i18next/i18next.min.js');
-    }
-
     const [resEn, resRu] = await Promise.all([
         fetch('./locales/en.json'),
         fetch('./locales/ru.json')

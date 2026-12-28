@@ -66,6 +66,38 @@
             background-color: black;
         }
     }
+
+    &.progressbar-option10 {
+        #game-progress-bar__fill {
+            background-image: linear-gradient(90deg, rgb(86, 123, 255), rgb(196, 245, 63), rgb(245, 63, 218))
+        }
+    }
+
+    &.progressbar-option11 {
+        span {
+            color: white;
+        }
+        background: linear-gradient(gray, black, black, gray);
+        /* box-shadow: 0px 5px 5px var(--coin); */
+        #game-progress-bar__fill {
+            background: linear-gradient(var(--coin), black, black, var(--coin));
+        }
+    }
+
+    &.progressbar-option12 {
+        span {
+            color: white;
+            text-shadow: 1px 1px black, -1px -1px black, 1px -1px black, -1px 1px black;
+        }
+        background: #050505;
+        border: 1px solid var(--shard);
+        border-width: 1px 0;
+        #game-progress-bar__fill {
+            background-image: url('../../../assets/images/ui/shard/shardspb.png');
+            background-size: auto 100%;
+        }
+        
+    }
 }
 
 body {
@@ -213,6 +245,14 @@ body.theme-option2 input[name="shopBulkGroup"]:checked + label.bulkBuySelection 
         &:hover {
             background-image: url("../../../assets/images/ui/coin/Coin2On.png");
             filter: drop-shadow(0 0 15px var(--crystal));
+        }
+    }
+    &.coin-option3 {
+        background-image: url("../../../assets/images/notused/coin6.png");
+        filter: drop-shadow(0 0 15px var(--coin));
+
+        &:hover {
+            background-image: url("../../../assets/images/notused/coin6.png");
         }
     }
 }

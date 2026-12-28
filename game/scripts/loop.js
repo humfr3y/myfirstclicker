@@ -287,6 +287,8 @@ function tickMath(time) {
     
         if (player.virus.effect.time > 0) player.virus.effect.time -= time
     }
+
+    REMEMBRANCE.autoTick()
 }
 
 function tickUI() {
@@ -368,6 +370,9 @@ function tickSlowServices(elapsedSeconds) {
     convert_time('real', 'average');
 
     clicksPerSecond = 0
+    REMEMBRANCE.updateQuestButtons()
+    REMEMBRANCE.updateStatsDisplay();
+    REMEMBRANCE.updateUtilsAndAch();
 }
 
 function updateCurrencies(time) {

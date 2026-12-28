@@ -795,7 +795,7 @@ const _X84HTR34U98 = {
   },
   commands: {
     values: ["root", "administrator", "sudo rm -rf", "windows", "linux", "templeos", "digitalization", "digital god", "supercoins", "hypercoins", "break_eternity.js", "sudo pacman -syu", "player", "ssh player@Digital-World-42"],
-    rewards: [10, 15, 25, 10, 15, 30, 15, 15, 10, 10, 30, 35, 10, 50],
+    rewards: [15, 25, 35, 15, 20, 40, 20, 20, 15, 15, 35, 45, 15, 60],
     give_reward(text) {
       if (player.secret.activated_commands.includes(text) || !this.values.includes(text)) return 0;
       let index = this.values.indexOf(text)
@@ -850,7 +850,8 @@ const SETTINGS_SELECTS_CONFIG = {
       'Empty',
       'Minecraft',
       'Dragonball (English)',
-      '8-bit'
+      '8-bit',
+      'chest'
     ]
   },
   changeProgressBar: {
@@ -865,12 +866,9 @@ const SETTINGS_SELECTS_CONFIG = {
       'DIGITALIZATION',
       'Virus',
       'Arrow',
-      'Progress bar',
-      'Shard',
-      'Triple gradient',
-      'Mystical',
-      'Supercoin',
-      'Cabel'
+      'Fancy settings colors',
+      'Neon',
+      'Shard'
     ]
   },
   changeTheme: {
@@ -886,7 +884,14 @@ const SETTINGS_SELECTS_CONFIG = {
     options: [
       'Alpha-coin',
       'Pixel coin',
-      'Old Coin'
+      'Old Coin' 
+    ]
+  },
+  changeBackground: {
+    className: 'backgroundSelector',
+    options: [
+      'Default',
+      'Old background'
     ]
   }
 };

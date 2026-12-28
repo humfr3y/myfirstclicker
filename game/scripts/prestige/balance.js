@@ -141,15 +141,15 @@ const BALANCE_EFFECTS = {
                 return Math.pow(2.2, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123))
             },
             crystalSoftcapSofter() {
-                if (!BALANCE_SINGLE_UPGRADES.checkAmount(11) || checkChallenge_Specific(null, [8])) return 0
+                if (!BALANCE_SINGLE_UPGRADES.checkAmount(12) || checkChallenge_Specific(null, [8])) return 0
                 return this.currency() / 500 * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123)
             },
             utilsCostReducer() {
-                if (!BALANCE_SINGLE_UPGRADES.checkAmount(21) || checkChallenge_Specific(null, [8])) return 1
+                if (!BALANCE_SINGLE_UPGRADES.checkAmount(22) || checkChallenge_Specific(null, [8])) return 1
                 return 1 + this.currency() / 30 * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123)
             },
             crystalSoftcapPusher() {
-                if (!BALANCE_SINGLE_UPGRADES.checkAmount(31) || checkChallenge_Specific(null, [8])) return 0
+                if (!BALANCE_SINGLE_UPGRADES.checkAmount(32) || checkChallenge_Specific(null, [8])) return 0
                 return this.currency() != 0 ? 33 * Math.pow(3, this.currency() * BALANCE_BUYABLE_UPGRADES[1].effect() * ALGORITHM_TREE.effect(123)) : 1
             }
         },
@@ -160,11 +160,11 @@ const BALANCE_EFFECTS = {
                 return Math.pow(1000, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
             },
             coinGainSoftcapPuller() {
-                if (!BALANCE_SINGLE_UPGRADES.checkAmount(11) || checkChallenge_Specific(null, [8])) return 1
+                if (!BALANCE_SINGLE_UPGRADES.checkAmount(12) || checkChallenge_Specific(null, [8])) return 1
                 return Math.pow(200, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
             },
             upgradePriceMultiplier() {
-                if (!BALANCE_SINGLE_UPGRADES.checkAmount(21) || checkChallenge_Specific(null, [8])) return 1
+                if (!BALANCE_SINGLE_UPGRADES.checkAmount(22) || checkChallenge_Specific(null, [8])) return 1
                 return Math.pow(3, subtractPercentage(this.currency(), BALANCE_BUYABLE_UPGRADES[2].effect()))
             },
         }

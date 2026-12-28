@@ -6,17 +6,10 @@
   <link rel="icon" type="image/x-icon" href="assets/images/ui/misc/game.ico">
 
   <link rel="stylesheet" href="styles/bundle.css">
-  <script src="https://cdn.jsdelivr.net/npm/break_infinity.js/dist/break_infinity.js" 
-    onerror="this.onerror=null;this.src='../node_modules/break_infinity.js/dist/break_infinity.js'"></script>
-
-  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2/dist/umd/popper.min.js" 
-    onerror="this.onerror=null;this.src='../node_modules/@popperjs/core/dist/umd/popper.min.js'"></script>
-
-  <script src="https://cdn.jsdelivr.net/npm/i18next@23/i18next.min.js" 
-    onerror="this.onerror=null;this.src='../node_modules/i18next/i18next.min.js'"></script>
-
-  <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"
-    onerror="this.onerror=null;this.src='../node_modules/sortablejs/Sortable.min.js'"></script>
+  <script src="../node_modules/break_infinity.js/dist/break_infinity.js"></script>
+  <script src="../node_modules/@popperjs/core/dist/umd/popper.min.js"></script>
+  <script src="../node_modules/i18next/i18next.min.js"></script>
+  <script src="../node_modules/sortablejs/Sortable.min.js"></script>
 </head>
 <body>
   <div id="loadingScreen" style="position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center;">
@@ -1002,9 +995,9 @@
       </div>
       <div id="treasureTab" class="tabScreen" style="display:none">
         <p class="text large" data-i18n="treasureName1">Сокровища</p>
-        <div id="treasuresDiv"></div>
+        <div id="treasuresDiv" class="row"></div>
         <p class="text large" data-i18n="treasureName2">Сокровища событий</p>
-        <div id="eventTreasuresDiv">
+        <div id="eventTreasuresDiv" class="row">
         </div>
       </div>
     </div>
