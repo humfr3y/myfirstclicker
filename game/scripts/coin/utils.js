@@ -270,11 +270,13 @@ const FREE_UTILS = {
     upower() {
         let effect = UTILS_EFFECTS.uadder.effect_upower()
         effect += player.shop.items.used[2]
+        effect += TREASURES.event.remembrance[3].temporary.effect()
         return checkChallenge_Specific(null, [8]) ? 0 : effect
     },
     uadder() {
         let effect = player.shop.items.used[6]
         effect += SHOP_BUYABLE_UPGRADES[6].hyper_effect()
+        effect += TREASURES.event.remembrance[3].permanent.effect()
         return checkChallenge_Specific(null, [8]) ? 0 : effect
     },
 }

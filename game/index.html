@@ -6,10 +6,13 @@
   <link rel="icon" type="image/x-icon" href="assets/images/ui/misc/game.ico">
 
   <link rel="stylesheet" href="styles/bundle.css">
-  <script src="../libs/break_infinity.min.js"></script>
-  <script src="../libs/popper.min.js"></script>
-  <script src="../libs/i18next.min.js"></script>
-  <script src="../libs/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/break_infinity.js/dist/break_infinity.js" onerror="this.onerror=null;this.src='../node_modules/break_infinity.js/dist/break_infinity.js'"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2/dist/umd/popper.min.js" onerror="this.onerror=null;this.src='../node_modules/@popperjs/core/dist/umd/popper.min.js'"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/i18next@23/i18next.min.js" onerror="this.onerror=null;this.src='../node_modules/i18next/i18next.min.js'"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js" onerror="this.onerror=null;this.src='../node_modules/sortablejs/Sortable.min.js'"></script>
 </head>
 <body>
   <div id="loadingScreen" style="position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; align-items: center; justify-content: center;">
@@ -291,15 +294,20 @@
       </div>
       <div id="settingsGraphicTab" class="tabScreen" style="display: none;">
         <p class="text large" data-i18n="graphicTitle">Graphic settings</p>
-        <div class="settingsGrid x2">
+        <div class="settingsGrid x3">
           <button id="changingLanguage" class="settings text average" data-i18n="changeLanguage">Change language</button>
-          <button onclick="muteTheAudio()" id="muteAudio" class="settings text average"></button>
+          <div class="settings text average loadfile slider-cell">
+            <div id="musicVolumeText">Music volume: 50%</div>
+            <input type="range" min="0" max="100" value="50" class="slider" id="musicVolumeSlider">
+          </div>
+
+          <div class="settings text average loadfile slider-cell">
+            <div id="sfxVolumeText">SFX volume: 50%</div>
+            <input type="range" min="0" max="100" value="50" class="slider" id="sfxVolumeSlider">
+          </div>
           <button onclick="disableTheShake()" id="disableShake" class="settings text average"></button>
           <button onclick="toggleConfirmation()" id="toggleConfirmation" class="settings text average"></button>
-          <div class="settings text average" style="border-width: 0">
-            <span class="ghostSettingsText floatingText top text bold medium" data-i18n="ghostNotation">Coin icon</span>
-            <select id="changeNotation" class="settings text average selectSetting"></select>
-          </div>
+          
       </div>
       </div>
       <div id="settingsOtherTab" class="tabScreen" style="display: none; flex-direction: column; align-items: center;">
@@ -329,10 +337,15 @@
       </div>
       <div id="settingsCosmeticsTab" class="tabScreen" style="display: none;">
         <p id="settingsTitle4" class="text large" data-i18n="cosmeticsTitle">Cosmetic settings</p>
-        <div class="settingsGrid x2">
+        <div class="settingsGrid x3">
           <div class="settings text average" style="border-width: 0">
             <span class="ghostSettingsText floatingText top text bold medium" data-i18n="ghostFont">Font</span>
             <select id="changeFont" class="settings text average selectSetting"></select>
+          </div>
+
+          <div class="settings text average" style="border-width: 0">
+            <span class="ghostSettingsText floatingText top text bold medium" data-i18n="ghostNotation">Coin icon</span>
+            <select id="changeNotation" class="settings text average selectSetting"></select>
           </div>
 
           <div class="settings text average" style="border-width: 0">
@@ -1132,6 +1145,7 @@
           <button id="galaxyClickButton" class="social text sub" data-i18n="galaxyClickText">Оставить отзыв в galaxy.click</button>
           <button id="gmailButton" class="social text sub" data-i18n="gmailText">Написать на почту</button>
         </div>
+        <span id="aboutGameCredits" class="text average"></span>
       </div>
 
       <div id="multipliersTab"class="tabScreen"  style="display: none">
@@ -1726,6 +1740,7 @@
 
     <!-- 5. ЛОКАЛИЗАЦИЯ И РЕНДЕР ТЕКСТА -->
     <script type="module" src="scripts/locales.js"></script>
+    <script src="scripts/ui/music.js"></script>
 
     <!-- 6. ДВИЖОК: СОХРАНЕНИЯ, ЦИКЛ И ТОЧКА ВХОДА -->
     <script src="scripts/init.js"></script>

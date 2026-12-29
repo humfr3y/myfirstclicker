@@ -32,7 +32,8 @@ const GAIN_SUPERCOIN = {
             [true, ALGORITHM_TREE.effect(44)],
             [true, SHOP_BUYABLE_UPGRADES[4].hyper_effect()],
             [SHOP_SPECIAL_UPGRADES.checkAmount(7), OVERDRIVE.effect('type3')],
-            [ACHS.has(79) && GAIN_SUPERCOIN.chance() >= 100, 1 + (GAIN_SUPERCOIN.chance()-100)/10000]
+            [ACHS.has(79) && GAIN_SUPERCOIN.chance() >= 100, 1 + (GAIN_SUPERCOIN.chance()-100)/10000],
+            [true, TREASURES.event.remembrance[2].temporary.effect()]
         ];
         mults.forEach(([cond, val]) => { if (cond) effect *= val; });
         return effect;

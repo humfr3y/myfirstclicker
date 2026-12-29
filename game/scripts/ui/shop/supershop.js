@@ -93,12 +93,12 @@ const SHOP_SPECIAL_UPGRADES = new ShopSpecialManager('shop', 'special', [
 
 //SHOP_PERMANENT_UPGRADES
 const SHOP_PERMANENT_UPGRADES = new ShopPermanentManager('shop', [
-    { id: 1, power: 2, basePrice: 100, maxAmount: 5, elementId: 'shopPermanentU1', effect: function(x = SHOP_PERMANENT_UPGRADES.checkAmount(1)) { return 1 + x / 10; } },
+    { id: 1, power: 2, basePrice: 100, maxAmount: 5, elementId: 'shopPermanentU1', effect: function(x = SHOP_PERMANENT_UPGRADES.checkAmount(1)) { return 1 + x / 20; } },
     { id: 2, power: 5, basePrice: 1000, maxAmount: 3, elementId: 'shopPermanentU2', effect: function(x = SHOP_PERMANENT_UPGRADES.checkAmount(2)) { return x == 0 ? 0 : Math.pow(2, x - 1); } },
     { id: 3, power: 1.5, basePrice: 1400, maxAmount: 5, elementId: 'shopPermanentU3', effect: function(x = SHOP_PERMANENT_UPGRADES.checkAmount(3)) { return 0.5 + 0.015 * x; } },
     { id: 4, power: 1.5, basePrice: 1500, maxAmount: 5, elementId: 'shopPermanentU4', effect: function(x = SHOP_PERMANENT_UPGRADES.checkAmount(4)) { return !x ? 0 : 75 * x; } },
     { id: 5, power: 1.4, basePrice: 100, maxAmount: 5, elementId: 'shopPermanentU5', effect: function(x = SHOP_PERMANENT_UPGRADES.checkAmount(5)) { return !x ? 0 : x * 5; } },
-    { id: 6, power: 1.25, basePrice: 250, maxAmount: 10, elementId: 'shopPermanentU6', effect: function(x = SHOP_PERMANENT_UPGRADES.checkAmount(6)) { return 1 + x / 10; } },
+    { id: 6, power: 1.25, basePrice: 250, maxAmount: 10, elementId: 'shopPermanentU6', effect: function(x = SHOP_PERMANENT_UPGRADES.checkAmount(6)) { return 1 + x / 20; } },
     { id: 7, power: 1.75, basePrice: 150, maxAmount: 10, elementId: 'shopPermanentU7', effect: function(x = SHOP_PERMANENT_UPGRADES.checkAmount(7)) { return 1 + x / 40; } },
     { id: 8, power: 1.5, basePrice: 100, maxAmount: 20, elementId: 'shopPermanentU8', effect: function(x = SHOP_PERMANENT_UPGRADES.checkAmount(8)) { return !x ? 1 : Math.pow(10, x / 6.666667) * 1000; } },
 ], 'permanentUpgrades');

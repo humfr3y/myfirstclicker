@@ -214,6 +214,10 @@ const GAIN_PRESTIGE_CRYSTALS = {
 
         finalEffect = finalEffect.mul(effect).mul(postEffect)
 
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[1].temporary.effect())
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[5].temporary.effect())
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[5].permanent.effect())
+
         return finalEffect
     },
     offline(y = calculateOfflineTime().gameTime) {

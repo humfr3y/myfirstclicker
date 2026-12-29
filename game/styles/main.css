@@ -219,7 +219,6 @@
   &.base {
     width: 100%;
     background-color: gray;
-    overflow: hidden;
     position: relative;
     &.thin {
       height: 18px;

@@ -72,7 +72,10 @@ const GAIN_REFLASH_BITS = {
         return new Decimal(1 + n);
     },
     effect() {
-        const v = this.base().mul(REFLASH_BUYABLE_UPGRADES[1].effect()).mul(DIGITAL_BUYABLE_UPGRADES[6].effect());
+        let v = this.base().mul(REFLASH_BUYABLE_UPGRADES[1].effect()).mul(DIGITAL_BUYABLE_UPGRADES[6].effect());
+
+        v = v.pow(TREASURES.event.remembrance[5].temporary.effect())
+        v = v.pow(TREASURES.event.remembrance[5].permanent.effect())
         return Math.min(v.floor().toNumber(), COMPUTER[4].effect());
     },
     next_bit() {

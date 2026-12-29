@@ -513,6 +513,9 @@ function initInputValues() {
     document.getElementById('autosaveTimerSlider').value = player.settings.autosave_interval
     document.getElementById('mineralsBulkInput').value = player.settings.minerals_bulkbuy
 
+    document.getElementById('musicVolumeSlider').value = player.settings.musicVolume * 100
+    document.getElementById('sfxVolumeSlider').value = player.settings.sfxVolume * 100
+
     const pac = player.automation.conditions
 
     document.getElementById('autoUmultiInput').value = pac.umultiplier;
@@ -3207,4 +3210,38 @@ function showHelpPage(content, title) {
 
   if (titleEl) titleEl.textContent = title;
   if (descEl) descEl.innerHTML = content;
+}
+
+const CREDITS = {
+    site: 'https://freesound.org',
+    sfx: {
+        '1': 'https://freesound.org/people/ChristmasKrumble666/sounds/763521/', // ChristmasKrumble666 - Lost Diary (BGM)
+        '2': 'https://freesound.org/people/DeVern/sounds/414719/', // DeVern - Mouse Click
+        '3': 'https://freesound.org/people/Mellau/sounds/506054/', // Mellau - Button Click 1, 2 & 3
+        '4': 'https://freesound.org/people/Qvantor/sounds/878614/', // Qvantor - Gem Sparkle
+        '5': 'https://freesound.org/people/cb9382/sounds/883996/', // cb9382 - Shard of glass 2
+        '6': 'https://freesound.org/people/zenosounds/sounds/885341/', // zenosounds - UI Hover Magical Sparkle V06
+        '7': 'https://freesound.org/people/FunWithSound/sounds/390729/'  // FunWithSound - Breaking Glass 3
+    }
+};
+
+function renderCredits() {
+    const container = document.getElementById('aboutGameCredits');
+    if (!container) return;
+
+    const siteText = i18next.t('aboutGameCredits.site');
+    const siteName = i18next.t('aboutGameCredits.site_2');
+    const sfxList = i18next.t('aboutGameCredits.sfx_credits', { returnObjects: true });
+
+    const itemsHtml = Object.entries(sfxList)
+        .map(([id, text]) => {
+            const url = CREDITS.sfx[id] || '#';
+            return `<div><a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a></div>`;
+        })
+        .join('');
+
+    container.innerHTML = `
+        ${siteText}<a href="${CREDITS.site}" target="_blank" rel="noopener noreferrer">${siteName}</a>
+        <div class="credits-list">${itemsHtml}</div>
+    `;
 }

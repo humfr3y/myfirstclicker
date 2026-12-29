@@ -77,75 +77,69 @@ const TREASURES = {
                     }
                 }
             },
-            // array: document.getElementsByClassName('temporaryTreasure'),
-            // checkDisable() { 
-            //     Array.from(this.array).forEach(element => {
-            //         element.classList.add('disabled');
-            //     }); 
-            // }
         },
         remembrance: {
-            1: { // Remembrance (Q37)
+            1: { 
                 permanent: {
-                    base: 0.01,
+                    base: 0.005,
                     effect(x = player.treasure.remembrance[1].amount) {
                         return 1 + this.base * x;
                     }
                 },
                 temporary: {
-                    base: 0.1,
+                    base: 0.005,
                     effect(x = player.treasure.remembrance[1].amount) {
                         if (!player.event.remembrance.activated) return 1;
                         return 1 + this.base * x;
                     }
                 }
             },
-            2: { // Digital God (Q45)
+            2: {
                 permanent: {
-                    base: 0.01,
+                    base: 0.005,
                     effect(x = player.treasure.remembrance[2].amount) {
                         return 1 + this.base * x;
                     }
                 },
                 temporary: {
-                    base: 0.1,
+                    base: 0.05,
                     effect(x = player.treasure.remembrance[2].amount) {
                         if (!player.event.remembrance.activated) return 1;
                         return 1 + this.base * x;
                     }
                 }
             },
-            3: { // Revolution (Q50)
+            3: { 
                 permanent: {
-                    base: 0.01,
+                    base: 1,
                     effect(x = player.treasure.remembrance[3].amount) {
-                        return 1 + this.base * x;
+                        return this.base * x;
                     }
                 },
                 temporary: {
-                    base: 0.1,
+                    base: 1,
                     effect(x = player.treasure.remembrance[3].amount) {
+                        if (!player.event.remembrance.activated) return 1;
+                        return this.base * x;
+                    }
+                }
+            },
+            4: { 
+                permanent: {
+                    base: 5,
+                    effect(x = player.treasure.remembrance[4].amount) {
+                        return this.base * x;
+                    }
+                },
+                temporary: {
+                    base: 0.2,
+                    effect(x = player.treasure.remembrance[4].amount) {
                         if (!player.event.remembrance.activated) return 1;
                         return 1 + this.base * x;
                     }
                 }
             },
-            4: { // Speedometer of Past (Q66)
-                permanent: {
-                    base: 0.01,
-                    effect(x = player.treasure.remembrance[4].amount) {
-                        return 1 + this.base * x;
-                    }
-                },
-                temporary: {
-                    base: 0.1,
-                    effect(x = player.treasure.remembrance[4].amount) {
-                        if (!player.event.remembrance.activated) return 1;
-                        return 1 + this.base * x;
-                    }
-                }
-            },
-            5: { // Soul of Snow Fox (Q70)
+            5: { 
                 permanent: {
                     base: 0.01,
                     effect(x = player.treasure.remembrance[5].amount) {
@@ -153,88 +147,21 @@ const TREASURES = {
                     }
                 },
                 temporary: {
-                    base: 0.1,
+                    base: 0.025,
                     effect(x = player.treasure.remembrance[5].amount) {
                         if (!player.event.remembrance.activated) return 1;
                         return 1 + this.base * x;
                     }
                 }
             },
-            6: { // Orbs of Power (Q80)
-                permanent: {
-                    base: 0.01,
-                    effect(x = player.treasure.remembrance[6].amount) {
-                        return 1 + this.base * x;
-                    }
-                },
-                temporary: {
-                    base: 0.1,
-                    effect(x = player.treasure.remembrance[6].amount) {
-                        if (!player.event.remembrance.activated) return 1;
-                        return 1 + this.base * x;
-                    }
-                }
-            },
-            7: { // Shard Trophy (Q97)
-                permanent: {
-                    base: 0.01,
-                    effect(x = player.treasure.remembrance[7].amount) {
-                        return 1 + this.base * x;
-                    }
-                },
-                temporary: {
-                    base: 0.1,
-                    effect(x = player.treasure.remembrance[7].amount) {
-                        if (!player.event.remembrance.activated) return 1;
-                        return 1 + this.base * x;
-                    }
-                }
-            },
-            8: { // The Infinity (Q109)
-                permanent: {
-                    base: 0.01,
-                    effect(x = player.treasure.remembrance[8].amount) {
-                        return 1 + this.base * x;
-                    }
-                },
-                temporary: {
-                    base: 0.1,
-                    effect(x = player.treasure.remembrance[8].amount) {
-                        if (!player.event.remembrance.activated) return 1;
-                        return 1 + this.base * x;
-                    }
-                }
-            },
-            9: { // The Core (Q119)
-                permanent: {
-                    base: 0.01,
-                    effect(x = player.treasure.remembrance[9].amount) {
-                        return 1 + this.base * x;
-                    }
-                },
-                temporary: {
-                    base: 0.1,
-                    effect(x = player.treasure.remembrance[9].amount) {
-                        if (!player.event.remembrance.activated) return 1;
-                        return 1 + this.base * x;
-                    }
-                }
-            },
-            10: { // Amulet of Travel (Q130)
-                permanent: {
-                    base: 0.01,
-                    effect(x = player.treasure.remembrance[10].amount) {
-                        return 1 + this.base * x;
-                    }
-                },
-                temporary: {
-                    base: 0.1,
-                    effect(x = player.treasure.remembrance[10].amount) {
-                        if (!player.event.remembrance.activated) return 1;
-                        return 1 + this.base * x;
-                    }
-                }
-            }
+        },
+        array: document.getElementsByClassName('temporaryTreasure'),
+        checkDisable() {
+            Array.from(this.array).forEach(element => {
+                const eventName = element.dataset.event;
+                const isActive = player.event[eventName]?.activated;
+                element.classList.toggle('disabled', !isActive);
+            });
         }
     }
 }
@@ -245,7 +172,7 @@ function initEventTreasures() {
 
     const events = [
         { key: 'digitalization', count: 5, offset: 0 },
-        { key: 'remembrance', count: 10, offset: 5 }
+        { key: 'remembrance', count: 5, offset: 5 }
     ];
 
     events.forEach(ev => {
@@ -254,7 +181,7 @@ function initEventTreasures() {
 
         for (let i = 1; i <= ev.count; i++) {
             if (treasureGroup[i]?.amount != 0) {
-                const globalId = ev.offset + i; // digitalization: 1-5, remembrance: 6-15
+                const globalId = ev.offset + i; // digitalization: 1-5, remembrance: 6-10
                 const html = `
                   <div class="eventTreasureContainer" onclick="openWindow('treasureDetails', true, ${globalId})">
                     <div id="eventTreasure${globalId}" class="treasure eventTreasure"></div>
@@ -265,8 +192,8 @@ function initEventTreasures() {
                   <div id="tooltip-eventTreasure${globalId}" class="tooltip" role="tooltip">
                     <ut data-i18n="eventTreasure.${globalId}.name"></ut><br>
                     <span data-i18n="eventTreasure.${globalId}.effect.permanent">Currently:</span><br>
-                    <div class="temporaryTreasure">
-                      <span data-i18n="eventTreasure.${globalId}.effect.temporary">Currently:</span><br>
+                    <div class="temporaryTreasure" data-event="${ev.key}">
+                        <span data-i18n="eventTreasure.${globalId}.effect.temporary">Currently:</span><br>
                     </div>
                     <div class="arrow" data-popper-arrow></div>
                   </div>
@@ -277,4 +204,5 @@ function initEventTreasures() {
             }
         }
     });
+    TREASURES.event.checkDisable()
 }

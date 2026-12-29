@@ -16,10 +16,8 @@ body {
 
 body, button, select, input, label, div {
     font-family: var(--active-font, 'Poly', sans-serif);
-}
-
-span {
-  pointer-events: none;
+    line-height: 1.2;
+    letter-spacing: 0.35px;
 }
 
 * {
@@ -216,4 +214,17 @@ thead th {
   &.fortune_text {
     color: var(--fortune); 
   }
+}
+
+#aboutGameCredits a {
+    color: #5dade2; 
+    text-decoration: underline;
+}
+
+#aboutGameCredits a:hover {
+    color: #85c1e9; 
+}
+
+#aboutGameCredits a:visited {
+    color: #c35de2; 
 }

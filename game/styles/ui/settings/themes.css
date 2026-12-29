@@ -75,12 +75,13 @@
 
     &.progressbar-option11 {
         span {
-            color: white;
+            color: black;
         }
         background: linear-gradient(gray, black, black, gray);
-        /* box-shadow: 0px 5px 5px var(--coin); */
+        
         #game-progress-bar__fill {
-            background: linear-gradient(var(--coin), black, black, var(--coin));
+            background: linear-gradient(var(--coin));
+            box-shadow: 5px 0px 15px var(--coin);
         }
     }
 
@@ -255,10 +256,6 @@ body.theme-option2 input[name="shopBulkGroup"]:checked + label.bulkBuySelection 
             background-image: url("../../../assets/images/notused/coin6.png");
         }
     }
-}
-
-body {
-
 }
 
 #background {

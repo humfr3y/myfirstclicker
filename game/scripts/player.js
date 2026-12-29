@@ -115,6 +115,8 @@ let player = {
             reflash: true
         },
         version: 1201,
+        musicVolume: 0.5,
+        sfxVolume: 0.5
     },
     automation: {
         checkbox: { single: false, buyable: false, umultiplier: false, upower: false, prestige: false },

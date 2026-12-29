@@ -102,9 +102,9 @@ function switchFont(val) {
 }
 
 const FONT_SCALES = {
-    option3: 0.95, option4: 0.9,  option5: 0.85, option6: 0.9,
-    option7: 0.85, option8: 0.85, option9: 0.9,  option10: 0.8,
-    option12: 0.92, option13: 1.1, option14: 1.25, option15: 1.1
+    option3: 1, option4: 1,  option5: 1, option6: 0.9,
+    option7: 0.85, option8: 1, option9: 1,  option10: 0.9,
+    option12: 1, option13: 1.1, option14: 1.25, option15: 1.1
 };
 
 function changeFont(val = 'option1', isInit = false) {

@@ -1138,17 +1138,20 @@ function loadTranslationsAchievements() {
 }
 
 function loadTranslationsSettings() {
-    // Используем textContent для мгновенного обновления текста на переключателях
     document.getElementById('autoSavingGame').textContent = i18next.t('autosaveGame', {autoSave: player.settings.auto_save});
-    document.getElementById('muteAudio').textContent = i18next.t('mutingAudio', {status: player.settings.mutedAudio});
     document.getElementById('disableShake').textContent = i18next.t('disableShake', {status: player.settings.shake});
     document.getElementById('toggleConfirmation').textContent = i18next.t('toggleConfirmation', {status: player.settings.confirmations.reflash});
     document.getElementById('toggleOffline').textContent = i18next.t('offlineGainToggle', {offline: player.settings.offline});
     
-    // Обновление текста ползунка автосохранения
     let sliderVal = autosaveTimerSlider.value / 1000;
     let formattedVal = sliderVal < 1 ? formatNumber(sliderVal, 'boost') : formatNumber(sliderVal);
     document.getElementById('autosaveSlider').textContent = i18next.t('autoSaveSlider', {x: formattedVal});
+
+    let musicVal = getID('musicVolumeSlider').value;
+    document.getElementById('musicVolumeText').textContent = i18next.t('musicVolumeSlider', { x: musicVal });
+
+    let sfxVal = getID('sfxVolumeSlider').value;
+    document.getElementById('sfxVolumeText').textContent = i18next.t('sfxVolumeSlider', { x: sfxVal });
 
     switch (player.got_export_reward) {
         case false:

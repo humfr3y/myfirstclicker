@@ -114,6 +114,11 @@ const GAIN_COIN_CLICK = { // GAIN_COIN_CLICK
 
         finalEffect = finalEffect.mul(effect).mul(postEffect)
 
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[1].permanent.effect())
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[2].permanent.effect())
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[5].temporary.effect())
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[5].permanent.effect())
+
         return player.reflash.console.activation.break_infinity ? 
         finalEffect :
         Decimal.min(finalEffect, new Decimal("1.79e308"))
@@ -219,6 +224,11 @@ const GAIN_COIN_SECOND = {
         let effect = softCapDecimal(baseEffect, softcapStart, softcapPower)
 
         finalEffect = (finalEffect.mul(effect)).mul(postEffect)
+
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[1].permanent.effect())
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[2].permanent.effect())
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[5].temporary.effect())
+        finalEffect = finalEffect.pow(TREASURES.event.remembrance[5].permanent.effect())
 
         return player.reflash.console.activation.break_infinity ? 
         finalEffect :

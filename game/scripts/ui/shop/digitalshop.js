@@ -64,17 +64,18 @@ const DIGITAL_BUYABLE_UPGRADES = new ShopBuyablesManager('digital', [
 const DAILY_REWARDS = {
     daily: {
         min() {
-            return 10 * this.multiplier();
+            return 5 * this.multiplier() + TREASURES.event.remembrance[4].permanent.effect();
         },
         max() {
-            return 20 * this.multiplier()
+            return 10 * this.multiplier() + TREASURES.event.remembrance[4].permanent.effect()
         },
         multiplier() {
             let effect = 1
             const mults = [
                 [true, SHOP_PERMANENT_UPGRADES[1].effect()],
                 [true, SHOP_PERMANENT_UPGRADES[6].effect()],
-                [ACHS.has(52), 1.5]
+                [true, TREASURES.event.remembrance[4].temporary.effect()],
+                [ACHS.has(52), 1.25]
             ];
             mults.forEach(([cond, val]) => { if (cond) effect *= val; });
             return effect;
@@ -82,7 +83,7 @@ const DAILY_REWARDS = {
     },
     export: {
         effect() {
-            return 20 * SHOP_PERMANENT_UPGRADES[6].effect()
+            return (20 * SHOP_PERMANENT_UPGRADES[6].effect() * TREASURES.event.remembrance[4].temporary.effect()) + TREASURES.event.remembrance[4].permanent.effect()
         }
     }
 }

@@ -76,13 +76,15 @@ function openWindow(name, isFlex = false, number = 0) {
 
     case 'treasureDetails': {
       const i = number;
+      const eventName = i <= 5 ? 'digitalization' : 'remembrance';
+
       const icon = document.getElementById('treasureIconBig');
       if (icon) {
         icon.style.backgroundImage = `url("./assets/images/icons/treasure/event_treasure_${i}.png")`;
       }
       document.getElementById('treasureDetailsName').textContent = i18next.t(`eventTreasure.${i}.name`);
-      document.getElementById('treasureDetailsPermEffect').textContent = i18next.t(`eventTreasure.${i}.effect.permanent`);
-      document.getElementById('treasureDetailsTempEffect').textContent = i18next.t(`eventTreasure.${i}.effect.temporary`);
+      document.getElementById('treasureDetailsPermEffect').textContent = i18next.t(`eventTreasure.${i}.effect.permanent`, { ref_cur: i18next.t(getBitOrByteKey(player.reflash.total_currency))});
+      document.getElementById('treasureDetailsTempEffect').textContent = i18next.t(`eventTreasure.${i}.effect.temporary`, { ref_cur: i18next.t(getBitOrByteKey(player.reflash.total_currency))});
       document.getElementById('treasureDescriptionText').textContent = i18next.t(`eventTreasure.${i}.desc`);
 
       const date = i <= 5
@@ -91,6 +93,11 @@ function openWindow(name, isFlex = false, number = 0) {
 
       document.getElementById('treasureDescriptionDate').textContent =
         i18next.t('eventTreasure.date') + (date ?? '');
+
+      document.querySelectorAll('#treasureDetails .temporaryTreasure').forEach(el => {
+        el.dataset.event = eventName;
+      });
+      TREASURES.event.checkDisable();
 
       showModal('modalTreasureDetails');
       break;

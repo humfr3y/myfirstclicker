@@ -173,6 +173,8 @@ function init() {
     initChangelogUI()
     initHelpUI()
 
+    renderCredits()
+
     if (player.settings.offline) initOfflineWindow();
     if (player.settings.offline) offlineGain()
 
@@ -185,6 +187,8 @@ function init() {
     updateUtilsTitles()
 
     doConsoleCommand('start')
+
+    startMusic()
 }
 
 window.addEventListener('resize', drawTreeLines);

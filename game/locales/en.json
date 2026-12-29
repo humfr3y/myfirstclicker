@@ -118,6 +118,8 @@
     "chooseSaveButton": "Save slots",
     "autoSaveSlider": "Autosave: {{x}}s",
     "offlineGainToggle": "Offline gain: {{offline}}",
+    "musicVolumeSlider": "Music volume: {{x}}%",
+    "sfxVolumeSlider": "SFX volume: {{x}}%",
 
     "resetConfirm": "Do you really want reset the game?",
     "oopsNaNed": "Oops, you've got NaNed and your save got corrupted, would you like to refresh the page?",
@@ -1257,7 +1259,20 @@
 
     "aboutGameTitle": "About game",
 
-    "aboutGame": "<ut> Digital God 1.2. Console update.</ut> <br> Developed by Humfrey. <br> Icons were drawn by galvares#0000. <br> <br> Digital God was inspired by such awesome games: Antimatter Dimensions, Synergism, Prestige Tree, Godlyverse. <br> <br> Thanks everyone for playing!<br>",
+    "aboutGame": "<ut> Digital God 1.2.1. Console update.</ut> <br> Developed by Humfrey. <br> Digital God was inspired by such awesome games: Antimatter Dimensions, Synergism, Prestige Tree, Godlyverse. <br> Thanks everyone for playing! <br><br> Credits for people who helped a lot with development: <br> Icons were drawn by galvares#0000.",
+    "aboutGameCredits": {
+        "site": "SFX and Background music which were taken from ",
+        "site_2": "www.freesound.org",
+        "sfx_credits": {
+            "1": "ChristmasKrumble666 - Lost Diary (BGM)",
+            "2": "DeVern - Mouse Click",
+            "3": "Mellau - Button Click 1, 2 & 3",
+            "4": "Qvantor - Gem Sparkle",
+            "5": "cb9382 - Shard of glass 2",
+            "6": "zenosounds - UI Hover Magical Sparkle V06",
+            "7": "FunWithSound - Breaking Glass 3"
+        }
+    },
     "galaxyClickText": "Rate game on galaxy.click",
     "discordText": "Join to discord server",
     "telegramChatText": "Join to telegram chat (russian)",
@@ -2260,6 +2275,46 @@
             "effect": {
                 "permanent": "Increase coin, crystal, shard and {{ref_cur}} gain by 1% (not affected by softcap)",
                 "temporary": "Increase coin, crystal, shard and {{ref_cur}} gain by 5% (not affected by softcap)"
+            }
+        },
+        "6": {
+            "name": "Remembrance",
+            "desc": "This computer tried to launch some REMEMBR.exe application and got error. I need to remember how to fix that... How ironic...",
+            "effect": {
+                "permanent": "Increase final coin gain by ^1.005",
+                "temporary": "Increase final crystal gain by ^1.005"
+            }
+        },
+        "7": {
+            "name": "Digital God",
+            "desc": "\"Digital God\"...? What it does mean? Is it reference to me? Like I always unlock something new in this world, or it's reference for that strange game in computer? I can't remember.",
+            "effect": {
+                "permanent": "Increase final coin gain by ^1.005",
+                "temporary": "Increase supercoin gain by x1.05"
+            }
+        },
+        "8": {
+            "name": "Revolution",
+            "desc": "It seems this treasure represents some huge changes. I can see it, this world was pure void, now it has tons of some interesting buildings and... flying buttons. Despite that game in computer reminds me this digital world, it looks pretty different.",
+            "effect": {
+                "permanent": "Always get free U-adder",
+                "temporary": "Always get free U-power"
+            }
+        },
+        "9": {
+            "name": "JavaScript practice",
+            "desc": "JavaScript? I guess that's some language here, at least all my thoughts are in this language for unknown reason. Is this world made with this language? I need to check out this.",
+            "effect": {
+                "permanent": "Daily rewards and export rewards have +5 digital coins",
+                "temporary": "Daily rewards and export rewards have x1.2 digital coins"
+            }
+        },
+        "10": {
+            "name": "Digital World Member medal",
+            "desc": "At final of this strange game, it gave me big medal with C - coin, P - prestige and R - reflash letters. This is most valuable treasure I do have here. I will take it with honor and wear it for more motivation to keep going here and not giving up!",
+            "effect": {
+                "permanent": "Increase final coin, crystal and {{ref_cur}} gain by ^1.01",
+                "temporary": "Increase final coin, crystal and {{ref_cur}} gain by ^1.025"
             }
         }
     }
