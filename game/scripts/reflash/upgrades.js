@@ -1,7 +1,7 @@
 //REFLASH_BUYABLE_UPGRADES
 const REFLASH_BUYABLE_UPGRADES = new UniversalBuyablesManager('reflash', [
     {
-        id: 1, power: 6, basePrice: 4, elementId: 'rBuyableU1',
+        id: 1, power: 8, basePrice: 4, elementId: 'rBuyableU1',
         effect: function(x = REFLASH_BUYABLE_UPGRADES.checkAmount(1)) { return Math.pow(2, x); }
     },
 ])
