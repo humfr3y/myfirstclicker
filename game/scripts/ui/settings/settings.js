@@ -139,6 +139,8 @@ function loadGame() {
         convert_permanentUpgrades() 
 
     removeProgressBarGoals()
+
+    if (!isRealNumber(player.overdrive.consumed.type3)) player.overdrive.consumed.type3 = 0
 }
 
 /**

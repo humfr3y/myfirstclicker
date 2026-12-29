@@ -65,9 +65,9 @@ const OVERDRIVE = {
                     player.overdrive.consumed[t] = new Decimal(player.overdrive.consumed[t] || 0).add(sub);
                     player[curKey].currency = player[curKey].currency.sub(sub);
                 } else {
-                    const sub = curVal / 100;
-                    player.overdrive.consumed[t] = (player.overdrive.consumed[t] || 0) + sub;
-                    player[curKey].currency -= sub;
+                    const sub = Number(curVal) / 100;
+                    player.overdrive.consumed[t] = Number(player.overdrive.consumed[t] || 0) + sub;
+                    player[curKey].currency = Number(player[curKey].currency) - sub;
                 }
             }
         });
